@@ -1,0 +1,29 @@
+name: ツールの追加・規約の変更
+description: 新しいツールへの対応や既存ルールの見直しを提案する
+body:
+  - type: input
+    id: tool
+    attributes:
+      label: 対象ツール
+      placeholder: Biome
+    validations:
+      required: true
+  - type: textarea
+    id: motivation
+    attributes:
+      label: 困っていること
+      placeholder: タイマーの待ち時間が秒かミリ秒か、呼び出し側で判断しにくい。
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: 希望する動作と具体例
+      placeholder: setTimeout(run, delay) を検出し、setTimeout(run, delayMs) は許可する。
+    validations:
+      required: true
+  - type: textarea
+    id: impact
+    attributes:
+      label: 既存の利用者への影響
+      placeholder: 時間の単位がない変数のリネームが必要になる。

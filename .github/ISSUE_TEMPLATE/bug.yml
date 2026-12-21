@@ -1,0 +1,32 @@
+name: 不具合・誤検知
+description: 期待と異なる診断や整形結果、設定の読み込みエラーを報告する
+body:
+  - type: input
+    id: versions
+    attributes:
+      label: 対象ツールとバージョン
+      placeholder: Biome 2.6.11、for-me のバージョンまたはコミット
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: 再現手順
+      description: 最小限の設定、対象コード、実行コマンドを記載してください。機密情報は伏せてください。
+      placeholder: sample.ts に次のコードを書き、bun run biome check sample.ts を実行する。
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: 実際の結果
+      placeholder: どの行にどの診断が出たか、どのように整形されたか
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期待した結果
+      placeholder: 型と関数を同じファイルから公開してもエラーにならない。
+    validations:
+      required: true
