@@ -1,9 +1,9 @@
 {
-	"name": "@milkeclair/for-me",
+	"name": "@milkeclair/forme",
 	"version": "0.1.0",
 	"type": "module",
 	"license": "MIT",
-	"repository": "github:milkeclair/for-me",
+	"repository": "github:milkeclair/forme",
 	"files": [
 		"biome-manifest.json",
 		"biome/*.json",

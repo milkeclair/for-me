@@ -1,4 +1,4 @@
 {
-	"plugins": ["@milkeclair/for-me/presets/recommended"],
+	"plugins": ["@milkeclair/forme/presets/recommended"],
 	"extends": ["./base.json"]
 }

@@ -3,8 +3,8 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
-const cwd = mkdtempSync(join(tmpdir(), "for-me-"));
-const target = join(cwd, "node_modules/@milkeclair/for-me");
+const cwd = mkdtempSync(join(tmpdir(), "forme-"));
+const target = join(cwd, "node_modules/@milkeclair/forme");
 
 afterAll(() => rmSync(cwd, { recursive: true, force: true }));
 
@@ -27,7 +27,7 @@ export function lint(
 	source: string,
 	{ command = "lint", rules }: Options = {},
 ) {
-	const base = "@milkeclair/for-me/biome";
+	const base = "@milkeclair/forme/biome";
 	const configs = rules?.map((rule) => `${base}/${rule}`) ?? [base];
 	writeFileSync(join(cwd, "biome.json"), JSON.stringify({ extends: configs }));
 
