@@ -3,7 +3,7 @@ import { install } from "../installer/install";
 import { select } from "../prompts/select";
 
 const usage =
-	"forme [add|update] [github|github/pr|github/issue|biome ...] [--force]\nforme check [--write]";
+	"forme [add|update] [github|github/pr|github/issue|biome|typescript ...] [--force]\nforme check [--write]";
 
 export async function setup(command: string | undefined, args: string[]) {
 	if (command === "--help" || command === "-h") {
@@ -23,7 +23,7 @@ export async function setup(command: string | undefined, args: string[]) {
 		: await select();
 
 	if (update && !names.length) {
-		names.push("github", "biome");
+		names.push("github", "biome", "typescript");
 	}
 
 	const targets = names.flatMap((name) =>
@@ -33,14 +33,15 @@ export async function setup(command: string | undefined, args: string[]) {
 	if (
 		(command && !targets.length) ||
 		targets.some(
-			(name) => !["github/pr", "github/issue", "biome"].includes(name),
+			(name) =>
+				!["github/pr", "github/issue", "biome", "typescript"].includes(name),
 		)
 	) {
 		throw Error(usage);
 	}
 
-	if (targets.includes("biome")) {
-		install(update);
+	if (targets.includes("biome") || targets.includes("typescript")) {
+		install({ update, typescript: targets.includes("typescript") });
 	}
 
 	copy({ targets, force, update });
