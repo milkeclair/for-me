@@ -1,3 +1,3 @@
 {
-	"plugins": ["@milkeclair/for-me/aroundControl"]
+	"plugins": ["@milkeclair/forme/aroundControl"]
 }

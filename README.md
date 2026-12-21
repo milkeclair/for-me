@@ -1,27 +1,26 @@
-# for-me
+# forme
 
 ツールごとに選んで使える Linter と Formatter の設定集です。
 
 ## Biome
 
-Biome 2.6.11 と Bun 1.5.0 で検証しています。GitHub から取り込む場合は、利用するコミットを指定します。
+npm 初回公開後は次のコマンドで導入できます。
 
 ```sh
-bun add -D --exact @biomejs/biome@2.6.11
-bun add -D "@milkeclair/for-me@github:milkeclair/for-me#<commit>"
+npm install -D @biomejs/biome@2.6.11 @milkeclair/forme
 ```
 
-プロジェクトの `biome.json` に次の設定を追加すると、for-me の標準設定とすべての独自ルールが有効になります。ルールを追加したバージョンに更新すると、新しい診断も自動で有効になります。
+プロジェクトの `biome.json` に次の設定を追加すると、forme の標準設定とすべての独自ルールが有効になります。ルールを追加したバージョンに更新すると、新しい診断も自動で有効になります。
 
 ```json
 {
-  "extends": ["@milkeclair/for-me/biome"]
+  "extends": ["@milkeclair/forme/biome"]
 }
 ```
 
 ```sh
-bun run biome check .
-bun run biome check --write .
+npx biome check .
+npx biome check --write .
 ```
 
 整形には Biome の標準設定を使います。Lint ではファイルを200行、関数を空行を除く50行までに制限します。独自ルールでは命名、空行、関数の引数、型、値の export、タイマーの単位を検査します。自動修正できない診断は手動で直してください。
@@ -35,13 +34,13 @@ bun run biome check --write .
 ```json
 {
   "extends": [
-    "@milkeclair/for-me/biome/functions",
-    "@milkeclair/for-me/biome/naming/wordCount"
+    "@milkeclair/forme/biome/functions",
+    "@milkeclair/forme/biome/naming/wordCount"
   ]
 }
 ```
 
-3引数以上の関数だけを検査する場合は `@milkeclair/for-me/biome/functions/parameterObject` を指定します。カテゴリや単独ルールの指定では、for-me の行数制限や整形設定は追加されません。
+3引数以上の関数だけを検査する場合は `@milkeclair/forme/biome/functions/parameterObject` を指定します。カテゴリや単独ルールの指定では、forme の行数制限や整形設定は追加されません。
 
 | カテゴリ | ルール |
 | --- | --- |

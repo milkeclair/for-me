@@ -1,3 +1,3 @@
 {
-	"plugins": ["@milkeclair/for-me/milliseconds"]
+	"plugins": ["@milkeclair/forme/milliseconds"]
 }
