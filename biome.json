@@ -1,6 +1,6 @@
 {
 	"files": {
-		"includes": ["biome/**", "*.json"]
+		"includes": ["biome/**", "*.json", "cli/**"]
 	},
 	"plugins": [
 		"./biome/rules/functions/parameterObject.ts",

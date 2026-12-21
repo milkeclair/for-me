@@ -8,19 +8,26 @@
 		"biome-manifest.json",
 		"biome/*.json",
 		"biome/configs/**/*.json",
-		"biome/rules/**/*.ts"
+		"biome/rules/**/*.ts",
+		"github/",
+		"dist/forme.js"
 	],
 	"exports": {
 		"./biome": "./biome/config.json",
 		"./biome/*": "./biome/configs/*.json"
 	},
 	"scripts": {
-		"check": "tsc --noEmit && biome check . && bun test"
+		"check": "tsc --noEmit && biome check . && bun run build && bun test",
+		"build": "bun build cli/main.ts --target=node --outfile=dist/forme.js",
+		"prepack": "bun run build"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "2.6.11",
 		"@biomejs/runtime": "2.6.11",
 		"@types/bun": "1.5.0",
 		"typescript": "7.1.2"
+	},
+	"bin": {
+		"forme": "dist/forme.js"
 	}
 }

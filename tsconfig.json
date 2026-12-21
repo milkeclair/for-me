@@ -8,5 +8,5 @@
 		"allowImportingTsExtensions": true,
 		"types": ["bun"]
 	},
-	"include": ["biome"]
+	"include": ["biome", "cli"]
 }
