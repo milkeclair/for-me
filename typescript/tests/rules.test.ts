@@ -63,6 +63,8 @@ test.each([
 	["const page=input as Page;", "型アサーション"],
 	["const page=<Page>input;", "型アサーション"],
 	["for(let index=0;index<3;index++){}", "let を"],
+	['void import("./fixed");', "動的 import"],
+	["void import(name);", "動的 import"],
 	["class Panel {}", "クラスを"],
 ])("%s をエラーにする", (source, message) => {
 	const { code, logs } = lint(source);

@@ -14,6 +14,7 @@
 		"./typescript/rules/types/assertion.ts",
 		"./typescript/rules/syntax/noLet.ts",
 		"./typescript/rules/syntax/noClass.ts",
+		"./typescript/rules/syntax/noDynamicImport.ts",
 		"./typescript/rules/exports/noReexport.ts",
 		"./typescript/rules/exports/singleExport.ts",
 		"./typescript/rules/units/milliseconds.ts",

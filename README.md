@@ -77,7 +77,7 @@ npx biome check --write --error-on-warnings .
 | `naming` | `wordCount`, `vagueName`, `booleanPrefix` |
 | `spacing` | `beforeReturn`, `betweenFunctions`, `aroundControl`, `consecutiveDeclarations` |
 | `types` | `assertion`, `inlineObject`, `nestedUtility` |
-| `syntax` | `noLet`, `noClass` |
+| `syntax` | `noLet`, `noClass`, `noDynamicImport` |
 | `exports` | `singleExport`, `noReexport` |
 | `units` | `milliseconds` |
 
