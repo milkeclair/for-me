@@ -1,26 +1,27 @@
 {
 	"files": {
-		"includes": ["biome/**", "*.json", "cli/**", "release/**"]
+		"includes": ["typescript/**", "*.json", "cli/**", "release/**"]
 	},
 	"plugins": [
-		"./biome/rules/functions/parameterObject.ts",
-		"./biome/rules/functions/booleanArgument.ts",
-		"./biome/rules/functions/nesting.ts",
-		"./biome/rules/naming/wordCount.ts",
-		"./biome/rules/naming/vagueName.ts",
-		"./biome/rules/naming/booleanPrefix.ts",
-		"./biome/rules/types/nestedUtility.ts",
-		"./biome/rules/types/inlineObject.ts",
-		"./biome/rules/types/assertion.ts",
-		"./biome/rules/syntax/noLet.ts",
-		"./biome/rules/syntax/noClass.ts",
-		"./biome/rules/exports/noReexport.ts",
-		"./biome/rules/exports/singleExport.ts",
-		"./biome/rules/units/milliseconds.ts",
-		"./biome/rules/spacing/beforeReturn.ts",
-		"./biome/rules/spacing/betweenFunctions.ts",
-		"./biome/rules/spacing/aroundControl.ts",
-		"./biome/rules/spacing/consecutiveDeclarations.ts"
+		"./typescript/rules/functions/parameterObject.ts",
+		"./typescript/rules/functions/booleanArgument.ts",
+		"./typescript/rules/functions/nesting.ts",
+		"./typescript/rules/naming/wordCount.ts",
+		"./typescript/rules/naming/vagueName.ts",
+		"./typescript/rules/naming/booleanPrefix.ts",
+		"./typescript/rules/types/nestedUtility.ts",
+		"./typescript/rules/types/inlineObject.ts",
+		"./typescript/rules/types/assertion.ts",
+		"./typescript/rules/syntax/noLet.ts",
+		"./typescript/rules/syntax/noClass.ts",
+		"./typescript/rules/syntax/noDynamicImport.ts",
+		"./typescript/rules/exports/noReexport.ts",
+		"./typescript/rules/exports/singleExport.ts",
+		"./typescript/rules/units/milliseconds.ts",
+		"./typescript/rules/spacing/beforeReturn.ts",
+		"./typescript/rules/spacing/betweenFunctions.ts",
+		"./typescript/rules/spacing/aroundControl.ts",
+		"./typescript/rules/spacing/consecutiveDeclarations.ts"
 	],
-	"extends": ["./biome/base.json"]
+	"extends": ["./typescript/engines/biome/base.json"]
 }
