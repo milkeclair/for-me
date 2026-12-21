@@ -14,7 +14,7 @@ export const inlineObject = defineRule({
 			registerDiagnostic(
 				node,
 				"error",
-				"3プロパティ以上のインライン型には名前を付けてください。",
+				"[types/inlineObject] 3プロパティ以上のインライン型には名前を付けてください。",
 			);
 		}
 	},

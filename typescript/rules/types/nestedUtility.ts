@@ -30,7 +30,7 @@ export const nestedUtility = defineRule({
 			registerDiagnostic(
 				node,
 				"error",
-				"同じユーティリティ型の入れ子を避けてください。",
+				"[types/nestedUtility] 同じユーティリティ型の入れ子を避けてください。",
 			);
 		}
 	},

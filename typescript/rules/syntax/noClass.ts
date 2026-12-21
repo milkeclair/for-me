@@ -7,6 +7,10 @@ export const noClass = defineRule({
 		"JS_CLASS_EXPORT_DEFAULT_DECLARATION",
 	),
 	run(node) {
-		registerDiagnostic(node, "error", "クラスを避けてください。");
+		registerDiagnostic(
+			node,
+			"error",
+			"[syntax/noClass] クラスを避けてください。",
+		);
 	},
 });

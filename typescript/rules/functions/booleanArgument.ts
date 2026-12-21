@@ -13,7 +13,7 @@ export const booleanArgument = defineRule({
 			registerDiagnostic(
 				node,
 				"error",
-				"真偽値の位置引数に名前を付けてください。",
+				"[functions/booleanArgument] 真偽値の位置引数に名前を付けてください。",
 			);
 		}
 	},

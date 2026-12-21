@@ -15,7 +15,7 @@ export const vagueName = defineRule({
 			registerDiagnostic(
 				node,
 				"error",
-				"役割を表す具体的な名前を付けてください。",
+				"[naming/vagueName] 役割を表す具体的な名前を付けてください。",
 			);
 		}
 	},

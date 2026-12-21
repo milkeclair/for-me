@@ -39,7 +39,7 @@ export const consecutiveDeclarations = defineRule({
 				registerDiagnostic(
 					current,
 					"error",
-					"連続する宣言は5文以内にしてください。",
+					"[spacing/consecutiveDeclarations] 連続する宣言は5文以内にしてください。",
 				);
 			}
 		});

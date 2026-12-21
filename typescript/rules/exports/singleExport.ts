@@ -17,7 +17,11 @@ function valueCount(clause: AnyJsExportClause | undefined) {
 	}
 
 	if (clause.kind === "JS_EXPORT_FROM_CLAUSE") {
-		registerDiagnostic(clause, "error", "公開する値を1つ明示してください。");
+		registerDiagnostic(
+			clause,
+			"error",
+			"[exports/singleExport] 公開する値を1つ明示してください。",
+		);
 
 		return 0;
 	}
@@ -29,7 +33,11 @@ function valueCount(clause: AnyJsExportClause | undefined) {
 	const entries = clause.declaration?.declarators;
 
 	if (entries?.some((entry) => entry.id?.kind !== "JS_IDENTIFIER_BINDING")) {
-		registerDiagnostic(clause, "error", "公開する値を1つ明示してください。");
+		registerDiagnostic(
+			clause,
+			"error",
+			"[exports/singleExport] 公開する値を1つ明示してください。",
+		);
 
 		return 0;
 	}
@@ -48,7 +56,7 @@ function checkModule(node: JsModule) {
 		registerDiagnostic(
 			exports[exports.length - 1],
 			"error",
-			"値の export は1ファイル1つまでです。",
+			"[exports/singleExport] 値の export は1ファイル1つまでです。",
 		);
 	}
 }

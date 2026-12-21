@@ -9,7 +9,7 @@ export const parameterObject = defineRule({
 			registerDiagnostic(
 				node,
 				"error",
-				"3引数以上にはオブジェクト引数を使ってください。",
+				"[functions/parameterObject] 3引数以上にはオブジェクト引数を使ってください。",
 			);
 		}
 	},

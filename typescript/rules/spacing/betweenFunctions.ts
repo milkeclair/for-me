@@ -32,5 +32,5 @@ function isFunction(statement: AnyJsModuleItem) {
 
 export const betweenFunctions = requireBlank({
 	when: ({ previous, current }) => isFunction(previous) && isFunction(current),
-	message: "関数の間に空行を入れてください。",
+	message: "[spacing/betweenFunctions] 関数の間に空行を入れてください。",
 });
