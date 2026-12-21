@@ -1,0 +1,77 @@
+import type { Node } from "typescript/ast";
+import * as is from "typescript/ast/is";
+import type { Graph } from "../../engines/compiler/graph/inspect";
+import { authored } from "../../engines/compiler/references/authored";
+import type { FileIndex } from "../../engines/compiler/references/indexFile";
+import { location } from "../../engines/compiler/references/location";
+
+function factory(index: FileIndex, node: Node): boolean {
+	if (is.isPropertyAccessExpression(node)) {
+		return (
+			node.name.getText() === "createContext" && react(index, node.expression)
+		);
+	}
+
+	if (!is.isIdentifier(node)) {
+		return false;
+	}
+
+	const decl = index.checker
+		.getSymbolAtLocation(node)
+		?.declarations[0]?.resolve();
+
+	if (decl && is.isImportSpecifier(decl)) {
+		return (
+			(decl.propertyName ?? decl.name).text === "createContext" &&
+			react(index, node)
+		);
+	}
+
+	if (
+		decl &&
+		is.isBindingElement(decl) &&
+		is.isVariableDeclaration(decl.parent.parent)
+	) {
+		const source = decl.parent.parent.initializer;
+
+		return (
+			!!source &&
+			(decl.propertyName ?? decl.name)?.getText() === "createContext" &&
+			react(index, source)
+		);
+	}
+
+	return false;
+}
+
+function react({ checker }: Pick<FileIndex, "checker">, node: Node) {
+	const decl = checker.getSymbolAtLocation(node)?.declarations[0]?.resolve();
+
+	return !!decl && fromReact(decl);
+}
+
+function fromReact(node: Node): boolean {
+	if (is.isImportDeclaration(node)) {
+		return (
+			is.isStringLiteral(node.moduleSpecifier) &&
+			node.moduleSpecifier.text === "react"
+		);
+	}
+
+	return !is.isSourceFile(node) && fromReact(node.parent);
+}
+
+export function noContext(graph: Pick<Graph, "modules">) {
+	return authored(graph).flatMap((index) =>
+		index.nodes
+			.filter(
+				(node) => is.isCallExpression(node) && factory(index, node.expression),
+			)
+			.map((node) => ({
+				file: location(node),
+				rule: "react/noContext",
+				message:
+					"自作の Context を作成せず、必要な値を Props で渡してください。",
+			})),
+	);
+}
