@@ -12,7 +12,7 @@ export const noReexport = defineRule({
 			registerDiagnostic(
 				node,
 				"error",
-				"名前付きの値は再 export せず定義元から読み込んでください。",
+				"[exports/noReexport] 名前付きの値は再 export せず定義元から読み込んでください。",
 			);
 		}
 	},

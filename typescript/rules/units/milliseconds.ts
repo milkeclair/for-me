@@ -22,7 +22,7 @@ export const milliseconds = defineRule({
 			registerDiagnostic(
 				delay,
 				"error",
-				"タイマーの待ち時間には単位 Ms または _MS を付けてください。",
+				"[units/milliseconds] タイマーの待ち時間には単位 Ms または _MS を付けてください。",
 			);
 		}
 	},

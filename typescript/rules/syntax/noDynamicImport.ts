@@ -6,7 +6,7 @@ export const noDynamicImport = defineRule({
 		registerDiagnostic(
 			node,
 			"error",
-			"動的 import を静的 import に変更してください。",
+			"[syntax/noDynamicImport] 動的 import を静的 import に変更してください。",
 		);
 	},
 });

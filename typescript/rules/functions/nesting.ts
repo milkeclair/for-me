@@ -30,7 +30,7 @@ export const nesting = defineRule({
 			registerDiagnostic(
 				node,
 				"error",
-				"関数のネストは2段以内にしてください。",
+				"[functions/nesting] 関数のネストは2段以内にしてください。",
 			);
 		}
 	},

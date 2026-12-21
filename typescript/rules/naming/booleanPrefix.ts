@@ -25,7 +25,7 @@ export const booleanPrefix = defineRule({
 			registerDiagnostic(
 				binding,
 				"error",
-				"真偽値には is、has、can、should などの接頭辞を付けてください。",
+				"[naming/booleanPrefix] 真偽値には is、has、can、should などの接頭辞を付けてください。",
 			);
 		}
 	},

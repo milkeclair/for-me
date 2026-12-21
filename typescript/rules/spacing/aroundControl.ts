@@ -14,5 +14,5 @@ const control = new Set<JsAstNode["kind"]>([
 export const aroundControl = requireBlank({
 	when: ({ previous, current }) =>
 		control.has(previous.kind) || control.has(current.kind),
-	message: "分岐・ループの前後に空行を入れてください。",
+	message: "[spacing/aroundControl] 分岐・ループの前後に空行を入れてください。",
 });

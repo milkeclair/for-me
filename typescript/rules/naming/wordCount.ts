@@ -25,7 +25,11 @@ export const wordCount = defineRule({
 		}
 
 		if ((name.match(word)?.length ?? 0) > wordLimit) {
-			registerDiagnostic(node, "error", "識別子は3単語以内にしてください。");
+			registerDiagnostic(
+				node,
+				"error",
+				"[naming/wordCount] 識別子は3単語以内にしてください。",
+			);
 		}
 	},
 });

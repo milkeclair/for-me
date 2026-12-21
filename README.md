@@ -89,3 +89,21 @@ bun run check
 ```
 
 [MIT](LICENSE)
+
+## forme check
+
+導入先のルートで `forme check` を実行するとローカルの Biome で検査します。`forme check --write` では整形と安全な修正を適用します。エラーと警告は終了コード1、情報のみなら0です。
+
+`forme.json` では変更したい独自ルールの重大度だけを `error`、`info`、`off` で指定できます。省略時はルール自身の重大度を使います。Biome の標準ルールや整形設定は引き続き `biome.json` で管理します。
+
+```json
+{
+  "typescript": {
+    "rules": {
+      "functions": { "parameterObject": "info" }
+    }
+  }
+}
+```
+
+独自ルールの重大度は forme が Biome の結果を集計する際に反映します。直接 biome を実行すると各ルールの既定値が使われます。
