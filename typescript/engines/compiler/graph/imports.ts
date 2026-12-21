@@ -2,6 +2,7 @@ import type { ImportClause, Node, StringLiteralLikeNode } from "typescript/ast";
 import * as is from "typescript/ast/is";
 import type { FileIndex } from "../references/indexFile";
 import { members } from "../references/members";
+import { typeOnly } from "./typeOnly";
 
 interface Link {
 	source: StringLiteralLikeNode;
@@ -40,31 +41,6 @@ function names(
 	return result;
 }
 
-function onlyTypes(clause?: ImportClause) {
-	const bindings = clause?.namedBindings;
-	const typeOnly =
-		!!clause &&
-		(is.isTypeOnlyImportDeclaration(clause) ||
-			!!(
-				bindings &&
-				is.isNamedImports(bindings) &&
-				!clause.name &&
-				bindings.elements.length &&
-				bindings.elements.every((item) => item.isTypeOnly)
-			));
-
-	return typeOnly;
-}
-
-function typeExports(clause?: Node) {
-	return !!(
-		clause &&
-		is.isNamedExports(clause) &&
-		clause.elements.length &&
-		clause.elements.every((item) => item.isTypeOnly)
-	);
-}
-
 function reference(
 	node: Node,
 	index: Pick<FileIndex, "checker" | "uses">,
@@ -76,7 +52,7 @@ function reference(
 		return {
 			source: node.moduleSpecifier,
 			names: names(index, node.importClause),
-			typeOnly: onlyTypes(node.importClause),
+			typeOnly: typeOnly(node),
 		};
 	}
 
@@ -94,7 +70,7 @@ function reference(
 		return {
 			source: node.moduleSpecifier,
 			names: exported,
-			typeOnly: node.isTypeOnly || typeExports(clause),
+			typeOnly: typeOnly(node),
 		};
 	}
 

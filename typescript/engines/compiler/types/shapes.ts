@@ -23,6 +23,10 @@ function properties(index: Pick<FileIndex, "checker">, node: Definition) {
 		return;
 	}
 
+	const parameters =
+		node.typeParameters?.map(
+			(param) => index.checker.getTypeAtLocation(param.name).id,
+		) ?? [];
 	const result = new Set<string>();
 
 	for (const field of fields) {
@@ -31,9 +35,17 @@ function properties(index: Pick<FileIndex, "checker">, node: Definition) {
 			? index.checker.typeToString(type)
 			: type.id;
 		const key = field.name.getText();
+		const slot = parameters.indexOf(type.id);
 		const modifiers = field.modifiers?.map((item) => item.getText()).join(" ");
 
-		result.add(JSON.stringify([key, value, !!field.postfixToken, modifiers]));
+		result.add(
+			JSON.stringify([
+				key,
+				slot < 0 ? value : `type:${slot}`,
+				!!field.postfixToken,
+				modifiers,
+			]),
+		);
 	}
 
 	return result;
@@ -45,12 +57,15 @@ function internal(node: Definition) {
 	}
 
 	return (
-		!node.typeParameters &&
-		!(is.isInterfaceDeclaration(node) && node.heritageClauses)
+		!node.typeParameters?.some(
+			(param) => param.constraint || param.defaultType,
+		) && !(is.isInterfaceDeclaration(node) && node.heritageClauses)
 	);
 }
 
-export function shapes(index: FileIndex) {
+function collect(index: FileIndex) {
+	const groups = new Map<string, Definition[]>();
+
 	return index.source.statements.flatMap((node) => {
 		if (
 			!(is.isTypeAliasDeclaration(node) || is.isInterfaceDeclaration(node)) ||
@@ -61,6 +76,33 @@ export function shapes(index: FileIndex) {
 
 		const fields = properties(index, node);
 
-		return fields ? [{ node, fields }] : [];
+		if (!fields) {
+			return [];
+		}
+
+		const key = JSON.stringify([
+			node.typeParameters?.length,
+			...[...fields].sort(),
+		]);
+		const duplicates = groups.get(key) ?? [];
+		duplicates.push(node);
+		groups.set(key, duplicates);
+
+		return [{ node, fields, duplicates }];
 	});
+}
+
+const cache = new WeakMap<FileIndex, ReturnType<typeof collect>>();
+
+export function shapes(index: FileIndex) {
+	const saved = cache.get(index);
+
+	if (saved) {
+		return saved;
+	}
+
+	const entries = collect(index);
+	cache.set(index, entries);
+
+	return entries;
 }

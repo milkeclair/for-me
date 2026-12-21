@@ -128,24 +128,51 @@ bun run check
 
 Compiler を選択した場合は既存の `tsconfig.json` を使い、型検査と `deprecated/api` を同じプログラムで実行します。`engines` が未指定の場合は Biome を実行し、tsconfig.json があるか別のプロジェクトファイルを指定していれば Compiler も実行します。別の設定を使う場合は `typescript.project` にファイルを指定してください。非推奨の判定には、プロジェクトやライブラリの型定義にある `@deprecated` を使用します。
 
-### 未使用ファイルと export
+### 入口とモジュール境界
 
-`typescript.entries` にソースの入口を追加できます。パスは実行ディレクトリ基準で、glob にも対応します。
+`forme.json` の設定例です。入口は実行ディレクトリ基準で glob を指定できます。各項目は必要なときだけ追加してください。
 
 ```json
 {
   "typescript": {
-    "entries": ["src/main.ts", "src/features/*/content.tsx"]
+    "entries": ["src/main.ts"],
+    "publicEntries": ["src/library.ts"],
+    "testEntries": ["tests/setup.ts", "tests/**/browser.cjs"],
+    "modules": {
+      "groups": ["src", "src/features", "src/ui"]
+    }
   }
 }
 ```
 
-package.json の main、exports、bin が指すソースも入口です。出力先しか指定されていない場合は entries にビルド前のパスを指定してください。入口を特定できない場合は設定を求めて停止します。生成コードは検査の前に作成してください。
+- `entries` と package.json の main・bin は実行入口です。入口自身の export も検査します。外部に提供するソースは `publicEntries` または package.json の exports に指定します。出力先だけが指定されている場合はビルド前のパスを追加してください。
+- `*.test.*`、`*.spec.*` と `testEntries` をテストの入口にします。test・tests・__tests__ 配下の他のファイルは補助コードです。以前のバージョンでディレクトリ単位で認識されていた独自の入口は `testEntries` に追加してください。
+- `modules.groups` は実際のディレクトリ名です。直下のファイルは公開、直下の各ディレクトリは独立したモジュールになります。各モジュールの直下を公開し、配下の実装は内部だけで参照できます。入れ子の場合は最も深いグループを使います。上の例では別機能から `src/features/profile/View.tsx` を読み込めますが、`src/features/profile/internal/read.ts` は参照できません。未指定時はファイル単位の循環だけを検査します。
 
-- `unused/files` は本番から到達できないファイル、`unused/exports` は参照のない公開名を検出します。公開入口の export は対象外です。
-- test・tests・__tests__ ディレクトリと *.test.*、*.spec.* はテストの入口です。テストでしか使わない本番コードを区別します。
-- 型エラーがある間は依存解析を保留します。対象は単一の TypeScript プログラム内の JS・TS ソースです。宣言ファイルと node_modules は未使用判定から除きます。
-- 静的な import・再export を参照とみなします。名前空間の取り込みや export * は利用候補をすべて残します。実行時に組み立てるパスや独自ローダーは entries で補ってください。未使用コードは自動削除しません。
+### Compiler の診断
+
+以下は既定でエラーです。型エラーがある場合は先に型を修正してください。診断は単一の TypeScript プログラム内の JS・TS を対象とし、コードの自動削除は行いません。
+
+| ルール | 検出対象 |
+| --- | --- |
+| `unused/files` | 入口から到達できないファイル、テストだけが参照する本番コード、本番からのテスト依存 |
+| `unused/exports`、`unused/exportMembers` | 本番で使われない公開名と公開オブジェクトのメンバー。名前空間・別名・分割代入・固定キーを追跡し、不定のキーや全体の引き渡しでは候補を残します |
+| `exports/groupedFunctions` | 複数の利用元が別々に使う関数の一括公開。外部の型が明示するメンバーは除外します |
+| `modules/privateImport`、`modules/noCycle` | 内部ファイルへの直接参照、ファイルや機能間の実行時循環。型専用の依存は循環から除外します |
+| `modules/typeOnlyContract` | contracts.ts 内の値や実行時 import |
+| `modules/singleConsumer` | 本番の利用元が1ファイルだけの小さな単独関数。20行・3文以内で統合後200行以内の場合が対象です |
+| `types/duplicateShape`、`types/overlappingShape` | 同じファイルの3項目以上の内部型の重複と、引数で受け渡す差分2項目以内の包含型 |
+| `types/propertyCount` | 通常型は7項目、明示した引数・Props・推論を含む戻り値は5項目を超えた場合。合成型は解決後、union は各候補を検査します |
+| `functions/excessiveInput` | 静的に判別できる入力のうち3項目以上が余分な場合 |
+| `functions/passThrough` | 3項目以上のオブジェクトを2階層以上使わずに転送する呼び出しや JSX |
+| `functions/redundantWrapper` | 同じ位置引数で内部関数に委譲するだけの関数。イベントやコールバックは除外します |
+| `react/inlineProps` | JSX を描画する1つのコンポーネントだけで使う4項目以内の単純な Props 型。重複時は共通化を優先します |
+| `react/noContext` | React の createContext による独自 Context の作成 |
+| `naming/hookAlias` | Hook の別名から use の命名規則が失われる場合 |
+
+Biome はインライン型を4項目まで許可します。両エンジンで検査すると、外部の宣言ファイルで引数が指定されたコールバックは位置引数制限から除外されます。
+
+生成コードは検査前に `generated/` 配下に出力してください。標準プリセットはこのディレクトリの書式・記述規約を除外します。型検査、依存解析、生成された公開関数の未使用検査は続けます。
 
 ### 未使用パッケージ
 

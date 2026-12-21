@@ -5,6 +5,7 @@ import type { Graph } from "../../engines/compiler/graph/inspect";
 import { functions } from "../../engines/compiler/references/functions";
 import type { FileIndex } from "../../engines/compiler/references/indexFile";
 import { location } from "../../engines/compiler/references/location";
+import { shapes } from "../../engines/compiler/types/shapes";
 
 const limit = 4;
 
@@ -76,12 +77,18 @@ function fields(node: Node) {
 
 function inspect(index: FileIndex, used: Set<string>) {
 	const props = componentTypes(index);
+	const repeated = new Set(
+		shapes(index)
+			.filter((item) => item.duplicates.length > 1)
+			.map((item) => item.node),
+	);
 
 	return index.source.statements.flatMap((node) => {
 		if (
 			!(is.isTypeAliasDeclaration(node) || is.isInterfaceDeclaration(node)) ||
 			node.typeParameters ||
-			used.has(node.name.text)
+			used.has(node.name.text) ||
+			repeated.has(node)
 		) {
 			return [];
 		}

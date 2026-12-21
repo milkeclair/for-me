@@ -5,7 +5,10 @@ const positionalLimit = 2;
 export const parameterObject = defineRule({
 	query: ast("JS_PARAMETERS"),
 	run(node) {
-		if (node.items.length > positionalLimit) {
+		if (
+			node.items.filter((item) => item.kind !== "TS_THIS_PARAMETER").length >
+			positionalLimit
+		) {
 			registerDiagnostic(
 				node,
 				"error",

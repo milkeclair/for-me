@@ -26,17 +26,24 @@ writeFileSync(
 	"/** @deprecated Use read instead. */\nexport function load() {}",
 );
 
-type Options = { command?: string; rules?: string[] };
+type Options = { command?: string; rules?: string[]; generated?: string };
 
 export function lint(
 	source: string,
-	{ command = "lint", rules }: Options = {},
+	{ command = "lint", rules, generated }: Options = {},
 ) {
 	const base = "@milkeclair/forme/biome";
 	const configs = rules?.map((rule) => `${base}/${rule}`) ?? [base];
 	writeFileSync(join(cwd, "biome.json"), JSON.stringify({ extends: configs }));
 
 	const file = "sample.ts";
+	const directory = join(cwd, "generated");
+
+	if (generated) {
+		mkdirSync(directory, { recursive: true });
+		writeFileSync(join(directory, "output.ts"), generated);
+	}
+
 	writeFileSync(join(cwd, file), source);
 
 	const result = Bun.spawnSync(
@@ -45,6 +52,7 @@ export function lint(
 			command,
 			"--max-diagnostics=none",
 			file,
+			...(generated ? ["generated"] : []),
 		],
 		{ cwd },
 	);

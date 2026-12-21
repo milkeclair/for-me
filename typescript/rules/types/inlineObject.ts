@@ -8,7 +8,9 @@ export const inlineObject = defineRule({
 		if (
 			node.parent?.kind !== "TS_TYPE_ALIAS_DECLARATION" &&
 			node.members.filter(
-				(member) => member.kind === "TS_PROPERTY_SIGNATURE_TYPE_MEMBER",
+				(member) =>
+					member.kind === "TS_PROPERTY_SIGNATURE_TYPE_MEMBER" ||
+					member.kind === "TS_METHOD_SIGNATURE_TYPE_MEMBER",
 			).length > propertyLimit
 		) {
 			registerDiagnostic(

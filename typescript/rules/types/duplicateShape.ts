@@ -8,20 +8,15 @@ export function duplicateShape(graph: Pick<Graph, "modules">) {
 	const findings: Finding[] = [];
 
 	for (const index of authored(graph)) {
-		const first = new Map<string, string>();
+		for (const { node, duplicates } of shapes(index)) {
+			const [first] = duplicates;
 
-		for (const { node, fields } of shapes(index)) {
-			const key = JSON.stringify([...fields].sort());
-			const original = first.get(key);
-
-			if (original) {
+			if (first !== node) {
 				findings.push({
 					file: location(node),
 					rule: "types/duplicateShape",
-					message: `${node.name.text} は ${original} と同じプロパティを定義しています。`,
+					message: `${node.name.text} は ${first.name.text} と同じプロパティを定義しています。`,
 				});
-			} else {
-				first.set(key, node.name.text);
 			}
 		}
 	}

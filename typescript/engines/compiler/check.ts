@@ -1,11 +1,13 @@
 import type { Settings } from "../../config/load";
+import type { Finding } from "../../diagnostic";
 import { deprecated } from "../../rules/deprecated/api";
 import { checks } from "./checks";
 import { diagnostics } from "./diagnostics";
 import { inspect } from "./graph/inspect";
 import { analyze } from "./program";
+import { callbacks } from "./references/callbacks";
 
-export function compiler(settings: Omit<Settings, "engines">) {
+export function compiler(settings: Omit<Settings, "engines">, lint: Finding[]) {
 	return analyze(settings.project, (program) => {
 		const issues = diagnostics([
 			...program.getConfigFileParsingDiagnostics(),
@@ -21,7 +23,12 @@ export function compiler(settings: Omit<Settings, "engines">) {
 
 		if (!issues.length && enabled.length) {
 			const graph = inspect(program, settings);
-			issues.push(...enabled.flatMap(([, rule]) => rule(graph)));
+			issues.push(
+				...callbacks(graph, lint),
+				...enabled.flatMap(([, rule]) => rule(graph)),
+			);
+		} else {
+			issues.push(...lint);
 		}
 
 		if (settings.levels.get("deprecated/api") !== "off") {

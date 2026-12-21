@@ -3,7 +3,7 @@ import { dirname, join, normalize, relative, sep } from "node:path";
 export function owner(groups: string[], file: string) {
 	const directory = dirname(file);
 	const group = groups
-		.map(normalize)
+		.map((root) => normalize(join(root, ".")).replace(/[\\/]$/, ""))
 		.filter(
 			(root) =>
 				directory === root || directory.startsWith(root + sep) || root === ".",
