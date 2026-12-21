@@ -42,9 +42,12 @@ export function project(
 			writeFileSync(target, source);
 		}
 
-		const result = Bun.spawnSync(["node", resolve("dist/forme.js"), "check"], {
-			cwd,
-		});
+		const result = Bun.spawnSync(
+			["node", resolve("dist/forme.js"), "check", "--write"],
+			{
+				cwd,
+			},
+		);
 
 		return { code: result.exitCode, logs: result.stderr.toString() };
 	} finally {

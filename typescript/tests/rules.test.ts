@@ -138,3 +138,11 @@ test("デフォルトに登録済みの全ルールを含める", () => {
 
 	expect(new Set(plugins.presets.recommended)).toEqual(new Set(names));
 });
+
+test("生成ディレクトリの整形・命名を除外し通常ファイルは4項目まで許可する", () => {
+	const { code, logs } = lint(
+		"export function read(\n\tthis: unknown,\n\tinput: { a: string; b: string; c: string; d: string },\n\tkey: string,\n) {\n\treturn input.a + key;\n}\n",
+		{ command: "check", generated: "export let getActiveTabUrl=  123;" },
+	);
+	expect(code, logs).toBe(0);
+});

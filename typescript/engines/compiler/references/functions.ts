@@ -6,6 +6,7 @@ export function functions(index: Pick<FileIndex, "nodes">) {
 		.filter(
 			(node) =>
 				is.isFunctionDeclaration(node) ||
+				is.isMethodDeclaration(node) ||
 				is.isFunctionExpression(node) ||
 				is.isArrowFunction(node),
 		)

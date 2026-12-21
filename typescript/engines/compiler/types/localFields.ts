@@ -23,7 +23,7 @@ export function localFields(type: Type) {
 			const file = String(item.path);
 
 			return (
-				!file.includes("/node_modules/") &&
+				!/[\\/]node_modules[\\/]/.test(file) &&
 				!/\.d\.[cm]?ts$/.test(file) &&
 				!generated(file)
 			);

@@ -6,6 +6,16 @@ import type { FileIndex } from "../../engines/compiler/references/indexFile";
 import { location } from "../../engines/compiler/references/location";
 
 function factory(index: FileIndex, node: Node): boolean {
+	if (
+		is.isElementAccessExpression(node) &&
+		is.isStringLiteral(node.argumentExpression)
+	) {
+		return (
+			node.argumentExpression.text === "createContext" &&
+			react(index, node.expression)
+		);
+	}
+
 	if (is.isPropertyAccessExpression(node)) {
 		return (
 			node.name.getText() === "createContext" && react(index, node.expression)
@@ -16,9 +26,22 @@ function factory(index: FileIndex, node: Node): boolean {
 		return false;
 	}
 
+	return alias(index, node);
+}
+
+function alias(index: FileIndex, node: Node): boolean {
 	const decl = index.checker
 		.getSymbolAtLocation(node)
 		?.declarations[0]?.resolve();
+
+	if (
+		decl &&
+		is.isVariableDeclaration(decl) &&
+		decl.initializer &&
+		decl.initializer.end < node.getStart()
+	) {
+		return factory(index, decl.initializer);
+	}
 
 	if (decl && is.isImportSpecifier(decl)) {
 		return (

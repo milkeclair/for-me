@@ -26,11 +26,9 @@ export function check(options: { write: boolean; engines: Engine[] }) {
 		);
 	}
 
-	if (selected.includes("biome")) {
-		report(settings, biome(options));
-	}
-
-	if (selected.includes("compiler")) {
-		report(settings, compiler(settings));
-	}
+	const lint = selected.includes("biome") ? biome(options) : [];
+	report(
+		settings,
+		selected.includes("compiler") ? compiler(settings, lint) : lint,
+	);
 }

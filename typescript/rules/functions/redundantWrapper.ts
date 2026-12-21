@@ -73,7 +73,12 @@ function candidate(index: FileIndex, fn: Callable) {
 
 	const owner = is.isFunctionDeclaration(fn) ? fn : fn.parent.parent.parent;
 
-	if (owner.getModifiers()?.length || fn.getModifiers()?.length) {
+	if (
+		owner.getModifiers()?.length ||
+		fn.getModifiers()?.length ||
+		fn.type ||
+		("asteriskToken" in fn && fn.asteriskToken)
+	) {
 		return false;
 	}
 

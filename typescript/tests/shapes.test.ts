@@ -1,4 +1,5 @@
 import { expect, test } from "bun:test";
+import { resolve } from "node:path";
 import { project } from "./project";
 
 test("順序に依存しない重複と引数で受け渡す包含型を区別する", () => {
@@ -52,4 +53,26 @@ test("修飾子の違い・データの受け渡しがない包含・上限ち�
  `,
 	});
 	expect(code, logs).toBe(0);
+});
+
+test("ジェネリック型の単純な型引数の改名を区別しない", () => {
+	const { logs } = project({
+		"main.ts":
+			"type First<Item>={id:number;name:string;value:Item};type Second<Value>={name:string;value:Value;id:number};",
+	});
+	expect(logs).toContain("types/duplicateShape");
+});
+
+test("外部 API のコールバックと自作関数の位置引数を区別する", () => {
+	const { logs } = project(
+		{
+			"biome.json": JSON.stringify({
+				plugins: [resolve("typescript/rules/functions/parameterObject.ts")],
+			}),
+			"main.ts":
+				"export const list=[1].map((item,index,items)=>item+items[index]); function custom(one:number,two:number,three:number){return one+two+three;}custom(1,2,3);",
+		},
+		{ engines: ["biome", "compiler"], publicEntries: ["main.ts"] },
+	);
+	expect(logs.match(/functions\/parameterObject/g)).toHaveLength(1);
 });

@@ -42,3 +42,18 @@ test("共有Props、型だけの別名、ローカルの同名関数を許可す
 	});
 	expect(code, logs).toBe(0);
 });
+
+test("同じ構造を持つ2つのPropsは共通化を優先する", () => {
+	const { logs } = project({
+		"main.ts": 'import "./View";',
+		"jsx.d.ts": declarations,
+		"View.tsx": `
+ type Input={id:string;title:string;active:boolean};
+ type Other={title:string;active:boolean;id:string};
+ function View({id}:Input){return <div>{id}</div>}
+ function Label({id}:Other){return <div>{id}</div>}
+ `,
+	});
+	expect(logs).toContain("types/duplicateShape");
+	expect(logs).not.toContain("react/inlineProps");
+});

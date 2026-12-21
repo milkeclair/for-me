@@ -29,7 +29,12 @@ function inspect(program: Program, file: string): Module {
 	const exported = symbol
 		? checker
 				.getExportsOfModule(symbol)
-				.filter((item) => !generated(file) || !!item.valueDeclaration)
+				.filter(
+					(item) =>
+						!generated(file) ||
+						(!!item.valueDeclaration &&
+							checker.getTypeOfSymbol(item).getCallSignatures().length > 0),
+				)
 				.map((item) => item.name)
 		: [];
 	const edges: Edge[] = [];

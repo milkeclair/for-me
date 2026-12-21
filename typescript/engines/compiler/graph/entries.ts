@@ -20,8 +20,8 @@ function matches(patterns: unknown) {
 
 export function entries(files: Iterable<string>, settings: Settings["roots"]) {
 	const pkg = manifest();
-	const published = matches([pkg.main, pkg.exports, settings.publicEntries]);
-	const executable = matches([pkg.bin, settings.entries]);
+	const published = matches([pkg.exports, settings.publicEntries]);
+	const executable = matches([pkg.main, pkg.bin, settings.entries]);
 	const test = matches(settings.testEntries);
 	const roots = {
 		production: new Set<string>(),
