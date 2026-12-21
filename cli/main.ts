@@ -1,52 +1,21 @@
 #!/usr/bin/env node
-import { copy } from "./installer/copy";
-import { install } from "./installer/install";
-import { select } from "./prompts/select";
-
-const usage =
-	"forme [add|update] [github|github/pr|github/issue|biome ...] [--force]";
+import { check } from "../typescript/check";
+import { setup } from "./commands/setup";
 
 async function main() {
 	const [command, ...args] = process.argv.slice(2);
 
-	if (command === "--help" || command === "-h") {
-		console.log(usage);
+	if (command === "check") {
+		if (args.some((arg) => arg !== "--write")) {
+			throw Error("forme check [--write]");
+		}
+
+		check({ write: args.includes("--write") });
 
 		return;
 	}
 
-	if (command && command !== "add" && command !== "update") {
-		throw Error(usage);
-	}
-
-	const force = args.includes("--force");
-	const update = command === "update";
-	const names = command
-		? args.filter((arg) => arg !== "--force")
-		: await select();
-
-	if (update && !names.length) {
-		names.push("github", "biome");
-	}
-
-	const targets = names.flatMap((name) =>
-		name === "github" ? ["github/pr", "github/issue"] : [name],
-	);
-
-	if (
-		(command && !targets.length) ||
-		targets.some(
-			(name) => !["github/pr", "github/issue", "biome"].includes(name),
-		)
-	) {
-		throw Error(usage);
-	}
-
-	if (targets.includes("biome")) {
-		install(update);
-	}
-
-	copy({ targets, force, update });
+	await setup(command, args);
 }
 
 main().catch((error: unknown) => {
