@@ -19,6 +19,14 @@ test("型と値の同居・座標・3語の名前・早期returnを許可する"
 const statementOverflow = 21;
 
 test.each([
+	["const unused = 1;", "noUnusedVariables"],
+	[
+		"export function run(input:string){return 1;}",
+		"noUnusedFunctionParameters",
+	],
+	['import { read } from "./other";', "noUnusedImports"],
+	['import { load } from "./api"; load();', "noDeprecatedImports"],
+	["export function run(){ return 1;\n\nrun(); }", "noUnreachable"],
 	["export const first=1, second=2;", "値の export"],
 	["export {first,second} from './other';", "値の export"],
 	["export * as other from './other';", "公開する値"],
@@ -64,8 +72,8 @@ test.each([
 
 test("名前付きの型、異種の型の組み合わせ、既定のパネルの共有を許可する", () => {
 	const { code, logs } = lint(`
- type Position={x:number;y:number;size:number};
- type Snapshot=Awaited<ReturnType<typeof load>>;
+ export type Position={x:number;y:number;size:number};
+ export type Snapshot=Awaited<ReturnType<typeof load>>;
  export { default } from "./Settings";
  `);
 	expect(code, logs).toBe(0);
@@ -86,6 +94,8 @@ test("文数・宣言・ネストの上限ちょうどを許可する", () => {
 
  ${"go();".repeat(limit)}
  }
+
+ sequence();
  `);
 	expect(code, logs).toBe(0);
 });

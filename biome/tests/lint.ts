@@ -21,6 +21,11 @@ run(["bun", "pm", "pack", "--destination", cwd]);
 const [archive] = new Bun.Glob("*.tgz").scanSync({ cwd, absolute: true });
 run(["tar", "-xzf", archive, "-C", target, "--strip-components=1"]);
 
+writeFileSync(
+	join(cwd, "api.ts"),
+	"/** @deprecated Use read instead. */\nexport function load() {}",
+);
+
 type Options = { command?: string; rules?: string[] };
 
 export function lint(
