@@ -50,3 +50,28 @@ test("明示した場合だけ整形する", () => {
 	expect(run("--write").exitCode).toBe(0);
 	expect(readFileSync(source, "utf8")).toBe("export const example = 1;\n");
 });
+
+test("型エラーと型定義由来の非推奨APIを同時に検出する", () => {
+	writeFileSync(
+		join(cwd, "tsconfig.json"),
+		JSON.stringify({
+			compilerOptions: { types: [], skipLibCheck: true },
+			include: ["sample.ts", "library.d.ts"],
+		}),
+	);
+	writeFileSync(
+		join(cwd, "library.d.ts"),
+		'declare module "library" {\n/** @deprecated Use next instead. */\nexport function oldApi(): void;\n}',
+	);
+	writeFileSync(
+		join(cwd, "sample.ts"),
+		'import { oldApi } from "library";\noldApi();\ndocument.execCommand("copy");\nexport const title: string = 1;\n',
+	);
+	const result = run();
+	const logs = result.stderr.toString();
+	expect(result.exitCode).toBe(1);
+	expect(logs).toContain("deprecated/api");
+	expect(logs).toContain("oldApi");
+	expect(logs).toContain("execCommand");
+	expect(logs).toContain("TS2322");
+});
