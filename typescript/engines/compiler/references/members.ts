@@ -1,4 +1,4 @@
-import type { BindingElement, Identifier, Node } from "typescript/ast";
+import type { BindingElement, Node } from "typescript/ast";
 import * as is from "typescript/ast/is";
 import type { FileIndex } from "./indexFile";
 
@@ -12,20 +12,18 @@ function fieldName(field: BindingElement) {
 		: "*";
 }
 
-function keys(node: Node, index: FileIndex): string[] {
+function keys(node: Node, { checker }: Pick<FileIndex, "checker">): string[] {
 	if (is.isStringLiteral(node) || is.isNumericLiteral(node)) {
 		return [node.text];
 	}
 
-	const type = index.checker.getTypeAtLocation(node);
-	const names = index.checker.typeToString(type).split(" | ");
+	const type = checker.getTypeAtLocation(node);
+	const keys = type.isUnionType() ? type.getTypes() : [type];
 
-	return names.every((name) => /^"[\w$-]+"$/.test(name))
-		? names.map((name) => name.slice(1, -1))
-		: ["*"];
+	return keys.map((key) => (key.isStringLiteralType() ? key.value : "*"));
 }
 
-export function members(index: FileIndex, name: Identifier) {
+export function members(index: FileIndex, name: Node) {
 	const seen = new Set<Node>();
 	const result = new Set<string>();
 

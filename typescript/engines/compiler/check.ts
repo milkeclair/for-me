@@ -5,7 +5,7 @@ import { diagnostics } from "./diagnostics";
 import { inspect } from "./graph/inspect";
 import { analyze } from "./program";
 
-export function compiler(settings: Settings) {
+export function compiler(settings: Omit<Settings, "engines">) {
 	return analyze(settings.project, (program) => {
 		const issues = diagnostics([
 			...program.getConfigFileParsingDiagnostics(),

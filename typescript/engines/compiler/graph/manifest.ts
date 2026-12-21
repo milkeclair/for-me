@@ -9,6 +9,16 @@ interface Manifest {
 	scripts?: Record<string, string>;
 }
 
-export function manifest(file = "package.json"): Manifest {
-	return existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : {};
+export function manifest(file = "package.json") {
+	const pkg: Manifest = existsSync(file)
+		? JSON.parse(readFileSync(file, "utf8"))
+		: {};
+
+	return {
+		bin: pkg.bin,
+		main: pkg.main,
+		exports: pkg.exports,
+		scripts: pkg.scripts,
+		dependencies: { ...pkg.dependencies, ...pkg.devDependencies },
+	};
 }

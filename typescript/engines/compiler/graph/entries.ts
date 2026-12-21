@@ -18,7 +18,7 @@ function matches(patterns: unknown) {
 	return (file: string) => globs.some((pattern) => matchesGlob(file, pattern));
 }
 
-export function entries(files: Iterable<string>, settings: Settings) {
+export function entries(files: Iterable<string>, settings: Settings["roots"]) {
 	const pkg = manifest();
 	const published = matches([pkg.main, pkg.exports, settings.publicEntries]);
 	const executable = matches([pkg.bin, settings.entries]);

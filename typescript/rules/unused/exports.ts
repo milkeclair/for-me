@@ -6,11 +6,16 @@ function uses(names: Set<string> | undefined, key: string) {
 	return names?.has("*") || names?.has(key);
 }
 
-export function unusedExports({ modules, roots, production, tests }: Graph) {
+export function unusedExports({
+	modules,
+	roots: { published },
+	production,
+	tests,
+}: Omit<Graph, "roots"> & { roots: Pick<Graph["roots"], "published"> }) {
 	const findings: Finding[] = [];
 
 	for (const [file, item] of modules) {
-		if (!production.reachable.has(file) || roots.published.has(file)) {
+		if (!production.reachable.has(file) || published.has(file)) {
 			continue;
 		}
 

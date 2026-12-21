@@ -1,7 +1,11 @@
 import type { Finding } from "../../diagnostic";
+import { excessiveInput } from "../../rules/functions/excessiveInput";
 import { noCycle } from "../../rules/modules/noCycle";
 import { privateImport } from "../../rules/modules/privateImport";
 import { typeOnlyContract } from "../../rules/modules/typeOnlyContract";
+import { duplicateShape } from "../../rules/types/duplicateShape";
+import { overlappingShape } from "../../rules/types/overlappingShape";
+import { propertyCount } from "../../rules/types/propertyCount";
 import { unusedDependencies } from "../../rules/unused/dependencies";
 import { exportMembers } from "../../rules/unused/exportMembers";
 import { unusedExports } from "../../rules/unused/exports";
@@ -9,6 +13,10 @@ import { unusedFiles } from "../../rules/unused/files";
 import type { Graph } from "./graph/inspect";
 
 export const checks: Record<string, (graph: Graph) => Finding[]> = {
+	"functions/excessiveInput": excessiveInput,
+	"types/duplicateShape": duplicateShape,
+	"types/overlappingShape": overlappingShape,
+	"types/propertyCount": propertyCount,
 	"modules/noCycle": noCycle,
 	"modules/typeOnlyContract": typeOnlyContract,
 	"modules/privateImport": privateImport,
