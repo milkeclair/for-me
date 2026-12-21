@@ -3,24 +3,24 @@
 	"plugins": {
 		"rules": [
 			{
-				"parameterObject": "./biome/rules/functions/parameterObject.ts",
-				"booleanArgument": "./biome/rules/functions/booleanArgument.ts",
-				"nesting": "./biome/rules/functions/nesting.ts",
-				"wordCount": "./biome/rules/naming/wordCount.ts",
-				"vagueName": "./biome/rules/naming/vagueName.ts",
-				"booleanPrefix": "./biome/rules/naming/booleanPrefix.ts",
-				"nestedUtility": "./biome/rules/types/nestedUtility.ts",
-				"inlineObject": "./biome/rules/types/inlineObject.ts",
-				"assertion": "./biome/rules/types/assertion.ts",
-				"noLet": "./biome/rules/syntax/noLet.ts",
-				"noClass": "./biome/rules/syntax/noClass.ts",
-				"noReexport": "./biome/rules/exports/noReexport.ts",
-				"singleExport": "./biome/rules/exports/singleExport.ts",
-				"milliseconds": "./biome/rules/units/milliseconds.ts",
-				"beforeReturn": "./biome/rules/spacing/beforeReturn.ts",
-				"betweenFunctions": "./biome/rules/spacing/betweenFunctions.ts",
-				"aroundControl": "./biome/rules/spacing/aroundControl.ts",
-				"consecutiveDeclarations": "./biome/rules/spacing/consecutiveDeclarations.ts"
+				"parameterObject": "./typescript/rules/functions/parameterObject.ts",
+				"booleanArgument": "./typescript/rules/functions/booleanArgument.ts",
+				"nesting": "./typescript/rules/functions/nesting.ts",
+				"wordCount": "./typescript/rules/naming/wordCount.ts",
+				"vagueName": "./typescript/rules/naming/vagueName.ts",
+				"booleanPrefix": "./typescript/rules/naming/booleanPrefix.ts",
+				"nestedUtility": "./typescript/rules/types/nestedUtility.ts",
+				"inlineObject": "./typescript/rules/types/inlineObject.ts",
+				"assertion": "./typescript/rules/types/assertion.ts",
+				"noLet": "./typescript/rules/syntax/noLet.ts",
+				"noClass": "./typescript/rules/syntax/noClass.ts",
+				"noReexport": "./typescript/rules/exports/noReexport.ts",
+				"singleExport": "./typescript/rules/exports/singleExport.ts",
+				"milliseconds": "./typescript/rules/units/milliseconds.ts",
+				"beforeReturn": "./typescript/rules/spacing/beforeReturn.ts",
+				"betweenFunctions": "./typescript/rules/spacing/betweenFunctions.ts",
+				"aroundControl": "./typescript/rules/spacing/aroundControl.ts",
+				"consecutiveDeclarations": "./typescript/rules/spacing/consecutiveDeclarations.ts"
 			}
 		],
 		"presets": {

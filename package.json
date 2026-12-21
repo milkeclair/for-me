@@ -9,15 +9,15 @@
 	},
 	"files": [
 		"biome-manifest.json",
-		"biome/*.json",
-		"biome/configs/**/*.json",
-		"biome/rules/**/*.ts",
+		"typescript/engines/biome/*.json",
+		"typescript/engines/biome/configs/**/*.json",
+		"typescript/rules/**/*.ts",
 		"github/",
 		"dist/forme.js"
 	],
 	"exports": {
-		"./biome": "./biome/config.json",
-		"./biome/*": "./biome/configs/*.json"
+		"./biome": "./typescript/engines/biome/config.json",
+		"./biome/*": "./typescript/engines/biome/configs/*.json"
 	},
 	"scripts": {
 		"check": "tsc --noEmit && biome check --error-on-warnings . && bun run build && bun test",
