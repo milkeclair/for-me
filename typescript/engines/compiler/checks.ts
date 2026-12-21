@@ -3,6 +3,9 @@ import { excessiveInput } from "../../rules/functions/excessiveInput";
 import { noCycle } from "../../rules/modules/noCycle";
 import { privateImport } from "../../rules/modules/privateImport";
 import { typeOnlyContract } from "../../rules/modules/typeOnlyContract";
+import { hookAlias } from "../../rules/naming/hookAlias";
+import { inlineProps } from "../../rules/react/inlineProps";
+import { noContext } from "../../rules/react/noContext";
 import { duplicateShape } from "../../rules/types/duplicateShape";
 import { overlappingShape } from "../../rules/types/overlappingShape";
 import { propertyCount } from "../../rules/types/propertyCount";
@@ -13,6 +16,9 @@ import { unusedFiles } from "../../rules/unused/files";
 import type { Graph } from "./graph/inspect";
 
 export const checks: Record<string, (graph: Graph) => Finding[]> = {
+	"naming/hookAlias": hookAlias,
+	"react/noContext": noContext,
+	"react/inlineProps": inlineProps,
 	"functions/excessiveInput": excessiveInput,
 	"types/duplicateShape": duplicateShape,
 	"types/overlappingShape": overlappingShape,
