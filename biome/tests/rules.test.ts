@@ -1,4 +1,5 @@
 import { expect, test } from "bun:test";
+import { plugins } from "../../biome-manifest.json";
 import { lint } from "./lint";
 
 test("型と値の同居・座標・3語の名前・早期returnを許可する", () => {
@@ -90,8 +91,35 @@ test("文数・宣言・ネストの上限ちょうどを許可する", () => {
 });
 
 test("利用側で標準の整形と共有ルールが両方動く", () => {
-	const { code, logs } = lint("export const getActiveTabUrl=1;", "check");
+	const { code, logs } = lint("export const getActiveTabUrl=1;", {
+		command: "check",
+	});
 	expect(code).toBe(1);
 	expect(logs).toContain("3単語");
 	expect(logs).toContain("format");
+});
+
+const violations =
+	"function getActiveTabUrl(one,two,three){invoke(one,false);}";
+
+test("関数のルールだけをまとめて有効にする", () => {
+	const { logs } = lint(violations, { rules: ["functions"] });
+	expect(logs).toContain("3引数");
+	expect(logs).toContain("真偽値の位置引数");
+	expect(logs).not.toContain("3単語");
+});
+
+test("カテゴリをまたいで選んだルールだけを有効にする", () => {
+	const { logs } = lint(violations, {
+		rules: ["functions/parameterObject", "naming/wordCount"],
+	});
+	expect(logs).toContain("3引数");
+	expect(logs).toContain("3単語");
+	expect(logs).not.toContain("真偽値の位置引数");
+});
+
+test("デフォルトに登録済みの全ルールを含める", () => {
+	const names = plugins.rules.flatMap((group) => Object.keys(group));
+
+	expect(new Set(plugins.presets.recommended)).toEqual(new Set(names));
 });

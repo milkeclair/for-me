@@ -20,14 +20,20 @@ mkdirSync(target, { recursive: true });
 run(["bun", "pm", "pack", "--destination", cwd]);
 const [archive] = new Bun.Glob("*.tgz").scanSync({ cwd, absolute: true });
 run(["tar", "-xzf", archive, "-C", target, "--strip-components=1"]);
-writeFileSync(
-	join(cwd, "biome.json"),
-	JSON.stringify({ extends: ["@milkeclair/for-me/biome"] }),
-);
 
-export function lint(source: string, command = "lint") {
+type Options = { command?: string; rules?: string[] };
+
+export function lint(
+	source: string,
+	{ command = "lint", rules }: Options = {},
+) {
+	const base = "@milkeclair/for-me/biome";
+	const configs = rules?.map((rule) => `${base}/${rule}`) ?? [base];
+	writeFileSync(join(cwd, "biome.json"), JSON.stringify({ extends: configs }));
+
 	const file = "sample.ts";
 	writeFileSync(join(cwd, file), source);
+
 	const result = Bun.spawnSync(
 		[
 			resolve("node_modules/.bin/biome"),
