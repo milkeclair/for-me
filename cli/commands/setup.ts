@@ -1,9 +1,10 @@
 import { copy } from "../installer/copy";
 import { install } from "../installer/install";
 import { select } from "../prompts/select";
+import { targets } from "../targets";
 
 const usage =
-	"forme [add|update] [github|github/pr|github/issue|biome|typescript ...] [--force]\nforme check [--write]";
+	"forme [add|update] [github|github/pr|github/issue|typescript|typescript/biome|typescript/compiler ...] [--force]\nforme check [typescript|typescript/biome|typescript/compiler ...] [--write]";
 
 export async function setup(command: string | undefined, args: string[]) {
 	if (command === "--help" || command === "-h") {
@@ -23,26 +24,18 @@ export async function setup(command: string | undefined, args: string[]) {
 		: await select();
 
 	if (update && !names.length) {
-		names.push("github", "biome", "typescript");
+		names.push("github", "typescript");
 	}
 
-	const targets = names.flatMap((name) =>
-		name === "github" ? ["github/pr", "github/issue"] : [name],
-	);
-
-	if (
-		(command && !targets.length) ||
-		targets.some(
-			(name) =>
-				!["github/pr", "github/issue", "biome", "typescript"].includes(name),
-		)
-	) {
+	if (command && !names.length) {
 		throw Error(usage);
 	}
 
-	if (targets.includes("biome") || targets.includes("typescript")) {
-		install({ update, typescript: targets.includes("typescript") });
+	const { engines, templates } = targets(names);
+
+	if (engines.length) {
+		install({ update, engines });
 	}
 
-	copy({ targets, force, update });
+	copy({ targets: templates, force, update });
 }

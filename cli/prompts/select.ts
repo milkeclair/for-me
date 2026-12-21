@@ -6,9 +6,9 @@ const rows = [
 	{ title: "GitHub", items: github },
 	{ title: "  PR テンプレート", items: ["github/pr"] },
 	{ title: "  Issue テンプレート", items: ["github/issue"] },
-	{ title: "Linter / Formatter", items: ["biome", "typescript"] },
-	{ title: "  Biome", items: ["biome"] },
-	{ title: "  TypeScript（Biome を含む）", items: ["typescript"] },
+	{ title: "TypeScript", items: ["typescript/biome", "typescript/compiler"] },
+	{ title: "  Biome", items: ["typescript/biome"] },
+	{ title: "  Compiler", items: ["typescript/compiler"] },
 ];
 
 function toggle(items: string[], selected: Set<string>) {
@@ -23,12 +23,17 @@ function toggle(items: string[], selected: Set<string>) {
 	}
 }
 
+function mark(items: string[], selected: Set<string>) {
+	if (items.every((item) => selected.has(item))) {
+		return "◉";
+	}
+
+	return items.some((item) => selected.has(item)) ? "◐" : "◯";
+}
+
 function draw(cursor: number, selected: Set<string>) {
 	const lines = rows.map(({ title, items }, index) => {
-		const checked = items.every((item) => selected.has(item));
-		const mark = checked ? "◉" : "◯";
-
-		return `${cursor === index ? "❯" : " "} ${mark} ${title}`;
+		return `${cursor === index ? "❯" : " "} ${mark(items, selected)} ${title}`;
 	});
 
 	stdout.write(lines.join("\n"));

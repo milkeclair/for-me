@@ -1,8 +1,11 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { type Engine, read } from "../../typescript/config/read";
+import { checkPath } from "./checkPath";
 import { merge } from "./merge";
 
-const base = ["@biomejs/biome", "@milkeclair/forme"];
+const packages = { biome: "@biomejs/biome", compiler: "typescript" };
+const cli = "@milkeclair/forme";
 const locks = [
 	["bun.lock", "bun"],
 	["bun.lockb", "bun"],
@@ -35,38 +38,60 @@ function dependencies() {
 	return Object.keys({ ...manifest.dependencies, ...manifest.devDependencies });
 }
 
-export function install({
-	update,
-	typescript,
-}: {
-	update: boolean;
-	typescript: boolean;
-}) {
-	const installed = dependencies();
-
-	const tools =
-		typescript && (!update || installed.includes("typescript"))
-			? [...base, "typescript"]
-			: base;
-
-	if (update && !tools.every((name) => installed.includes(name))) {
+function installTools(tools: string[]) {
+	if (!tools.length) {
 		return;
 	}
 
-	const { file, content } = merge();
-	const packages = tools.filter((tool) => update || !installed.includes(tool));
+	const tool = manager();
+	const command = tool === "npm" ? ["install", "--prefix", "."] : ["add"];
+	const specs = tools.map((name) => `${name}@latest`);
 
-	if (packages.length) {
-		const tool = manager();
-		const command = tool === "npm" ? ["install", "--prefix", "."] : ["add"];
-		const specs = packages.map((name) => `${name}@latest`);
+	execFileSync(tool, [...command, "-D", ...specs], { stdio: "inherit" });
+}
 
-		execFileSync(tool, [...command, "-D", ...specs], { stdio: "inherit" });
+export function install({
+	update,
+	engines,
+}: {
+	update: boolean;
+	engines: Engine[];
+}) {
+	const file = "forme.json";
+	checkPath(file);
+	const current = read();
+	const installed = dependencies();
+
+	const selected = update
+		? engines.filter(
+				(engine) =>
+					installed.includes(cli) &&
+					installed.includes(packages[engine]) &&
+					(!current.engines || current.engines.includes(engine)),
+			)
+		: engines;
+
+	if (!selected.length) {
+		return;
 	}
 
-	if (content) {
-		writeFileSync(file, content);
+	const biome = selected.includes("biome") ? merge() : undefined;
+	const tools = [cli, ...selected.map((engine) => packages[engine])];
+	installTools(tools.filter((tool) => update || !installed.includes(tool)));
+
+	if (biome?.content) {
+		writeFileSync(biome.file, biome.content);
+		console.log("設定", biome.file);
 	}
 
-	console.log(content ? "設定" : "保持", file);
+	if (
+		!update &&
+		selected.some((engine) => !current.engines?.includes(engine))
+	) {
+		const enabled = new Set([...(current.engines ?? []), ...selected]);
+		const typescript = { ...current.section, engines: [...enabled] };
+		const config = { ...current.config, typescript };
+		writeFileSync(file, `${JSON.stringify(config, null, "\t")}\n`);
+		console.log("設定", file);
+	}
 }

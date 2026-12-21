@@ -1,15 +1,13 @@
-import { existsSync, readFileSync } from "node:fs";
 import { plugins } from "../../biome-manifest.json";
+import { type Engine, read } from "./read";
+import { record } from "./record";
 
 type Level = "info" | "error" | "off";
 export interface Settings {
+	engines?: Engine[];
 	project: string;
 	entries: string[];
 	levels: Map<string, Level>;
-}
-
-function record(value: unknown): value is Record<string, unknown> {
-	return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 function levels(rules: unknown) {
@@ -55,20 +53,7 @@ function levels(rules: unknown) {
 }
 
 export function load(): Settings {
-	const config: unknown = existsSync("forme.json")
-		? JSON.parse(readFileSync("forme.json", "utf8"))
-		: {};
-
-	if (!record(config)) {
-		throw Error("forme.json はオブジェクトで指定してください。");
-	}
-
-	const section = config.typescript ?? {};
-
-	if (!record(section)) {
-		throw Error("typescript はオブジェクトで指定してください。");
-	}
-
+	const { section, engines } = read();
 	const { project = "tsconfig.json", entries = [], rules = {} } = section;
 
 	if (
@@ -79,5 +64,5 @@ export function load(): Settings {
 		throw Error("project はパス、entries はパスの配列で指定してください。");
 	}
 
-	return { project, entries, levels: levels(rules) };
+	return { engines, project, entries, levels: levels(rules) };
 }
