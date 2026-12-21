@@ -3,7 +3,10 @@
 	"version": "0.1.0",
 	"type": "module",
 	"license": "MIT",
-	"repository": "github:milkeclair/forme",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/milkeclair/forme.git"
+	},
 	"files": [
 		"biome-manifest.json",
 		"biome/*.json",
