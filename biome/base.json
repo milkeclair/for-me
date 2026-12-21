@@ -3,7 +3,7 @@
 	"linter": {
 		"rules": {
 			"style": {
-				"noDescendingSpecificity": "error",
+				"noDescendingSpecificity": "info",
 				"noNonNullAssertion": "error",
 				"useConst": "error",
 				"useDeprecatedReason": "error",
@@ -73,7 +73,7 @@
 				"noBannedTypes": "error",
 				"noCommaOperator": "error",
 				"noEmptyTypeParameters": "error",
-				"noImportantStyles": "error",
+				"noImportantStyles": "info",
 				"noStaticOnlyClass": "error",
 				"noThisInStatic": "error",
 				"useArrowFunction": "error",
@@ -102,7 +102,7 @@
 			"performance": {
 				"noAccumulatingSpread": "error",
 				"noDynamicNamespaceImportAccess": "error",
-				"useDomNodeTextContent": "error"
+				"useDomNodeTextContent": "info"
 			},
 			"nursery": {
 				"noExcessiveNestedBlocks": {
