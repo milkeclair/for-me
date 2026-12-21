@@ -9,7 +9,10 @@ interface Link {
 	typeOnly: boolean;
 }
 
-function names(index: FileIndex, clause?: ImportClause) {
+function names(
+	index: Pick<FileIndex, "checker" | "uses">,
+	clause?: ImportClause,
+) {
 	const result: string[] = [];
 
 	function add(key: string, name: NonNullable<ImportClause["name"]>) {
@@ -62,7 +65,10 @@ function typeExports(clause?: Node) {
 	);
 }
 
-function reference(node: Node, index: FileIndex): Link | undefined {
+function reference(
+	node: Node,
+	index: Pick<FileIndex, "checker" | "uses">,
+): Link | undefined {
 	if (
 		is.isImportDeclaration(node) &&
 		is.isStringLiteral(node.moduleSpecifier)
@@ -114,11 +120,27 @@ function reference(node: Node, index: FileIndex): Link | undefined {
 	}
 }
 
+function common(node: Node): Link | undefined {
+	if (
+		!is.isCallExpression(node) ||
+		!is.isIdentifier(node.expression) ||
+		node.expression.text !== "require"
+	) {
+		return;
+	}
+
+	const [source] = node.arguments;
+
+	if (source && is.isStringLiteral(source)) {
+		return { source, names: ["*"], typeOnly: false };
+	}
+}
+
 export function imports(index: FileIndex) {
 	const links: Link[] = [];
 
 	for (const node of index.nodes) {
-		const link = reference(node, index);
+		const link = reference(node, index) ?? common(node);
 
 		if (link) {
 			links.push(link);

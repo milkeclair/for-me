@@ -1,0 +1,100 @@
+import type { Identifier, Node, ParameterDeclaration } from "typescript/ast";
+import * as is from "typescript/ast/is";
+import { localFields } from "../types/localFields";
+import { functions } from "./functions";
+import type { FileIndex } from "./indexFile";
+import { location } from "./location";
+
+function destination(reference: Node) {
+	const parent = reference.parent;
+
+	if (is.isCallExpression(parent)) {
+		const args: readonly Node[] = parent.arguments;
+		const position = args.indexOf(reference);
+
+		if (position >= 0) {
+			return { call: parent, slot: String(position) };
+		}
+	}
+
+	if (is.isJsxExpression(parent) && is.isJsxAttribute(parent.parent)) {
+		const attribute = parent.parent;
+		const call = attribute.parent.parent;
+
+		if (is.isJsxOpeningElement(call) || is.isJsxSelfClosingElement(call)) {
+			return { call, slot: attribute.name.getText() };
+		}
+	}
+}
+
+function targets(index: FileIndex, name: Identifier) {
+	const refs = index.uses(name);
+
+	if (!refs.length || refs.some((item) => !destination(item))) {
+		return [];
+	}
+
+	const type = index.checker.getTypeAtLocation(name);
+	const minimum = 3;
+
+	if (localFields(type).length < minimum) {
+		return [];
+	}
+
+	return refs.flatMap((item) => {
+		const target = destination(item);
+
+		if (!target) {
+			return [];
+		}
+
+		const signature = index.checker.getResolvedSignature(target.call);
+		const declaration = signature.declaration?.resolve();
+
+		return declaration ? [`${location(declaration)}#${target.slot}`] : [];
+	});
+}
+
+function bindings(param: ParameterDeclaration, position: number) {
+	const { name } = param;
+
+	if (is.isIdentifier(name)) {
+		return [{ name, slot: String(position) }];
+	}
+
+	if (!is.isObjectBindingPattern(name)) {
+		return [];
+	}
+
+	return name.elements.flatMap((field) => {
+		if (!field.name || !is.isIdentifier(field.name) || field.dotDotDotToken) {
+			return [];
+		}
+
+		const slot = (field.propertyName ?? field.name).getText();
+
+		return slot === "children" ? [] : [{ name: field.name, slot }];
+	});
+}
+
+export function forwarding(index: FileIndex) {
+	const edges = new Map<string, string[]>();
+
+	for (const fn of functions(index)) {
+		if (is.isCallExpression(fn.parent)) {
+			continue;
+		}
+
+		const params = fn.parameters.flatMap(bindings);
+
+		for (const { name, slot } of params) {
+			const links = targets(index, name);
+
+			if (links.length) {
+				edges.set(`${location(fn)}#${slot}`, [...new Set(links)]);
+			}
+		}
+	}
+
+	return edges;
+}

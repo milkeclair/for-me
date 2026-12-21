@@ -23,7 +23,10 @@ function keys(node: Node, { checker }: Pick<FileIndex, "checker">): string[] {
 	return keys.map((key) => (key.isStringLiteralType() ? key.value : "*"));
 }
 
-export function members(index: FileIndex, name: Node) {
+export function members(
+	index: Pick<FileIndex, "checker" | "uses">,
+	name: Node,
+) {
 	const seen = new Set<Node>();
 	const result = new Set<string>();
 
