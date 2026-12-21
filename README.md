@@ -46,9 +46,11 @@ npm install -D @biomejs/biome@2.6.11 @milkeclair/forme
 ```
 
 ```sh
-npx biome check .
-npx biome check --write .
+npx biome check --error-on-warnings .
+npx biome check --write --error-on-warnings .
 ```
+
+標準設定では、Biome 2.6.11 の推奨ルールのうち既定で警告になるものと、`@deprecated` の付いた宣言の import をエラーにします。プロジェクト固有のルールや今後の更新で追加される警告も CI で失敗扱いにするには、`--error-on-warnings` を指定します。
 
 整形には Biome の標準設定を使います。Lint ではファイルを200行、関数を空行を除く50行までに制限します。独自ルールでは命名、空行、関数の引数、型、値の export、タイマーの単位を検査します。自動修正できない診断は手動で直してください。
 
