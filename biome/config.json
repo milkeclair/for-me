@@ -1,0 +1,4 @@
+{
+	"plugins": ["@milkeclair/for-me/presets/recommended"],
+	"extends": ["./base.json"]
+}

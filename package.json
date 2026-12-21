@@ -1,0 +1,25 @@
+{
+	"name": "@milkeclair/for-me",
+	"version": "0.1.0",
+	"type": "module",
+	"license": "MIT",
+	"repository": "github:milkeclair/for-me",
+	"files": [
+		"biome-manifest.json",
+		"biome/config.json",
+		"biome/rules/*.ts",
+		"biome/base.json"
+	],
+	"exports": {
+		"./biome": "./biome/config.json"
+	},
+	"scripts": {
+		"check": "tsc --noEmit && biome check . && bun test"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "2.6.11",
+		"@biomejs/runtime": "2.6.11",
+		"@types/bun": "1.5.0",
+		"typescript": "7.1.2"
+	}
+}

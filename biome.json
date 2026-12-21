@@ -1,0 +1,12 @@
+{
+	"files": { "includes": ["biome/**", "*.json"] },
+	"plugins": [
+		"./biome/rules/naming.ts",
+		"./biome/rules/spacing.ts",
+		"./biome/rules/functions.ts",
+		"./biome/rules/types.ts",
+		"./biome/rules/exports.ts",
+		"./biome/rules/units.ts"
+	],
+	"extends": ["./biome/base.json"]
+}

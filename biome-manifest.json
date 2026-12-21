@@ -1,0 +1,25 @@
+{
+	"version": 1,
+	"plugins": {
+		"rules": [
+			{
+				"naming": "./biome/rules/naming.ts",
+				"spacing": "./biome/rules/spacing.ts",
+				"functions": "./biome/rules/functions.ts",
+				"types": "./biome/rules/types.ts",
+				"exports": "./biome/rules/exports.ts",
+				"units": "./biome/rules/units.ts"
+			}
+		],
+		"presets": {
+			"recommended": [
+				"naming",
+				"spacing",
+				"functions",
+				"types",
+				"exports",
+				"units"
+			]
+		}
+	}
+}
