@@ -88,3 +88,37 @@ test("型エラーと型定義由来の非推奨APIを同時に検出する", ()
 	expect(logs).toContain("execCommand");
 	expect(logs).toContain("TS2322");
 });
+
+test("Biome のみを選ぶと tsconfig があっても型検査を実行しない", () => {
+	writeFileSync(join(cwd, "sample.ts"), "export const title: string = 1;\n");
+	writeFileSync(join(cwd, "tsconfig.json"), "{}");
+	writeFileSync(
+		join(cwd, "forme.json"),
+		JSON.stringify({ typescript: { engines: ["biome"] } }),
+	);
+
+	expect(run().exitCode).toBe(0);
+	expect(run("typescript").exitCode).toBe(0);
+	expect(run("typescript/compiler").exitCode).toBe(1);
+});
+
+test("一式を導入しても個別に実行できる", () => {
+	writeFileSync(join(cwd, "sample.ts"), "export const title: string = 1;\n");
+	writeFileSync(
+		join(cwd, "tsconfig.json"),
+		JSON.stringify({ compilerOptions: { types: [], skipLibCheck: true } }),
+	);
+	writeFileSync(
+		join(cwd, "forme.json"),
+		JSON.stringify({ typescript: { engines: ["biome", "compiler"] } }),
+	);
+	expect(run("typescript/biome").exitCode).toBe(0);
+	expect(run("typescript").stderr.toString()).toContain("TS2322");
+
+	writeFileSync(join(cwd, "sample.ts"), "export const title:string=1;");
+	const result = run("typescript/compiler", "--write");
+	expect(result.stderr.toString()).toContain("TS2322");
+	expect(readFileSync(join(cwd, "sample.ts"), "utf8")).toBe(
+		"export const title:string=1;",
+	);
+});
