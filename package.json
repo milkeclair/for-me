@@ -6,12 +6,13 @@
 	"repository": "github:milkeclair/for-me",
 	"files": [
 		"biome-manifest.json",
-		"biome/config.json",
-		"biome/rules/*.ts",
-		"biome/base.json"
+		"biome/*.json",
+		"biome/configs/**/*.json",
+		"biome/rules/**/*.ts"
 	],
 	"exports": {
-		"./biome": "./biome/config.json"
+		"./biome": "./biome/config.json",
+		"./biome/*": "./biome/configs/*.json"
 	},
 	"scripts": {
 		"check": "tsc --noEmit && biome check . && bun test"

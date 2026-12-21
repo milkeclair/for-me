@@ -5,22 +5,11 @@ function valueCount(clause: AnyJsExportClause | undefined) {
 	if (
 		!clause ||
 		("typeToken" in clause && clause.typeToken) ||
-		/^TS_(TYPE_ALIAS|INTERFACE|DECLARE)/.test(clause.kind)
+		clause.kind === "TS_TYPE_ALIAS_DECLARATION" ||
+		clause.kind === "TS_INTERFACE_DECLARATION" ||
+		clause.kind === "TS_DECLARE_FUNCTION_DECLARATION"
 	) {
 		return 0;
-	}
-
-	if (
-		clause.kind === "JS_EXPORT_NAMED_FROM_CLAUSE" &&
-		clause.specifiers.some(
-			(entry) => !entry.typeToken && entry.text !== "default",
-		)
-	) {
-		registerDiagnostic(
-			clause,
-			"error",
-			"名前付きの値は再 export せず定義元から読み込んでください。",
-		);
 	}
 
 	if ("specifiers" in clause) {
@@ -64,7 +53,7 @@ function checkModule(node: JsModule) {
 	}
 }
 
-export const checkExports = defineRule({
+export const singleExport = defineRule({
 	query: ast("JS_MODULE"),
 	run: checkModule,
 });
