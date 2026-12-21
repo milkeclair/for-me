@@ -45,7 +45,10 @@ test.each([
 		"連続する宣言",
 	],
 	["type Result=ReturnType<ReturnType<typeof run>>;", "ユーティリティ型"],
-	["function move(box:{x:number;y:number;size:number}){}", "インライン型"],
+	[
+		"function move(box:{x:number;y:number;size:number;width:number;height:number}){}",
+		"インライン型",
+	],
 	["const run=()=>()=>()=>()=>0;", "関数のネスト"],
 	[
 		`function run(){${"go();".repeat(statementOverflow)}}`,
@@ -74,7 +77,7 @@ test.each([
 
 test("名前付きの型、異種の型の組み合わせ、既定のパネルの共有を許可する", () => {
 	const { code, logs } = lint(`
- export type Position={x:number;y:number;size:number};
+ export type Position={x:number;y:number;size:number;width:number;height:number};
  export type Snapshot=Awaited<ReturnType<typeof load>>;
  export { default } from "./Settings";
  `);

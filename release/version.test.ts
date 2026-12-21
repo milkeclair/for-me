@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { version } from "./version";
+import { version } from "./bump";
 
 const latest = "1.9.3";
 

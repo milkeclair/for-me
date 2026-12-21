@@ -1,13 +1,17 @@
 import { relative } from "node:path";
 import type { Program } from "typescript/sync";
+import { type FileIndex, indexFile } from "../references/indexFile";
+import { generated } from "./generated";
 import { imports } from "./imports";
 
 interface Edge {
 	target: string;
 	names: string[];
+	typeOnly?: boolean;
 }
 
 export interface Module {
+	index: FileIndex;
 	exports: string[];
 	edges: Edge[];
 	packages: Set<string>;
@@ -23,12 +27,17 @@ function inspect(program: Program, file: string): Module {
 	const checker = program.getProject().checker;
 	const symbol = checker.getSymbolOfSourceFile(file);
 	const exported = symbol
-		? checker.getExportsOfModule(symbol).map((item) => item.name)
+		? checker
+				.getExportsOfModule(symbol)
+				.filter((item) => !generated(file) || !!item.valueDeclaration)
+				.map((item) => item.name)
 		: [];
 	const edges: Edge[] = [];
 	const packages = new Set<string>();
 
-	for (const link of imports(source)) {
+	const index = indexFile(source, checker);
+
+	for (const link of imports(index)) {
 		const resolved = program.getResolvedModuleFromModuleSpecifier(
 			link.source,
 			file,
@@ -40,11 +49,12 @@ function inspect(program: Program, file: string): Module {
 			edges.push({
 				target: relative(process.cwd(), resolved.resolvedFileName),
 				names: link.names,
+				typeOnly: link.typeOnly,
 			});
 		}
 	}
 
-	return { exports: exported, edges, packages };
+	return { index, exports: exported, edges, packages };
 }
 
 export function build(program: Program) {
