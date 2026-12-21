@@ -86,6 +86,4 @@ bun install --frozen-lockfile
 bun run check
 ```
 
-[初回公開と手動リリースの手順](https://github.com/milkeclair/forme/blob/main/release/README.md)
-
 [MIT](LICENSE)
