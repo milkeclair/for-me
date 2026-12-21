@@ -3,22 +3,58 @@
 	"plugins": {
 		"rules": [
 			{
-				"naming": "./biome/rules/naming.ts",
-				"spacing": "./biome/rules/spacing.ts",
-				"functions": "./biome/rules/functions.ts",
-				"types": "./biome/rules/types.ts",
-				"exports": "./biome/rules/exports.ts",
-				"units": "./biome/rules/units.ts"
+				"parameterObject": "./biome/rules/functions/parameterObject.ts",
+				"booleanArgument": "./biome/rules/functions/booleanArgument.ts",
+				"nesting": "./biome/rules/functions/nesting.ts",
+				"wordCount": "./biome/rules/naming/wordCount.ts",
+				"vagueName": "./biome/rules/naming/vagueName.ts",
+				"booleanPrefix": "./biome/rules/naming/booleanPrefix.ts",
+				"nestedUtility": "./biome/rules/types/nestedUtility.ts",
+				"inlineObject": "./biome/rules/types/inlineObject.ts",
+				"assertion": "./biome/rules/types/assertion.ts",
+				"noLet": "./biome/rules/syntax/noLet.ts",
+				"noClass": "./biome/rules/syntax/noClass.ts",
+				"noReexport": "./biome/rules/exports/noReexport.ts",
+				"singleExport": "./biome/rules/exports/singleExport.ts",
+				"milliseconds": "./biome/rules/units/milliseconds.ts",
+				"beforeReturn": "./biome/rules/spacing/beforeReturn.ts",
+				"betweenFunctions": "./biome/rules/spacing/betweenFunctions.ts",
+				"aroundControl": "./biome/rules/spacing/aroundControl.ts",
+				"consecutiveDeclarations": "./biome/rules/spacing/consecutiveDeclarations.ts"
 			}
 		],
 		"presets": {
 			"recommended": [
-				"naming",
-				"spacing",
-				"functions",
-				"types",
-				"exports",
-				"units"
+				"parameterObject",
+				"booleanArgument",
+				"nesting",
+				"wordCount",
+				"vagueName",
+				"booleanPrefix",
+				"nestedUtility",
+				"inlineObject",
+				"assertion",
+				"noLet",
+				"noClass",
+				"noReexport",
+				"singleExport",
+				"milliseconds",
+				"beforeReturn",
+				"betweenFunctions",
+				"aroundControl",
+				"consecutiveDeclarations"
+			],
+			"functions": ["parameterObject", "booleanArgument", "nesting"],
+			"naming": ["wordCount", "vagueName", "booleanPrefix"],
+			"types": ["nestedUtility", "inlineObject", "assertion"],
+			"syntax": ["noLet", "noClass"],
+			"exports": ["noReexport", "singleExport"],
+			"units": ["milliseconds"],
+			"spacing": [
+				"beforeReturn",
+				"betweenFunctions",
+				"aroundControl",
+				"consecutiveDeclarations"
 			]
 		}
 	}

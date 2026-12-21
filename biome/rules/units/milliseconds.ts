@@ -1,6 +1,6 @@
 import { ast, defineRule, registerDiagnostic } from "@biomejs/runtime/plugin";
 
-export const units = defineRule({
+export const milliseconds = defineRule({
 	query: ast("JS_CALL_EXPRESSION"),
 	run(node) {
 		const delay = node.arguments?.args[1];
