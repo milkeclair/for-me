@@ -1,4 +1,4 @@
-import { afterAll, expect, test } from "bun:test";
+import { afterAll, beforeEach, expect, test } from "bun:test";
 import {
 	mkdtempSync,
 	readFileSync,
@@ -24,7 +24,20 @@ function run(...args: string[]) {
 	});
 }
 
-run("--write");
+beforeEach(() => {
+	for (const file of [
+		"sample.ts",
+		"tsconfig.json",
+		"forme.json",
+		"library.d.ts",
+	]) {
+		rmSync(join(cwd, file), { force: true });
+	}
+
+	const result = run("--write");
+	expect(result.exitCode, result.stderr.toString()).toBe(0);
+});
+
 test("静的な指定でも動的importを検出し、プロジェクト設定で重大度を変えられる", () => {
 	const source = join(cwd, "sample.ts");
 	writeFileSync(source, 'import("./sample");\n');
