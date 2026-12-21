@@ -47,3 +47,23 @@ test("生成された型と実行入口の公開値を区別する", () => {
 	expect(logs).toContain("write は");
 	expect(logs).not.toContain("Model は");
 });
+
+test("ブラウザーテストの入口から CommonJS の補助ファイルをたどる", () => {
+	const { code, logs } = project(
+		{
+			"main.ts": "export {};",
+			"tsconfig.json": JSON.stringify({
+				compilerOptions: {
+					types: [],
+					allowJs: true,
+					noEmit: true,
+					skipLibCheck: true,
+				},
+			}),
+			"tests/browser.cjs": 'require("./support.cjs");',
+			"tests/support.cjs": "module.exports = {};",
+		},
+		{ testEntries: ["tests/browser.cjs"] },
+	);
+	expect(code, logs).toBe(0);
+});
