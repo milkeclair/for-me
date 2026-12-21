@@ -7,7 +7,10 @@ export interface Finding {
 	info?: boolean;
 }
 
-export function report(settings: Settings, findings: Finding[]) {
+export function report(
+	settings: Pick<Settings, "levels">,
+	findings: Finding[],
+) {
 	for (const { rule, file, message, info } of findings) {
 		const level = settings.levels.get(rule) ?? (info ? "info" : "error");
 

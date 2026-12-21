@@ -35,7 +35,7 @@ function contract(node: Node) {
 	return is.isTypeAliasDeclaration(node) || is.isInterfaceDeclaration(node);
 }
 
-export function typeOnlyContract({ modules }: Graph) {
+export function typeOnlyContract({ modules }: Pick<Graph, "modules">) {
 	return [...modules].flatMap(([file, { index }]) => {
 		if (
 			basename(file) !== "contracts.ts" ||

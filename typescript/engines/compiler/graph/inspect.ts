@@ -4,15 +4,17 @@ import { build } from "./build";
 import { entries } from "./entries";
 import { traverse } from "./traverse";
 
-export function inspect(program: Program, settings: Settings) {
+export function inspect(
+	program: Program,
+	settings: Pick<Settings, "roots" | "groups">,
+) {
 	const modules = build(program);
-	const roots = entries(modules.keys(), settings);
+	const roots = entries(modules.keys(), settings.roots);
 
 	const types = program.getCompilerOptions().types ?? [];
 
 	return {
-		types,
-		groups: settings.groups,
+		project: { types, groups: settings.groups },
 		modules,
 		roots,
 		production: traverse(modules, roots.production),

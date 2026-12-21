@@ -1,0 +1,35 @@
+import type { Symbol as Field, Type } from "typescript/sync";
+import { generated } from "../graph/generated";
+
+const cache = new WeakMap<Type, readonly Field[]>();
+
+export function localFields(type: Type) {
+	const saved = cache.get(type);
+
+	if (saved) {
+		return saved;
+	}
+
+	if (
+		!(type.isObjectType() || type.isIntersectionType()) ||
+		type.isTupleType() ||
+		type.isMappedType()
+	) {
+		return [];
+	}
+
+	const fields = type.getProperties().filter((field) =>
+		field.declarations.some((item) => {
+			const file = String(item.path);
+
+			return (
+				!file.includes("/node_modules/") &&
+				!/\.d\.[cm]?ts$/.test(file) &&
+				!generated(file)
+			);
+		}),
+	);
+	cache.set(type, fields);
+
+	return fields;
+}

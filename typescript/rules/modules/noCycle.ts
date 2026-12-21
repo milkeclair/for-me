@@ -22,7 +22,10 @@ function links() {
 	return { graph, connect };
 }
 
-function scan(graph: Graph, scope: "test" | "app") {
+function scan(
+	graph: Pick<Graph, "modules" | "project" | "roots">,
+	scope: "test" | "app",
+) {
 	const files = links();
 	const groups = links();
 
@@ -34,7 +37,7 @@ function scan(graph: Graph, scope: "test" | "app") {
 			continue;
 		}
 
-		const from = owner(graph.groups, file);
+		const from = owner(graph.project.groups, file);
 
 		for (const edge of edges) {
 			if (edge.typeOnly || !graph.modules.has(edge.target)) {
@@ -42,7 +45,7 @@ function scan(graph: Graph, scope: "test" | "app") {
 			}
 
 			files.connect({ source: file, target: edge.target, file });
-			const to = owner(graph.groups, edge.target);
+			const to = owner(graph.project.groups, edge.target);
 
 			if (from.name !== to.name && from.name !== "." && to.name !== ".") {
 				groups.connect({ source: from.name, target: to.name, file });
@@ -59,6 +62,6 @@ function scan(graph: Graph, scope: "test" | "app") {
 	];
 }
 
-export function noCycle(graph: Graph) {
+export function noCycle(graph: Pick<Graph, "modules" | "project" | "roots">) {
 	return [...scan(graph, "app"), ...scan(graph, "test")];
 }

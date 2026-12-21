@@ -7,9 +7,7 @@ type Level = "info" | "error" | "off";
 export interface Settings {
 	engines?: Engine[];
 	project: string;
-	entries: string[];
-	testEntries: string[];
-	publicEntries: string[];
+	roots: { entries: string[]; testEntries: string[]; publicEntries: string[] };
 	groups: string[];
 	levels: Map<string, Level>;
 }
@@ -87,10 +85,12 @@ export function load(): Settings {
 	return {
 		engines,
 		project,
-		entries,
 		levels: levels(rules),
-		testEntries: paths(testEntries),
-		publicEntries: paths(publicEntries),
+		roots: {
+			entries,
+			testEntries: paths(testEntries),
+			publicEntries: paths(publicEntries),
+		},
 		groups: paths(modules.groups),
 	};
 }

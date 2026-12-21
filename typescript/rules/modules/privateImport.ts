@@ -2,7 +2,10 @@ import type { Finding } from "../../diagnostic";
 import type { Graph } from "../../engines/compiler/graph/inspect";
 import { owner } from "../../engines/compiler/modules/owner";
 
-export function privateImport({ modules, groups }: Graph) {
+export function privateImport({
+	modules,
+	project: { groups },
+}: Pick<Graph, "modules" | "project">) {
 	const findings: Finding[] = [];
 
 	for (const [file, { edges }] of modules) {

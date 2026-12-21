@@ -19,9 +19,13 @@ function biomeConfig() {
 	return file ? readFileSync(file, "utf8") : "";
 }
 
-export function unusedDependencies({ production, tests, types }: Graph) {
+export function unusedDependencies({
+	production,
+	tests,
+	project: { types },
+}: Pick<Graph, "production" | "tests" | "project">) {
 	const pkg = manifest();
-	const names = Object.keys({ ...pkg.dependencies, ...pkg.devDependencies });
+	const names = Object.keys(pkg.dependencies);
 	const commands = new Set(
 		Object.values(pkg.scripts ?? {})
 			.join(" ")
