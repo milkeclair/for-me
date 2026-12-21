@@ -3,6 +3,13 @@
 	"linter": {
 		"rules": {
 			"style": {
+				"noDescendingSpecificity": "info",
+				"noNonNullAssertion": "error",
+				"useConst": "error",
+				"useDeprecatedReason": "error",
+				"useExportType": "error",
+				"useImportType": "error",
+				"useLiteralEnumMembers": "error",
 				"noExcessiveLinesPerFile": {
 					"level": "error",
 					"options": { "maxLines": 200 }
@@ -28,8 +35,54 @@
 				"noMagicNumbers": "error",
 				"noParameterAssign": "error"
 			},
-			"suspicious": { "noExplicitAny": "error", "noVar": "error" },
+			"suspicious": {
+				"noApproximativeNumericConstant": "error",
+				"noCatchAssign": "error",
+				"noConfusingLabels": "error",
+				"noConfusingVoidType": "error",
+				"noConstEnum": "error",
+				"noDeprecatedImports": "error",
+				"noDeprecatedMediaType": "error",
+				"noDocumentCookie": "error",
+				"noDuplicateEnumValues": "error",
+				"noEmptyBlock": "error",
+				"noExplicitAny": "error",
+				"noExtraNonNullAssertion": "error",
+				"noGlobalIsFinite": "error",
+				"noGlobalIsNan": "error",
+				"noIrregularWhitespace": "error",
+				"noOctalEscape": "error",
+				"noProto": "error",
+				"noPrototypeBuiltins": "error",
+				"noRedundantUseStrict": "error",
+				"noSuspiciousSemicolonInJsx": "error",
+				"noTemplateCurlyInString": "error",
+				"noTsIgnore": "error",
+				"noUselessEscapeInString": "error",
+				"noUselessRegexBackrefs": "error",
+				"noVar": "error",
+				"useAdjacentOverloadSignatures": "error",
+				"useBiomeIgnoreFolder": "error",
+				"useDefaultSwitchClauseLast": "error",
+				"useGoogleFontDisplay": "error",
+				"useIsArray": "error"
+			},
 			"complexity": {
+				"noAdjacentSpacesInRegex": "error",
+				"noArguments": "error",
+				"noBannedTypes": "error",
+				"noCommaOperator": "error",
+				"noEmptyTypeParameters": "error",
+				"noImportantStyles": "info",
+				"noStaticOnlyClass": "error",
+				"noThisInStatic": "error",
+				"useArrowFunction": "error",
+				"useDateNow": "error",
+				"useMathMinMax": "error",
+				"useNumericLiterals": "error",
+				"useOptionalChain": "error",
+				"useRegexLiterals": "error",
+				"useSimpleNumberKeys": "error",
 				"noExcessiveCognitiveComplexity": {
 					"level": "error",
 					"options": { "maxAllowedComplexity": 15 }
@@ -38,6 +91,18 @@
 					"level": "error",
 					"options": { "maxLines": 50, "skipBlankLines": true }
 				}
+			},
+			"correctness": {
+				"noUnusedFunctionParameters": "error",
+				"noUnusedImports": "error",
+				"noUnusedLabels": "error",
+				"noUnusedPrivateClassMembers": "error",
+				"noUnusedVariables": "error"
+			},
+			"performance": {
+				"noAccumulatingSpread": "error",
+				"noDynamicNamespaceImportAccess": "error",
+				"useDomNodeTextContent": "info"
 			},
 			"nursery": {
 				"noExcessiveNestedBlocks": {
