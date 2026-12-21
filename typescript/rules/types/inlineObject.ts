@@ -1,6 +1,6 @@
 import { ast, defineRule, registerDiagnostic } from "@biomejs/runtime/plugin";
 
-const propertyLimit = 2;
+const propertyLimit = 4;
 
 export const inlineObject = defineRule({
 	query: ast("TS_OBJECT_TYPE"),
@@ -14,7 +14,7 @@ export const inlineObject = defineRule({
 			registerDiagnostic(
 				node,
 				"error",
-				"[types/inlineObject] 3プロパティ以上のインライン型には名前を付けてください。",
+				"[types/inlineObject] 5プロパティ以上のインライン型には名前を付けてください。",
 			);
 		}
 	},
