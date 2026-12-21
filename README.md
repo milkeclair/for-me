@@ -1,6 +1,33 @@
 # forme
 
-ツールごとに選んで使える Linter と Formatter の設定集です。
+GitHub のテンプレートと Biome の共有設定を、リポジトリごとに選んで導入する Node.js 用 CLI です。
+
+## セットアップ
+
+npm 初回公開後は次のコマンドで利用できます。
+
+```sh
+npm install -g @milkeclair/forme
+forme
+```
+
+一度だけ使う場合は `npx @milkeclair/forme` で起動できます。
+
+↑↓ で移動し、Space でカテゴリまたは項目を切り替えます。初期状態では PR・Issue テンプレートが選択済みです。Enter で即時適用、Esc で中止します。
+
+| コマンド | 動作 |
+| --- | --- |
+| `forme add github` | PR と Issue のテンプレートを配置 |
+| `forme add github/pr` | PR テンプレートのみ配置 |
+| `forme add github/issue` | 不具合報告と改善提案の Issue フォームを配置 |
+| `forme add biome` | Biome と共有設定を開発依存に追加して設定 |
+| `forme add github biome` | 両方を導入 |
+| `forme update biome` | 導入済みの Biome と共有設定を更新 |
+| `forme update github --force` | 既存のテンプレートを現在の CLI 同梱版で置き換え |
+
+既存のテンプレートは保持します。`--force` は編集内容も置き換えるため、上書きしたい場合にだけ指定してください。`add` は不足分も作成し、`update` は導入済みのものだけを扱います。対象を省略した `forme update` は両カテゴリを対象にします。
+
+Biome の導入時はカレントディレクトリのロックファイルから npm、Bun、pnpm、Yarn を判定します。ロックファイルがなければ npm を使います。通常の JSON は既存設定を残して `extends` に追記し、タブで整形します。コメントや末尾カンマがある場合はファイルを保持し、手動で追記する内容を表示します。
 
 ## Biome
 
