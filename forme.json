@@ -1,0 +1,9 @@
+{
+	"typescript": {
+		"entries": [
+			"cli/main.ts",
+			"release/version.ts",
+			"typescript/rules/{functions,naming,spacing,syntax,types,units,exports}/*.ts"
+		]
+	}
+}

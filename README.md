@@ -113,3 +113,22 @@ bun run check
 `forme add typescript` で Biome と TypeScript を導入します。プロジェクトの TypeScript 7.1.2 の `typescript/sync` を利用します。Node.js は 22.13 以降を推奨します。
 
 `tsconfig.json` があれば、型検査と `deprecated/api` を同じプログラムで実行します。別の設定を使う場合は `typescript.project` にファイルを指定してください。非推奨の判定には、プロジェクトやライブラリの型定義にある `@deprecated` を使用します。
+
+### 未使用ファイルと export
+
+`typescript.entries` にソースの入口を追加できます。パスは実行ディレクトリ基準で、glob にも対応します。
+
+```json
+{
+  "typescript": {
+    "entries": ["src/main.ts", "src/features/*/content.tsx"]
+  }
+}
+```
+
+package.json の main、exports、bin が指すソースも入口です。出力先しか指定されていない場合は entries にビルド前のパスを指定してください。入口を特定できない場合は設定を求めて停止します。生成コードは検査の前に作成してください。
+
+- `unused/files` は本番から到達できないファイル、`unused/exports` は参照のない公開名を検出します。公開入口の export は対象外です。
+- test・tests・__tests__ ディレクトリと *.test.*、*.spec.* はテストの入口です。テストでしか使わない本番コードを区別します。
+- 型エラーがある間は依存解析を保留します。対象は単一の TypeScript プログラム内の JS・TS ソースです。宣言ファイルと node_modules は未使用判定から除きます。
+- 静的な import・再export を参照とみなします。名前空間の取り込みや export * は利用候補をすべて残します。実行時に組み立てるパスや独自ローダーは entries で補ってください。未使用コードは自動削除しません。

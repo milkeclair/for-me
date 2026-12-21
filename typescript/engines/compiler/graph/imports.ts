@@ -9,7 +9,7 @@ import type {
 } from "typescript/ast";
 
 type Guards = typeof import("typescript/ast/is");
-export interface Link {
+interface Link {
 	source: StringLiteralLikeNode;
 	names: string[];
 }

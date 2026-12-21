@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { plugins } from "../../biome-manifest.json";
 
-export type Level = "info" | "error" | "off";
+type Level = "info" | "error" | "off";
 export interface Settings {
 	project: string;
 	entries: string[];
@@ -17,7 +17,7 @@ function levels(rules: unknown) {
 		throw Error("typescript.rules はオブジェクトで指定してください。");
 	}
 
-	const names = new Set(["deprecated/api"]);
+	const names = new Set(["deprecated/api", "unused/files", "unused/exports"]);
 
 	for (const group of plugins.rules) {
 		for (const file of Object.values(group)) {
