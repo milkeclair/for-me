@@ -62,3 +62,20 @@ test("孤立した参照、未使用の公開名、テストのみの利用を�
 	expect(logs).toContain("unused は参照されていません");
 	expect(logs).toContain("fixture はテストからのみ");
 });
+
+test("スコープ付きのサブパスを認識し、未参照の依存だけを報告する", () => {
+	const { logs, code } = check({
+		"main.ts": 'import "@scope/used/feature";',
+		"library.d.ts": 'declare module "@scope/used/feature";',
+		"package.json": JSON.stringify({
+			main: "main.ts",
+			dependencies: { "@scope/used": "1", unused: "1" },
+			devDependencies: { tool: "1" },
+		}),
+	});
+	expect(code).toBe(1);
+	expect(logs).toContain("unused/dependencies");
+	expect(logs).toContain("unused の利用");
+	expect(logs).toContain("tool の利用");
+	expect(logs).not.toContain("@scope/used の利用");
+});

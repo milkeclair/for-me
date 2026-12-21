@@ -132,3 +132,7 @@ package.json の main、exports、bin が指すソースも入口です。出力
 - test・tests・__tests__ ディレクトリと *.test.*、*.spec.* はテストの入口です。テストでしか使わない本番コードを区別します。
 - 型エラーがある間は依存解析を保留します。対象は単一の TypeScript プログラム内の JS・TS ソースです。宣言ファイルと node_modules は未使用判定から除きます。
 - 静的な import・再export を参照とみなします。名前空間の取り込みや export * は利用候補をすべて残します。実行時に組み立てるパスや独自ローダーは entries で補ってください。未使用コードは自動削除しません。
+
+### 未使用パッケージ
+
+`unused/dependencies` は package.json の dependencies と devDependencies を対象にします。本番・テストの import、TypeScript の types、Biome の共有設定、package scripts 内のインストール済みコマンドを参照します。forme と検査に使う Biome・TypeScript は使用中とみなします。シェルスクリプト経由の起動や他ツールの設定だけで利用する依存は未使用と報告される場合があります。
