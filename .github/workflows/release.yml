@@ -1,0 +1,72 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: npm の latest からの更新幅
+        required: true
+        type: choice
+        options: [patch, minor, major, custom]
+      custom:
+        description: custom の場合のみ指定（例 1.2.3）
+        type: string
+
+concurrency:
+  group: npm-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.repository == 'milkeclair/forme' && github.ref == 'refs/heads/main' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: github/gh-actions-lock@verify/v0.5.1
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 24.24.0
+          package-manager-cache: false
+      - uses: oven-sh/setup-bun@v2.2.0
+        with:
+          bun-version: 1.5.0
+
+      - name: Select release version
+        env:
+          BUMP: ${{ inputs.bump }}
+          CUSTOM: ${{ inputs.custom }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          latest=$(npm view @milkeclair/forme dist-tags.latest)
+          version=$(bun release/version.ts "$latest" "$BUMP" "$CUSTOM")
+          tag="v$version"
+          refs=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/$tag" --jq '.[].ref')
+          if grep -Fxq "refs/tags/$tag" <<< "$refs"; then
+            echo "::error::Tag $tag already exists"
+            exit 1
+          fi
+          npm version "$version" --no-git-tag-version --ignore-scripts
+          echo "TAG=$tag" >> "$GITHUB_ENV"
+
+      - run: bun install --frozen-lockfile
+      - run: bun run check
+      - name: Verify npm archive
+        run: |
+          archive=$(npm pack --ignore-scripts --silent)
+          bash release/verify.sh "$archive"
+          echo "ARCHIVE=$archive" >> "$GITHUB_ENV"
+
+      - name: Publish to npm via OIDC
+        run: npm publish "./$ARCHIVE" --ignore-scripts --access public --provenance
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$TAG" "$ARCHIVE" --target "$GITHUB_SHA" --generate-notes
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" | jq -e '.immutable == true'
