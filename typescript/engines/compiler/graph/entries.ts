@@ -1,4 +1,5 @@
 import { matchesGlob } from "node:path";
+import type { Settings } from "../../../config/load";
 import { manifest } from "./manifest";
 
 function paths(value: unknown): string[] {
@@ -6,32 +7,48 @@ function paths(value: unknown): string[] {
 		return [value.replace(/^\.\//, "")];
 	}
 
-	if (value && typeof value === "object") {
-		return Object.values(value).flatMap(paths);
-	}
-
-	return [];
+	return value && typeof value === "object"
+		? Object.values(value).flatMap(paths)
+		: [];
 }
 
-export function entries(files: Iterable<string>, extra: string[]) {
+function matches(patterns: unknown) {
+	const globs = paths(patterns);
+
+	return (file: string) => globs.some((pattern) => matchesGlob(file, pattern));
+}
+
+export function entries(files: Iterable<string>, settings: Settings) {
 	const pkg = manifest();
-	const patterns = paths([pkg.main, pkg.exports, pkg.bin, extra]);
-	const production = new Set<string>();
-	const tests = new Set<string>();
+	const published = matches([pkg.main, pkg.exports, settings.publicEntries]);
+	const executable = matches([pkg.bin, settings.entries]);
+	const test = matches(settings.testEntries);
+	const roots = {
+		production: new Set<string>(),
+		tests: new Set<string>(),
+		helpers: new Set<string>(),
+		published: new Set<string>(),
+	};
 
 	for (const file of files) {
-		if (/(^|\/)(__tests__|tests?)\/|\.(test|spec)\.[cm]?[jt]sx?$/.test(file)) {
-			tests.add(file);
-		} else if (patterns.some((pattern) => matchesGlob(file, pattern))) {
-			production.add(file);
+		if (published(file)) {
+			roots.published.add(file);
+		}
+
+		if (roots.published.has(file) || executable(file)) {
+			roots.production.add(file);
+		} else if (test(file) || /\.(test|spec)\.[cm]?[jt]sx?$/.test(file)) {
+			roots.tests.add(file);
+		} else if (/(^|\/)(__tests__|tests?)\//.test(file)) {
+			roots.helpers.add(file);
 		}
 	}
 
-	if (!production.size) {
+	if (!roots.production.size) {
 		throw Error(
 			"本番の入口を特定できません。forme.json の typescript.entries にソースのパスを指定してください。",
 		);
 	}
 
-	return { production, tests };
+	return roots;
 }

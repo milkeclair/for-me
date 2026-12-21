@@ -1,4 +1,5 @@
 import type { Finding } from "../../diagnostic";
+
 import type { Graph } from "../../engines/compiler/graph/inspect";
 
 function uses(names: Set<string> | undefined, key: string) {
@@ -9,7 +10,7 @@ export function unusedExports({ modules, roots, production, tests }: Graph) {
 	const findings: Finding[] = [];
 
 	for (const [file, item] of modules) {
-		if (!production.reachable.has(file) || roots.production.has(file)) {
+		if (!production.reachable.has(file) || roots.published.has(file)) {
 			continue;
 		}
 

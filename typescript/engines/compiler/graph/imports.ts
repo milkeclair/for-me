@@ -1,50 +1,86 @@
-import { createRequire } from "node:module";
-import { resolve } from "node:path";
-import type {
-	ExportDeclaration,
-	ImportDeclaration,
-	Node,
-	SourceFile,
-	StringLiteralLikeNode,
-} from "typescript/ast";
+import type { ImportClause, Node, StringLiteralLikeNode } from "typescript/ast";
+import * as is from "typescript/ast/is";
+import type { FileIndex } from "../references/indexFile";
+import { members } from "../references/members";
 
-type Guards = typeof import("typescript/ast/is");
 interface Link {
 	source: StringLiteralLikeNode;
 	names: string[];
+	typeOnly: boolean;
 }
 
-function names(node: ImportDeclaration | ExportDeclaration, is: Guards) {
-	if (is.isExportDeclaration(node)) {
-		const clause = node.exportClause;
+function names(index: FileIndex, clause?: ImportClause) {
+	const result: string[] = [];
 
-		return clause && is.isNamedExports(clause)
-			? clause.elements.map((item) => (item.propertyName ?? item.name).text)
-			: ["*"];
+	function add(key: string, name: NonNullable<ImportClause["name"]>) {
+		result.push(key);
+
+		for (const field of members(index, name)) {
+			result.push(`${key}.${field}`);
+		}
 	}
 
-	const clause = node.importClause;
-	const bindings = clause?.namedBindings;
-	const result = clause?.name ? ["default"] : [];
+	if (clause?.name) {
+		add("default", clause.name);
+	}
 
-	if (bindings) {
-		result.push(
-			...(is.isNamedImports(bindings)
-				? bindings.elements.map((item) => (item.propertyName ?? item.name).text)
-				: ["*"]),
-		);
+	const bindings = clause?.namedBindings;
+
+	if (bindings && is.isNamedImports(bindings)) {
+		for (const entry of bindings.elements) {
+			add((entry.propertyName ?? entry.name).text, entry.name);
+		}
+	} else if (bindings) {
+		result.push(...members(index, bindings.name));
 	}
 
 	return result;
 }
 
-function reference(node: Node, is: Guards): Link | undefined {
-	if (is.isImportDeclaration(node) || is.isExportDeclaration(node)) {
-		const source = node.moduleSpecifier;
+function onlyTypes(clause?: ImportClause) {
+	const bindings = clause?.namedBindings;
+	const typeOnly =
+		!!clause &&
+		(is.isTypeOnlyImportDeclaration(clause) ||
+			!!(
+				bindings &&
+				is.isNamedImports(bindings) &&
+				!clause.name &&
+				bindings.elements.length &&
+				bindings.elements.every((item) => item.isTypeOnly)
+			));
 
-		if (source && is.isStringLiteral(source)) {
-			return { source, names: names(node, is) };
-		}
+	return typeOnly;
+}
+
+function reference(node: Node, index: FileIndex): Link | undefined {
+	if (
+		is.isImportDeclaration(node) &&
+		is.isStringLiteral(node.moduleSpecifier)
+	) {
+		return {
+			source: node.moduleSpecifier,
+			names: names(index, node.importClause),
+			typeOnly: onlyTypes(node.importClause),
+		};
+	}
+
+	if (
+		is.isExportDeclaration(node) &&
+		node.moduleSpecifier &&
+		is.isStringLiteral(node.moduleSpecifier)
+	) {
+		const clause = node.exportClause;
+		const exported =
+			clause && is.isNamedExports(clause)
+				? clause.elements.map((item) => (item.propertyName ?? item.name).text)
+				: ["*"];
+
+		return {
+			source: node.moduleSpecifier,
+			names: exported,
+			typeOnly: node.isTypeOnly,
+		};
 	}
 
 	if (
@@ -57,6 +93,7 @@ function reference(node: Node, is: Guards): Link | undefined {
 		return {
 			source: node.argument.literal,
 			names: [key && is.isIdentifier(key) ? key.text : "*"],
+			typeOnly: true,
 		};
 	}
 
@@ -64,26 +101,20 @@ function reference(node: Node, is: Guards): Link | undefined {
 		is.isExternalModuleReference(node) &&
 		is.isStringLiteral(node.expression)
 	) {
-		return { source: node.expression, names: ["*"] };
+		return { source: node.expression, names: ["*"], typeOnly: false };
 	}
 }
 
-export function imports(file: SourceFile) {
-	const local = createRequire(resolve("package.json"));
-	const is: Guards = local("typescript/ast/is");
+export function imports(index: FileIndex) {
 	const links: Link[] = [];
 
-	function visit(node: Node) {
-		const link = reference(node, is);
+	for (const node of index.nodes) {
+		const link = reference(node, index);
 
 		if (link) {
 			links.push(link);
 		}
-
-		node.forEachChild(visit);
 	}
-
-	visit(file);
 
 	return links;
 }
