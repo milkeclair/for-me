@@ -107,3 +107,9 @@ bun run check
 ```
 
 独自ルールの重大度は forme が Biome の結果を集計する際に反映します。直接 biome を実行すると各ルールの既定値が使われます。
+
+### TypeScript
+
+`forme add typescript` で Biome と TypeScript を導入します。プロジェクトの TypeScript 7.1.2 の `typescript/sync` を利用します。Node.js は 22.13 以降を推奨します。
+
+`tsconfig.json` があれば、型検査と `deprecated/api` を同じプログラムで実行します。別の設定を使う場合は `typescript.project` にファイルを指定してください。非推奨の判定には、プロジェクトやライブラリの型定義にある `@deprecated` を使用します。

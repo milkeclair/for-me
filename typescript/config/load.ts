@@ -17,7 +17,7 @@ function levels(rules: unknown) {
 		throw Error("typescript.rules はオブジェクトで指定してください。");
 	}
 
-	const names = new Set<string>();
+	const names = new Set(["deprecated/api"]);
 
 	for (const group of plugins.rules) {
 		for (const file of Object.values(group)) {

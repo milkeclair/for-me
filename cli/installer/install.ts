@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { merge } from "./merge";
 
-const tools = ["@biomejs/biome", "@milkeclair/forme"];
+const base = ["@biomejs/biome", "@milkeclair/forme"];
 const locks = [
 	["bun.lock", "bun"],
 	["bun.lockb", "bun"],
@@ -35,17 +35,26 @@ function dependencies() {
 	return Object.keys({ ...manifest.dependencies, ...manifest.devDependencies });
 }
 
-export function install(shouldUpdate: boolean) {
+export function install({
+	update,
+	typescript,
+}: {
+	update: boolean;
+	typescript: boolean;
+}) {
 	const installed = dependencies();
 
-	if (shouldUpdate && !tools.every((name) => installed.includes(name))) {
+	const tools =
+		typescript && (!update || installed.includes("typescript"))
+			? [...base, "typescript"]
+			: base;
+
+	if (update && !tools.every((name) => installed.includes(name))) {
 		return;
 	}
 
 	const { file, content } = merge();
-	const packages = tools.filter(
-		(tool) => shouldUpdate || !installed.includes(tool),
-	);
+	const packages = tools.filter((tool) => update || !installed.includes(tool));
 
 	if (packages.length) {
 		const tool = manager();

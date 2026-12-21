@@ -6,8 +6,9 @@ const rows = [
 	{ title: "GitHub", items: github },
 	{ title: "  PR テンプレート", items: ["github/pr"] },
 	{ title: "  Issue テンプレート", items: ["github/issue"] },
-	{ title: "Linter / Formatter", items: ["biome"] },
+	{ title: "Linter / Formatter", items: ["biome", "typescript"] },
 	{ title: "  Biome", items: ["biome"] },
+	{ title: "  TypeScript（Biome を含む）", items: ["typescript"] },
 ];
 
 function toggle(items: string[], selected: Set<string>) {
