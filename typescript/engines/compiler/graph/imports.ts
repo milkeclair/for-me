@@ -53,6 +53,15 @@ function onlyTypes(clause?: ImportClause) {
 	return typeOnly;
 }
 
+function typeExports(clause?: Node) {
+	return !!(
+		clause &&
+		is.isNamedExports(clause) &&
+		clause.elements.length &&
+		clause.elements.every((item) => item.isTypeOnly)
+	);
+}
+
 function reference(node: Node, index: FileIndex): Link | undefined {
 	if (
 		is.isImportDeclaration(node) &&
@@ -79,7 +88,7 @@ function reference(node: Node, index: FileIndex): Link | undefined {
 		return {
 			source: node.moduleSpecifier,
 			names: exported,
-			typeOnly: node.isTypeOnly,
+			typeOnly: node.isTypeOnly || typeExports(clause),
 		};
 	}
 
