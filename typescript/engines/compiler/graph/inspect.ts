@@ -7,7 +7,10 @@ export function inspect(program: Program, patterns: string[]) {
 	const modules = build(program);
 	const roots = entries(modules.keys(), patterns);
 
+	const types = program.getCompilerOptions().types ?? [];
+
 	return {
+		types,
 		modules,
 		roots,
 		production: traverse(modules, roots.production),

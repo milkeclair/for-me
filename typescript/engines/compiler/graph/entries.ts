@@ -1,5 +1,5 @@
-import { existsSync, readFileSync } from "node:fs";
 import { matchesGlob } from "node:path";
+import { manifest } from "./manifest";
 
 function paths(value: unknown): string[] {
 	if (typeof value === "string") {
@@ -14,15 +14,8 @@ function paths(value: unknown): string[] {
 }
 
 export function entries(files: Iterable<string>, extra: string[]) {
-	const manifest = existsSync("package.json")
-		? JSON.parse(readFileSync("package.json", "utf8"))
-		: {};
-	const patterns = paths([
-		manifest.main,
-		manifest.exports,
-		manifest.bin,
-		extra,
-	]);
+	const pkg = manifest();
+	const patterns = paths([pkg.main, pkg.exports, pkg.bin, extra]);
 	const production = new Set<string>();
 	const tests = new Set<string>();
 
