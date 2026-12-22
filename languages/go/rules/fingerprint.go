@@ -34,12 +34,12 @@ func (decl definition) fingerprint(file facts.Source, item *ast.FuncDecl) string
 		result.WriteString("|")
 	}
 
-	result.WriteString(tokens(file, item))
+	result.WriteString(normalizedBody(file, item))
 
 	return fmt.Sprintf("%x", sha256.Sum256([]byte(result.String())))
 }
 
-func bindings(pkg *packages.Package, item *ast.FuncDecl) map[int]string {
+func normalizedNames(pkg *packages.Package, item *ast.FuncDecl) map[int]string {
 	ids := map[types.Object]string{}
 	names := map[int]string{}
 	source := pkg.Fset.File(item.Pos())
@@ -73,8 +73,8 @@ func bindings(pkg *packages.Package, item *ast.FuncDecl) map[int]string {
 	return names
 }
 
-func tokens(file facts.Source, item *ast.FuncDecl) string {
-	names := bindings(file.Package, item)
+func normalizedBody(file facts.Source, item *ast.FuncDecl) string {
+	names := normalizedNames(file.Package, item)
 	source := file.Fset.File(item.Pos())
 	var result strings.Builder
 

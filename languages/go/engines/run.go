@@ -30,21 +30,22 @@ func Run(settings config.Settings) (*facts.Report, error) {
 
 	report := &facts.Report{Facts: []facts.Fact{}, Findings: []facts.Finding{}}
 
-	files, err := analyzer.Sources(loaded, report)
+	files, err := analyzer.ProjectSources(loaded, report)
 	if err != nil {
 		return nil, err
 	}
 
 	project := rules.Project{Loaded: loaded, Files: files}
-	if err := project.Reachability(settings); err != nil {
+	if err := project.CheckReachability(settings); err != nil {
 		return nil, err
 	}
 
-	rules.Modules(files, settings)
-	rules.Deprecated(files)
+	rules.CollectImports(files, settings)
+	rules.CollectHelpers(files)
+	rules.CheckDeprecatedUses(files)
 
 	for _, source := range files {
-		rules.Inspect(source)
+		rules.InspectFile(source)
 	}
 
 	slices.SortStableFunc(report.Findings, func(left, right facts.Finding) int {

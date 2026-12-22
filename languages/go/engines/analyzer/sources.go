@@ -10,21 +10,21 @@ import (
 	"golang.org/x/tools/go/packages"
 )
 
-func Sources(loaded []*packages.Package, report *facts.Report) ([]facts.Source, error) {
+func ProjectSources(loaded []*packages.Package, report *facts.Report) ([]facts.Source, error) {
 	var files []facts.Source
 
 	for _, pkg := range loaded {
 		for _, file := range pkg.Syntax {
-			name := pkg.Fset.PositionFor(file.Pos(), false).Filename
+			filename := pkg.Fset.PositionFor(file.Pos(), false).Filename
 
-			relative := facts.Relative(name)
+			relative := facts.ProjectPath(filename)
 			// テスト用パッケージは本番ファイルも含むため、重複を除く。
-			testFile := strings.HasSuffix(relative, "_test.go")
-			if relative == "" || ast.IsGenerated(file) || (pkg.ForTest != "") != testFile {
+			isTestFile := strings.HasSuffix(relative, "_test.go")
+			if relative == "" || ast.IsGenerated(file) || (pkg.ForTest != "") != isTestFile {
 				continue
 			}
 
-			content, err := os.ReadFile(name)
+			content, err := os.ReadFile(filename)
 			if err != nil {
 				return nil, err
 			}
