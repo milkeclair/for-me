@@ -18,4 +18,5 @@ def singleConsumer : Rule :=
 theorem merge_respects_line_limit (helper : Helper) (allowed : canMerge helper = true)
     (id : Nat) : lineCount.run #[⟨id, .file ⟨helper.merged⟩⟩] = #[] := by
   simp [canMerge] at allowed
-  simp [lineCount, selectFacts, Nat.not_lt.mpr allowed.2]
+  simp [lineCount, selectFacts]
+  exact allowed.2

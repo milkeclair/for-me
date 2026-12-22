@@ -69,12 +69,14 @@ private inductive Path (edges : List Edge) (start : String) : String → Prop wh
 private theorem step_sound (edges : List Edge) (seen : List String) (start : String)
     (valid : ∀ x ∈ seen, Path edges start x) :
     ∀ x ∈ step edges seen, Path edges start x := by
-  intro x hx
-  simp [step, List.mem_filterMap] at hx
-  rcases hx with h | ⟨e, mem, h⟩
-  · exact valid x h
-  · rw [← h.2]
-    exact .extend e mem (valid _ h.1.1)
+  intro node reached
+  simp [step, List.mem_filterMap] at reached
+
+  rcases reached with known | ⟨edge, member, ⟨sourceSeen, _⟩, target⟩
+  · exact valid node known
+  · have toSource := valid edge.source sourceSeen
+    rw [← target]
+    exact Path.extend edge member toSource
 
 private theorem reachable_sound (edges : List Edge) (start : String) (fuel : Nat)
     (seen : List String) (valid : ∀ x ∈ seen, Path edges start x) :
@@ -85,13 +87,21 @@ private theorem reachable_sound (edges : List Edge) (start : String) (fuel : Nat
     simp only [reachable]
     split
     · exact valid
-    · exact ih _ (step_sound edges seen start valid)
+    · have nextValid := step_sound edges seen start valid
+      exact ih (step edges seen) nextValid
 
 private theorem cycle_sound (facts : Array Fact) (id : Nat) (hit : id ∈ noCycle.run facts) :
     ∃ edge ∈ siblingEdges facts, edge.id = id ∧
       Path ((siblingEdges facts).filter (·.scope == edge.scope)) edge.target edge.source := by
   simp [noCycle, cycles] at hit
   obtain ⟨edge, ⟨member, found⟩, same⟩ := hit
-  refine ⟨edge, member, same, ?_⟩
+
+  let peers := (siblingEdges facts).filter (·.scope == edge.scope)
+  have initial : ∀ node ∈ [edge.target], Path peers edge.target node := by
+    simp
+    exact Path.root
+
   simp [hasReturnPath] at found
-  exact reachable_sound _ edge.target _ [edge.target] (by simp; exact .root) edge.source found
+  have returnPath := reachable_sound peers edge.target _ [edge.target] initial edge.source found
+
+  exact ⟨edge, member, same, returnPath⟩

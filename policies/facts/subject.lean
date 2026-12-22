@@ -1,5 +1,4 @@
 import Lean.Data.Json
-import Lean.Elab.Tactic.Omega
 
 open Lean
 
