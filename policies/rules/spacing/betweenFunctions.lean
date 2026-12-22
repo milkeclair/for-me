@@ -12,8 +12,11 @@ theorem betweenFunctions_reports (facts : Array Fact) (id : Nat) :
   rw [betweenFunctions, selected_iff]
   constructor
   · rintro ⟨⟨_, subject⟩, member, hit, rfl⟩
-    cases subject <;> simp_all
+    cases subject <;> simp at hit
     rename_i gap
-    exact ⟨gap.declarations, by rw [← hit]; exact member⟩
+
+    refine ⟨gap.declarations, ?_⟩
+    rw [← hit]
+    exact member
   · rintro ⟨count, member⟩
     exact ⟨_, member, rfl, rfl⟩

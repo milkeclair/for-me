@@ -15,7 +15,13 @@ def redundantWrapper : Rule :=
 theorem prefer_chain (edges : Array Forwarding) (info : FunctionInfo) (e : Forwarding)
     (member : e ∈ edges) (same : e.source = info.key) (chain : startsChain edges e = true) :
     redundant edges info = false := by
+  have inList := Array.mem_toList_iff.mpr member
+  have isStart : (e.source == info.key && startsChain edges e) = true := by
+    simp [same, chain]
+
   have hit : edges.toList.any
-      (fun item => item.source == info.key && startsChain edges item) = true :=
-    List.any_eq_true.mpr ⟨e, by simpa using member, by simp [same, chain]⟩
+      (fun item => item.source == info.key && startsChain edges item) = true := by
+    rw [List.any_eq_true]
+    exact ⟨e, inList, isStart⟩
+
   simp [redundant, hit]
