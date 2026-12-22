@@ -124,7 +124,7 @@ func (expr literal) closure(file facts.Source) {
 type definition struct{ symbol *types.Func }
 
 func (decl definition) delegates(pkg *packages.Package, item *ast.FuncDecl) bool {
-	if len(item.Body.List) != 1 {
+	if item.Name.Name == "init" || (item.Name.Name == mainName && pkg.Name == mainName) || len(item.Body.List) != 1 {
 		return false
 	}
 

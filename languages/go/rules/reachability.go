@@ -15,6 +15,8 @@ import (
 	"golang.org/x/tools/go/ssa/ssautil"
 )
 
+const mainName = "main"
+
 type roots struct {
 	production []*ssa.Function
 	tests      []*ssa.Function
@@ -25,14 +27,14 @@ func entryPoints(pkgs []*ssa.Package) roots {
 	roots := roots{packages: map[string]bool{}}
 
 	for _, pkg := range pkgs {
-		if pkg == nil || pkg.Pkg.Name() != "main" || pkg.Func("main") == nil {
+		if pkg == nil || pkg.Pkg.Name() != mainName || pkg.Func(mainName) == nil {
 			continue
 		}
 
 		if strings.HasSuffix(pkg.Pkg.Path(), ".test") {
-			roots.tests = append(roots.tests, pkg.Func("main"), pkg.Func("init"))
+			roots.tests = append(roots.tests, pkg.Func(mainName), pkg.Func("init"))
 		} else {
-			roots.production = append(roots.production, pkg.Func("main"), pkg.Func("init"))
+			roots.production = append(roots.production, pkg.Func(mainName), pkg.Func("init"))
 			roots.packages[pkg.Pkg.Path()] = true
 		}
 	}
