@@ -44,8 +44,13 @@ func call(file facts.Source, item *ast.CallExpr) {
 
 func (in input) signature(sig *types.Signature, callable *facts.Function) {
 	params, results := sig.Params(), sig.Results()
-	for v := range params.Variables() {
-		in.shape(v, "input")
+	for index := range params.Len() {
+		slot := in
+		if in.key != "" {
+			slot.key = paramKey(in.key, index)
+		}
+
+		slot.shape(params.At(index), "input")
 	}
 
 	for v := range results.Variables() {
@@ -85,6 +90,7 @@ func function(file facts.Source, item *ast.FuncDecl) {
 	}
 
 	in := input{file, item.Body, callable.Key}
+	callable.Key = paramKey(in.key, offset(symbol.Signature()))
 	in.signature(symbol.Signature(), callable)
 }
 

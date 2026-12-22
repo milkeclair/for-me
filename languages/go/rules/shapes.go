@@ -4,6 +4,8 @@ import (
 	"go/ast"
 	"go/token"
 	"go/types"
+	"slices"
+	"strconv"
 
 	"github.com/milkeclair/forme/languages/go/facts"
 )
@@ -79,6 +81,10 @@ func (in input) shape(param *types.Var, role string) {
 	in.file.Add(facts.Fact{Kind: "shape", File: in.file.Location(pos), Count: count, Shape: shape})
 }
 
+func paramKey(name string, index int) string {
+	return name + "#" + strconv.Itoa(index)
+}
+
 type accesses struct {
 	fields map[int]bool
 	reads  int
@@ -105,8 +111,10 @@ func (in input) members(param *types.Var, count int) int {
 			}
 		case *ast.CallExpr:
 			target := callee(in.file.Package, expr)
-			if target != nil && in.key != "" {
-				edge := &facts.Edge{Source: in.key, Target: target.FullName()}
+
+			index := slices.Index(expr.Args, ast.Expr(ident))
+			if target != nil && in.key != "" && index >= 0 {
+				edge := &facts.Edge{Source: in.key, Target: paramKey(target.FullName(), index)}
 				used.edges = append(used.edges, facts.Fact{Kind: "forward", File: in.file.Location(ident.Pos()), Count: count, Edge: edge})
 			}
 		}
