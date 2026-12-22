@@ -29,7 +29,7 @@ function toggle(items: string[], selected: Set<string>) {
 
 function checkbox(items: string[], selected: Set<string>) {
 	if (items.every((item) => selected.has(item))) {
-		return styleText("green", "[✓]");
+		return styleText("green", "[x]");
 	}
 
 	return items.some((item) => selected.has(item))
