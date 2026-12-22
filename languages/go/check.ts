@@ -1,0 +1,89 @@
+import { spawnSync } from "node:child_process";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+import { report } from "../../config/report";
+import { applyFixes } from "../../policies/applyFixes";
+import { type Engine, load } from "./config/load";
+import { analyze } from "./engines/analyze";
+import { lint } from "./engines/lint";
+
+// hostport の修正で生じる文字列変換は、次の巡回で perfsprint が簡略化する。
+const lintPasses = 2;
+
+function tidy(cwd: string) {
+	const result = spawnSync("go", ["mod", "tidy", "-diff"], {
+		cwd,
+		encoding: "utf8",
+	});
+
+	if (result.error || (result.status !== 0 && !result.stdout)) {
+		throw result.error ?? Error(result.stderr);
+	}
+
+	return result.status
+		? [{ file: "go.mod", rule: "dependencies/tidy", message: result.stdout }]
+		: [];
+}
+
+function checkProject(
+	project: string,
+	options: {
+		settings: ReturnType<typeof load>;
+		write: boolean;
+		selected: Engine[];
+	},
+) {
+	const { settings, write, selected } = options;
+	const hasLint = selected.includes("golangci-lint");
+	const hasAnalyzer = selected.includes("analyzer");
+
+	function run(mode: "fix" | "check") {
+		if (hasLint) {
+			lint(project, mode);
+		}
+
+		return hasAnalyzer ? analyze(project, settings) : [];
+	}
+
+	if (write) {
+		applyFixes({
+			directory: project,
+			minimumPasses: hasLint ? lintPasses : 1,
+			inspect: () => run("fix"),
+		});
+	}
+
+	const issues = run("check");
+
+	if (!hasAnalyzer) {
+		return;
+	}
+
+	if (settings.levels.get("dependencies/tidy") !== "off") {
+		issues.push(...tidy(project));
+	}
+
+	report(
+		settings,
+		issues.map((issue) => ({ ...issue, file: join(project, issue.file) })),
+	);
+}
+
+export function checkGo(options: { write: boolean; engines: Engine[] }) {
+	const settings = load();
+	const selected = options.engines.length ? options.engines : settings.engines;
+
+	for (const engine of selected) {
+		if (!settings.current.config.go || !settings.engines.includes(engine)) {
+			throw Error(`forme add go/${engine} で導入してください。`);
+		}
+	}
+
+	for (const project of settings.projects) {
+		if (!existsSync(join(project, "go.mod"))) {
+			throw Error(`${project} に go.mod がありません。`);
+		}
+
+		checkProject(project, { settings, write: options.write, selected });
+	}
+}

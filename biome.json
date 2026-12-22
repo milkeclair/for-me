@@ -1,27 +1,32 @@
 {
 	"files": {
-		"includes": ["typescript/**", "*.json", "cli/**", "release/**"]
+		"includes": [
+			"languages/typescript/**",
+			"*.json",
+			"cli/**",
+			"runtime/**",
+			"policies/*.ts",
+			"release/**",
+			"policies/*.ts",
+			"runtime/**",
+			"config/**",
+			"languages/go/**/*.ts"
+		]
 	},
 	"plugins": [
-		"./typescript/rules/functions/parameterObject.ts",
-		"./typescript/rules/functions/booleanArgument.ts",
-		"./typescript/rules/functions/nesting.ts",
-		"./typescript/rules/naming/wordCount.ts",
-		"./typescript/rules/naming/vagueName.ts",
-		"./typescript/rules/naming/booleanPrefix.ts",
-		"./typescript/rules/types/nestedUtility.ts",
-		"./typescript/rules/types/inlineObject.ts",
-		"./typescript/rules/types/assertion.ts",
-		"./typescript/rules/syntax/noLet.ts",
-		"./typescript/rules/syntax/noClass.ts",
-		"./typescript/rules/syntax/noDynamicImport.ts",
-		"./typescript/rules/exports/noReexport.ts",
-		"./typescript/rules/exports/singleExport.ts",
-		"./typescript/rules/units/milliseconds.ts",
-		"./typescript/rules/spacing/beforeReturn.ts",
-		"./typescript/rules/spacing/betweenFunctions.ts",
-		"./typescript/rules/spacing/aroundControl.ts",
-		"./typescript/rules/spacing/consecutiveDeclarations.ts"
+		"./languages/typescript/rules/functions/nesting.ts",
+		"./languages/typescript/rules/naming/booleanPrefix.ts",
+		"./languages/typescript/rules/types/nestedUtility.ts",
+		"./languages/typescript/rules/types/inlineObject.ts",
+		"./languages/typescript/rules/types/assertion.ts",
+		"./languages/typescript/rules/syntax/noLet.ts",
+		"./languages/typescript/rules/syntax/noClass.ts",
+		"./languages/typescript/rules/syntax/noDynamicImport.ts",
+		"./languages/typescript/rules/exports/noReexport.ts",
+		"./languages/typescript/rules/exports/singleExport.ts",
+		"./languages/typescript/rules/units/milliseconds.ts",
+		"./languages/typescript/rules/spacing/beforeReturn.ts",
+		"./languages/typescript/rules/spacing/aroundControl.ts"
 	],
-	"extends": ["./typescript/engines/biome/base.json"]
+	"extends": ["./languages/typescript/engines/biome/base.json"]
 }

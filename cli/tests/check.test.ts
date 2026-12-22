@@ -12,7 +12,7 @@ import { join, resolve } from "node:path";
 const cwd = mkdtempSync(join(tmpdir(), "forme-check-"));
 afterAll(() => rmSync(cwd, { recursive: true, force: true }));
 symlinkSync(resolve("node_modules"), join(cwd, "node_modules"), "dir");
-const plugin = resolve("typescript/rules/syntax/noDynamicImport.ts");
+const plugin = resolve("languages/typescript/rules/syntax/noDynamicImport.ts");
 writeFileSync(
 	join(cwd, "biome.json"),
 	JSON.stringify({ plugins: [plugin], files: { includes: ["*.ts"] } }),

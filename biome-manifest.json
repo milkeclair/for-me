@@ -3,34 +3,24 @@
 	"plugins": {
 		"rules": [
 			{
-				"parameterObject": "./typescript/rules/functions/parameterObject.ts",
-				"booleanArgument": "./typescript/rules/functions/booleanArgument.ts",
-				"nesting": "./typescript/rules/functions/nesting.ts",
-				"wordCount": "./typescript/rules/naming/wordCount.ts",
-				"vagueName": "./typescript/rules/naming/vagueName.ts",
-				"booleanPrefix": "./typescript/rules/naming/booleanPrefix.ts",
-				"nestedUtility": "./typescript/rules/types/nestedUtility.ts",
-				"inlineObject": "./typescript/rules/types/inlineObject.ts",
-				"assertion": "./typescript/rules/types/assertion.ts",
-				"noLet": "./typescript/rules/syntax/noLet.ts",
-				"noClass": "./typescript/rules/syntax/noClass.ts",
-				"noDynamicImport": "./typescript/rules/syntax/noDynamicImport.ts",
-				"noReexport": "./typescript/rules/exports/noReexport.ts",
-				"singleExport": "./typescript/rules/exports/singleExport.ts",
-				"milliseconds": "./typescript/rules/units/milliseconds.ts",
-				"beforeReturn": "./typescript/rules/spacing/beforeReturn.ts",
-				"betweenFunctions": "./typescript/rules/spacing/betweenFunctions.ts",
-				"aroundControl": "./typescript/rules/spacing/aroundControl.ts",
-				"consecutiveDeclarations": "./typescript/rules/spacing/consecutiveDeclarations.ts"
+				"nesting": "./languages/typescript/rules/functions/nesting.ts",
+				"booleanPrefix": "./languages/typescript/rules/naming/booleanPrefix.ts",
+				"nestedUtility": "./languages/typescript/rules/types/nestedUtility.ts",
+				"inlineObject": "./languages/typescript/rules/types/inlineObject.ts",
+				"assertion": "./languages/typescript/rules/types/assertion.ts",
+				"noLet": "./languages/typescript/rules/syntax/noLet.ts",
+				"noClass": "./languages/typescript/rules/syntax/noClass.ts",
+				"noDynamicImport": "./languages/typescript/rules/syntax/noDynamicImport.ts",
+				"noReexport": "./languages/typescript/rules/exports/noReexport.ts",
+				"singleExport": "./languages/typescript/rules/exports/singleExport.ts",
+				"milliseconds": "./languages/typescript/rules/units/milliseconds.ts",
+				"beforeReturn": "./languages/typescript/rules/spacing/beforeReturn.ts",
+				"aroundControl": "./languages/typescript/rules/spacing/aroundControl.ts"
 			}
 		],
 		"presets": {
 			"recommended": [
-				"parameterObject",
-				"booleanArgument",
 				"nesting",
-				"wordCount",
-				"vagueName",
 				"booleanPrefix",
 				"nestedUtility",
 				"inlineObject",
@@ -42,22 +32,15 @@
 				"singleExport",
 				"milliseconds",
 				"beforeReturn",
-				"betweenFunctions",
-				"aroundControl",
-				"consecutiveDeclarations"
+				"aroundControl"
 			],
-			"functions": ["parameterObject", "booleanArgument", "nesting"],
-			"naming": ["wordCount", "vagueName", "booleanPrefix"],
+			"functions": ["nesting"],
+			"naming": ["booleanPrefix"],
 			"types": ["nestedUtility", "inlineObject", "assertion"],
 			"syntax": ["noLet", "noClass", "noDynamicImport"],
 			"exports": ["noReexport", "singleExport"],
 			"units": ["milliseconds"],
-			"spacing": [
-				"beforeReturn",
-				"betweenFunctions",
-				"aroundControl",
-				"consecutiveDeclarations"
-			]
+			"spacing": ["beforeReturn", "aroundControl"]
 		}
 	}
 }

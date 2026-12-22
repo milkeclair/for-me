@@ -9,6 +9,9 @@ const rows = [
 	{ title: "TypeScript", items: ["typescript/biome", "typescript/compiler"] },
 	{ title: "  Biome", items: ["typescript/biome"] },
 	{ title: "  Compiler", items: ["typescript/compiler"] },
+	{ title: "Go", items: ["go/golangci-lint", "go/analyzer"] },
+	{ title: "  golangci-lint", items: ["go/golangci-lint"] },
+	{ title: "  Analyzer", items: ["go/analyzer"] },
 ];
 
 function toggle(items: string[], selected: Set<string>) {

@@ -1,7 +1,9 @@
-import type { Engine } from "../typescript/config/read";
+import type { Engine as GoEngine } from "../languages/go/config/load";
+import type { Engine } from "../languages/typescript/config/read";
 
 export function targets(names: string[]) {
-	const engines = new Set<Engine>();
+	const go = new Set<GoEngine>();
+	const typescript = new Set<Engine>();
 	const templates = new Set<string>();
 
 	for (const name of names) {
@@ -14,21 +16,35 @@ export function targets(names: string[]) {
 			case "github/issue":
 				templates.add(name);
 				break;
+			case "go":
+				go.add("golangci-lint");
+				go.add("analyzer");
+				break;
+			case "go/golangci-lint":
+				go.add("golangci-lint");
+				break;
+			case "go/analyzer":
+				go.add("analyzer");
+				break;
 			case "typescript":
-				engines.add("biome");
-				engines.add("compiler");
+				typescript.add("biome");
+				typescript.add("compiler");
 				break;
 			case "biome":
 			case "typescript/biome":
-				engines.add("biome");
+				typescript.add("biome");
 				break;
 			case "typescript/compiler":
-				engines.add("compiler");
+				typescript.add("compiler");
 				break;
 			default:
 				throw Error(`不明な対象です: ${name}`);
 		}
 	}
 
-	return { engines: [...engines], templates: [...templates] };
+	return {
+		go: [...go],
+		typescript: [...typescript],
+		templates: [...templates],
+	};
 }
