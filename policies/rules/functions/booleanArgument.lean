@@ -10,4 +10,5 @@ theorem booleanArgument_reports (call : CallInfo) (id : Nat) :
     id ∈ booleanArgument.run #[⟨id, .call call⟩] ↔
       call.boolean = true ∧ 2 ≤ call.arguments := by
   simp [booleanArgument, selected_iff]
-  omega
+  intro _
+  exact Nat.succ_le_iff.symm

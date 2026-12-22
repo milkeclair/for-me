@@ -15,8 +15,19 @@ def consecutiveDeclarations : Rule :=
 theorem group_boundaries (position : Nat) :
     startsGroup position = true ↔ ∃ blocks : Nat, 0 < blocks ∧ position = 5 * blocks + 1 := by
   simp [startsGroup, groupSize]
+
   constructor
-  · intro h
-    exact ⟨position / 5, by omega, by omega⟩
+  · rintro ⟨pastFirstGroup, remainder⟩
+    have positive := Nat.div_pos (Nat.le_of_lt pastFirstGroup) (by decide)
+    have size := Nat.mod_add_div position 5
+    rw [remainder, Nat.add_comm] at size
+
+    exact ⟨position / 5, positive, size.symm⟩
   · rintro ⟨blocks, positive, size⟩
-    omega
+    have fullGroup : 5 ≤ 5 * blocks := by
+      simpa using Nat.mul_le_mul_left 5 positive
+
+    have remainder : (5 * blocks + 1) % 5 = 1 := by simp
+
+    rw [size]
+    exact ⟨Nat.lt_succ_of_le fullGroup, remainder⟩
