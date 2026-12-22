@@ -108,7 +108,7 @@ func (project Project) CheckReachability(settings config.Settings) error {
 	}
 
 	roots.includeDependencies(loaded)
-	roots.reportUnused(files)
+	roots.reportUnused(files, testDependencies(files))
 
 	return nil
 }
@@ -125,7 +125,7 @@ func (roots entryPoints) includeDependencies(loaded []*packages.Package) {
 	}
 }
 
-func (roots entryPoints) reportUnused(files []facts.Source) {
+func (roots entryPoints) reportUnused(files []facts.Source, support map[string]bool) {
 	// テストの入口を本番と分け、テスト専用の呼び出しを区別する。
 	live := functionUsage{
 		production: reachableFunctions(roots.production),
@@ -138,7 +138,7 @@ func (roots entryPoints) reportUnused(files []facts.Source) {
 			continue
 		}
 
-		if !roots.packages[file.PkgPath] {
+		if !roots.packages[file.PkgPath] && !support[file.PkgPath] {
 			if !reportedPackages[file.PkgPath] {
 				file.AddFinding(facts.Finding{
 					File:    file.Path,
@@ -151,13 +151,13 @@ func (roots entryPoints) reportUnused(files []facts.Source) {
 			continue
 		}
 
-		live.checkFunctions(file)
+		live.checkFunctions(file, roots.packages[file.PkgPath])
 	}
 }
 
 type functionUsage struct{ production, tests map[token.Position]bool }
 
-func (live functionUsage) checkFunctions(file facts.Source) {
+func (live functionUsage) checkFunctions(file facts.Source, productionPackage bool) {
 	for _, decl := range file.File.Decls {
 		callable, ok := decl.(*ast.FuncDecl)
 		if !ok || callable.Body == nil {
@@ -165,7 +165,7 @@ func (live functionUsage) checkFunctions(file facts.Source) {
 		}
 
 		position := file.Fset.PositionFor(callable.Name.Pos(), false)
-		if live.production[position] {
+		if live.production[position] || (!productionPackage && live.tests[position]) {
 			continue
 		}
 
