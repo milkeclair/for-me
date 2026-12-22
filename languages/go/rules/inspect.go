@@ -11,25 +11,8 @@ import (
 
 func Inspect(file facts.Source) {
 	comments(file)
-	file.Add(facts.Fact{Kind: "file", File: file.Path, Count: lines(file.Text)})
-	var previous *ast.FuncDecl
-
-	for _, decl := range file.File.Decls {
-		callable, _ := decl.(*ast.FuncDecl)
-		if previous != nil && callable != nil {
-			start := callable.Pos()
-			if callable.Doc != nil {
-				start = callable.Doc.Pos()
-			}
-
-			line := file.Fset.PositionFor(start, false).Line
-			if line == file.Fset.PositionFor(previous.End(), false).Line+1 {
-				file.Add(facts.Fact{Kind: "spacing", File: file.Location(start), Spacing: &facts.Spacing{Insert: line, Adjacent: true}})
-			}
-		}
-
-		previous = callable
-	}
+	file.Add(file.Path, &facts.File{Lines: lines(file.Text)})
+	functionSpacing(file)
 
 	ast.PreorderStack(file.File, nil, func(node ast.Node, parents []ast.Node) bool {
 		switch item := node.(type) {
@@ -71,34 +54,34 @@ func identifier(file facts.Source, item *ast.Ident) {
 	}
 
 	if name != "" {
-		file.Add(facts.Fact{Kind: "identifier", File: file.Location(item.Pos()), Name: name})
+		file.Add(file.Location(item.Pos()), &facts.Identifier{Name: name})
 	}
 }
 
 func spacing(file facts.Source, list []ast.Stmt) {
-	count, last := 0, 0
+	count, previousEnd := 0, 0
 
 	for _, stmt := range list {
 		line := file.Fset.PositionFor(stmt.Pos(), false).Line
-		if line != last+1 {
+		if line != previousEnd+1 {
 			count = 0
 		}
 
-		if !variable(stmt) {
+		if !isVariable(stmt) {
 			count = 0
 			continue
 		}
 
 		count++
 		if count > 1 {
-			file.Add(facts.Fact{Kind: "spacing", File: file.Location(stmt.Pos()), Count: count, Spacing: &facts.Spacing{Insert: line}})
+			file.Add(file.Location(stmt.Pos()), &facts.Spacing{Declarations: count, Insert: line})
 		}
 
-		last = file.Fset.PositionFor(stmt.End(), false).Line
+		previousEnd = file.Fset.PositionFor(stmt.End(), false).Line
 	}
 }
 
-func variable(stmt ast.Stmt) bool {
+func isVariable(stmt ast.Stmt) bool {
 	switch item := stmt.(type) {
 	case *ast.AssignStmt:
 		return item.Tok == token.DEFINE
@@ -109,4 +92,25 @@ func variable(stmt ast.Stmt) bool {
 	}
 
 	return false
+}
+
+func functionSpacing(file facts.Source) {
+	var previous *ast.FuncDecl
+
+	for _, decl := range file.File.Decls {
+		callable, _ := decl.(*ast.FuncDecl)
+		if previous != nil && callable != nil {
+			start := callable.Pos()
+			if callable.Doc != nil {
+				start = callable.Doc.Pos()
+			}
+
+			line := file.Fset.PositionFor(start, false).Line
+			if line == file.Fset.PositionFor(previous.End(), false).Line+1 {
+				file.Add(file.Location(start), &facts.Spacing{Insert: line, Adjacent: true})
+			}
+		}
+
+		previous = callable
+	}
 }

@@ -22,4 +22,6 @@ theorem word_limit (s : String) :
 
 def wordCount : Rule :=
   ⟨"naming/wordCount", "識別子は3単語以内にしてください。",
-    selectFacts "identifier" fun f => countWords f.name.toList ' ' > 3⟩
+    selectFacts fun
+      | .identifier f => countWords f.name.toList ' ' > 3
+      | _ => false⟩

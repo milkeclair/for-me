@@ -5,9 +5,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/milkeclair/forme/languages/go/engines/analyzer"
-
 	"github.com/milkeclair/forme/languages/go/config"
+	"github.com/milkeclair/forme/languages/go/engines/analyzer"
 	"github.com/milkeclair/forme/languages/go/facts"
 	"github.com/milkeclair/forme/languages/go/rules"
 	"golang.org/x/tools/go/packages"
@@ -36,7 +35,8 @@ func Run(settings config.Settings) (*facts.Report, error) {
 		return nil, err
 	}
 
-	if err := (rules.Project{Loaded: loaded, Files: files}).Reachability(settings); err != nil {
+	project := rules.Project{Loaded: loaded, Files: files}
+	if err := project.Reachability(settings); err != nil {
 		return nil, err
 	}
 

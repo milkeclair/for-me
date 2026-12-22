@@ -1,0 +1,58 @@
+package rules
+
+import (
+	"go/ast"
+	"go/types"
+
+	"golang.org/x/tools/go/packages"
+)
+
+type definition struct{ symbol *types.Func }
+
+func (decl definition) delegates(pkg *packages.Package, item *ast.FuncDecl) bool {
+	entry := item.Name.Name == mainName && pkg.Name == mainName
+	if item.Name.Name == "init" || entry || len(item.Body.List) != 1 {
+		return false
+	}
+
+	invoke := directCall(item.Body.List[0])
+	if invoke == nil {
+		return false
+	}
+
+	target := callee(pkg, invoke)
+
+	sig := decl.symbol.Signature()
+	if target == nil || target == decl.symbol || target.Signature().Recv() != nil {
+		return false
+	}
+
+	if !types.Identical(sig, target.Type()) || len(invoke.Args) != sig.Params().Len() {
+		return false
+	}
+
+	for idx, arg := range invoke.Args {
+		if id, ok := arg.(*ast.Ident); !ok || pkg.TypesInfo.Uses[id] != sig.Params().At(idx) {
+			return false
+		}
+	}
+
+	return true
+}
+
+func directCall(statement ast.Stmt) *ast.CallExpr {
+	var expr ast.Expr
+
+	switch stmt := statement.(type) {
+	case *ast.ReturnStmt:
+		if len(stmt.Results) == 1 {
+			expr = stmt.Results[0]
+		}
+	case *ast.ExprStmt:
+		expr = stmt.X
+	}
+
+	invoke, _ := expr.(*ast.CallExpr)
+
+	return invoke
+}
