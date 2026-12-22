@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+lint_version=$(bash release/build/setup.sh --lint-version)
 cd dist/assets
 {
-  grep '  golangci-lint-' ../../release/build/toolchains.sha256
+  grep -F "  golangci-lint-$lint_version-" ../../release/build/toolchains.sha256
   for platform in "$@"; do
     suffix=""
     if [[ $platform == win32-* ]]; then suffix=.exe; fi
@@ -19,4 +20,6 @@ cd dist/assets
   done
 } > checksums
 grep -E "  (analyzer|policies)-" checksums > SHA256SUMS
-jq -Rn '[inputs | split("  ") | {(.[1]): .[0]}] | add' < checksums > ../native.json
+jq -Rn --arg version "$lint_version" '
+  [inputs | split("  ") | {(.[1]): .[0]}] | add + {linterVersion: $version}
+' < checksums > ../native.json
