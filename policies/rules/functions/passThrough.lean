@@ -28,5 +28,5 @@ def passThrough : Rule :=
 theorem chain_iff (edges : Array Forwarding) (edge : Forwarding) :
     startsChain edges edge = true ↔
     (∀ e ∈ edges, e.target ≠ edge.source) ∧ ∃ e ∈ edges, e.source = edge.target := by
-  simp [startsChain, Array.mem_iff_getElem]
-  grind
+  simp only [startsChain, Bool.and_eq_true, Bool.not_eq_true']
+  simp only [List.any_eq_false, List.any_eq_true, Array.mem_toList_iff, beq_iff_eq]

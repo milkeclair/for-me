@@ -20,13 +20,14 @@ def wordCount : Rule :=
       | .identifier identifier => countWords identifier.name.toList ' ' > wordLimit
       | _ => false⟩
 
-theorem acronym_boundary (prev curr next : Char) (h : curr.isUpper = true)
-    (h' : curr.isLower = false) (k : next.isLower = true) :
-    startsWord prev curr next = true := by
-  simp [startsWord, h, h', k]
+theorem acronym_boundary (previous current next : Char)
+    (upper : current.isUpper = true) (notLower : current.isLower = false)
+    (nextLower : next.isLower = true) :
+    startsWord previous current next = true := by
+  simp [startsWord, upper, notLower, nextLower]
 
 theorem wordCount_reports (identifier : IdentifierInfo) (id : Nat) :
     id ∈ wordCount.run #[⟨id, .identifier identifier⟩] ↔
       4 ≤ countWords identifier.name.toList ' ' := by
   simp [wordCount, selected_iff, wordLimit]
-  omega
+  exact Nat.succ_le_iff.symm

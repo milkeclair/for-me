@@ -23,4 +23,6 @@ theorem diverge_common_prefix (parent source target : List String) :
     diverge (parent ++ source) (parent ++ target) = diverge source target := by
   induction parent with
   | nil => rfl
-  | cons _ _ ih => simp [diverge, ih]
+  | cons _ _ ih =>
+    simp [diverge]
+    exact ih

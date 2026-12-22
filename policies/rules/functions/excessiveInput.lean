@@ -13,4 +13,5 @@ theorem excessiveInput_reports (shape : Shape) (id : Nat) :
     id ∈ excessiveInput.run #[⟨id, .shape shape⟩] ↔
       3 ≤ shape.unused ∧ 0 < shape.properties - shape.unused := by
   simp [excessiveInput, selected_iff, minUnused]
-  omega
+  intro _
+  exact Nat.sub_pos_iff_lt.symm

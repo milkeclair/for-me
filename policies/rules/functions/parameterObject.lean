@@ -11,4 +11,4 @@ def parameterObject : Rule :=
 theorem parameterObject_reports (info : FunctionInfo) (id : Nat) :
     id ∈ parameterObject.run #[⟨id, .function info⟩] ↔ 3 ≤ info.parameters := by
   simp [parameterObject, selected_iff, positionalLimit]
-  omega
+  exact Nat.succ_le_iff.symm
