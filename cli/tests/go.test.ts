@@ -37,16 +37,19 @@ test("Go単独で導入し、選択した解析器だけを更新する", () => 
 test(
 	"Goの診断を元の行に戻し、明示された場合だけ空行を追加する",
 	() => {
-		const code = "package main\n\nfunc main() { greet() }\nfunc greet() {}\n";
+		const code =
+			'package main\n\nfunc main() { greet() }\nfunc greet() { println("ready") }\n';
 		writeFileSync(project, manifest);
 		writeFileSync(config, JSON.stringify({ go: { engines: ["analyzer"] } }));
 		writeFileSync(source, code);
 		const result = run("check");
 		expect(result.stderr.toString()).toContain("spacing/betweenFunctions");
 		expect(readFileSync(source, "utf8")).toBe(code);
+		expect(run("add", "go").exitCode).toBe(0);
 		const fixed = run("check", "go", "--write");
 		expect(fixed.exitCode, fixed.stderr.toString()).toBe(0);
 		expect(readFileSync(source, "utf8")).toContain("\n\nfunc greet");
+		expect(run("check").exitCode).toBe(0);
 		expect(readFileSync(project, "utf8")).toBe(manifest);
 	},
 	timeout,

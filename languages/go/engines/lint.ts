@@ -7,27 +7,22 @@ const root =
 		? resolve(import.meta.dirname, "../languages/go/engines")
 		: import.meta.dirname;
 const config = resolve(root, "golangci/config.yml");
-const passes = 3;
 
-export function lint(cwd: string, shouldWrite: boolean) {
+export function lint(cwd: string, mode: "check" | "fix") {
 	const tool = executable("golangci-lint");
 	const options = { cwd, env: { ...process.env, GOFLAGS: "-mod=readonly" } };
 	const args = ["-c", config, "./..."];
 
-	if (shouldWrite) {
-		for (const pass of Array.from({ length: passes }).keys()) {
-			const result = spawnSync(tool, ["run", "--fix", ...args], options);
+	if (mode === "fix") {
+		const result = spawnSync(tool, ["run", "--fix", ...args], options);
 
-			if (result.status !== 0 && result.status !== 1) {
-				throw result.error ?? Error(result.stderr.toString());
-			}
-
-			execFileSync(tool, ["fmt", ...args], options);
-
-			if (pass && !result.status) {
-				break;
-			}
+		if (result.status !== 0 && result.status !== 1) {
+			throw result.error ?? Error(result.stderr.toString());
 		}
+
+		execFileSync(tool, ["fmt", ...args], options);
+
+		return;
 	}
 
 	const result = spawnSync(tool, ["run", ...args], {
