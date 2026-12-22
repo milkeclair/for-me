@@ -9,14 +9,14 @@ import (
 	"golang.org/x/tools/go/types/typeutil"
 )
 
-func callee(pkg *packages.Package, item *ast.CallExpr) *types.Func {
+func localCallee(pkg *packages.Package, item *ast.CallExpr) *types.Func {
 	callable, ok := typeutil.Callee(pkg.TypesInfo, item).(*types.Func)
 	if !ok || callable.Pkg() == nil {
 		return nil
 	}
 
 	filename := pkg.Fset.PositionFor(callable.Pos(), false).Filename
-	if facts.Relative(filename) == "" {
+	if facts.ProjectPath(filename) == "" {
 		return nil
 	}
 
@@ -32,10 +32,10 @@ func contextOffset(sig *types.Signature) int {
 	return 0
 }
 
-func call(file facts.Source, item *ast.CallExpr) {
-	callable := callee(file.Package, item)
+func inspectCall(file facts.Source, item *ast.CallExpr) {
+	callable := localCallee(file.Package, item)
 	if callable == nil {
-		conversion(file, item)
+		checkShapeConversion(file, item)
 
 		return
 	}
@@ -47,7 +47,7 @@ func call(file facts.Source, item *ast.CallExpr) {
 		}
 
 		if file.TypesInfo.Uses[id] == types.Universe.Lookup(id.Name) {
-			file.Add(file.Location(arg.Pos()), &facts.Call{
+			file.AddFact(file.Location(arg.Pos()), &facts.Call{
 				Arguments: len(item.Args) - contextOffset(callable.Signature()),
 				Boolean:   true,
 			})
@@ -56,21 +56,28 @@ func call(file facts.Source, item *ast.CallExpr) {
 	}
 }
 
-func (in input) signature(sig *types.Signature) {
+type functionBody struct {
+	file facts.Source
+	body *ast.BlockStmt
+	name string
+}
+
+func (fn functionBody) inspectSignature(sig *types.Signature) {
 	params, results := sig.Params(), sig.Results()
 	for index := range params.Len() {
-		slot := in
-		if in.key != "" {
-			slot.key = paramKey(in.key, index)
-		}
-
-		slot.shape(params.At(index), "input")
+		slot := signatureSlot{functionBody: fn, parameterKey: paramKey(fn.name, index)}
+		slot.collectShape(params.At(index), "input")
 	}
 
-	for v := range results.Variables() {
-		in.shape(v, "output")
+	output := signatureSlot{functionBody: fn}
+	for result := range results.Variables() {
+		output.collectShape(result, "output")
 	}
 
+	fn.checkReturnCount(results)
+}
+
+func (fn functionBody) checkReturnCount(results *types.Tuple) {
 	count := results.Len()
 
 	errorType := types.Universe.Lookup("error").Type()
@@ -78,11 +85,11 @@ func (in input) signature(sig *types.Signature) {
 		count--
 	}
 
-	pos := in.file.Location(in.body.Pos())
+	pos := fn.file.Location(fn.body.Pos())
 
 	const returnLimit = 2
 	if count > returnLimit {
-		in.file.Error(facts.Finding{
+		fn.file.AddFinding(facts.Finding{
 			File:    pos,
 			Rule:    "functions/returnCount",
 			Message: "末尾の error を除き、戻り値は2つまでにしてください。",
@@ -90,7 +97,7 @@ func (in input) signature(sig *types.Signature) {
 	}
 }
 
-func function(file facts.Source, item *ast.FuncDecl) {
+func inspectFunction(file facts.Source, item *ast.FuncDecl) {
 	symbol, ok := file.TypesInfo.Defs[item.Name].(*types.Func)
 	if !ok {
 		return
@@ -106,25 +113,28 @@ func function(file facts.Source, item *ast.FuncDecl) {
 		Statements: len(item.Body.List),
 		Parameters: sig.Params().Len() - offset,
 	}
-	if item.Recv == nil && !constrained(file) && !symbol.Exported() && item.Type.TypeParams == nil {
-		callable.Wrapper = decl.delegates(file.Package, item)
+
+	privateFunction := item.Recv == nil && !symbol.Exported()
+
+	if privateFunction && item.Type.TypeParams == nil && !hasFileConstraints(file) {
+		callable.Wrapper = decl.forwardsUnchanged(file.Package, item)
 	}
 
-	if !file.Test() {
+	if !file.IsTest() {
 		callable.Signature = decl.fingerprint(file, item)
 	}
 
-	in := input{file, item.Body, symbol.FullName()}
-	in.signature(sig)
-	file.Add(file.Location(item.Body.Pos()), callable)
+	fn := functionBody{file: file, body: item.Body, name: symbol.FullName()}
+	fn.inspectSignature(sig)
+	file.AddFact(file.Location(item.Body.Pos()), callable)
 }
 
-type literal struct {
+type closure struct {
 	item    *ast.FuncLit
 	parents []ast.Node
 }
 
-func (expr literal) closure(file facts.Source) {
+func (expr closure) inspect(file facts.Source) {
 	item, parents := expr.item, expr.parents
 	depth := 1
 
@@ -137,7 +147,7 @@ func (expr literal) closure(file facts.Source) {
 
 	const nestingLimit = 3
 	if depth > nestingLimit {
-		file.Error(facts.Finding{
+		file.AddFinding(facts.Finding{
 			File:    file.Location(item.Pos()),
 			Rule:    "functions/nesting",
 			Message: "関数のネストは3段以内にしてください。",
@@ -147,15 +157,15 @@ func (expr literal) closure(file facts.Source) {
 	if len(parents) > 0 {
 		// 外部 API のコールバックは引数の形を変更できない。
 		call, ok := parents[len(parents)-1].(*ast.CallExpr)
-		if ok && call.Fun != item && callee(file.Package, call) == nil {
+		if ok && call.Fun != item && localCallee(file.Package, call) == nil {
 			return
 		}
 	}
 
 	if sig, ok := file.TypesInfo.TypeOf(item).(*types.Signature); ok {
-		in := input{file, item.Body, ""}
-		in.signature(sig)
-		file.Add(file.Location(item.Body.Pos()), &facts.Function{
+		fn := functionBody{file: file, body: item.Body}
+		fn.inspectSignature(sig)
+		file.AddFact(file.Location(item.Body.Pos()), &facts.Function{
 			Statements: len(item.Body.List),
 			Parameters: sig.Params().Len() - contextOffset(sig),
 		})

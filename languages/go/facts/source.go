@@ -18,13 +18,13 @@ type Source struct {
 	Text string
 }
 
-func Relative(filename string) string {
-	name, err := filepath.Abs(".")
+func ProjectPath(filename string) string {
+	root, err := filepath.Abs(".")
 	if err != nil {
 		return ""
 	}
 
-	relative, err := filepath.Rel(name, filename)
+	relative, err := filepath.Rel(root, filename)
 	if err != nil || strings.HasPrefix(relative, ".."+string(filepath.Separator)) {
 		return ""
 	}
@@ -34,14 +34,18 @@ func Relative(filename string) string {
 
 func (source Source) Location(pos token.Pos) string {
 	position := source.Fset.PositionFor(pos, false)
-	position.Filename = Relative(position.Filename)
+	position.Filename = ProjectPath(position.Filename)
 
 	return position.String()
 }
 
-func (source Source) Test() bool { return strings.HasSuffix(source.Path, "_test.go") }
+func (source Source) LineCount() int {
+	return strings.Count(strings.TrimSuffix(source.Text, "\n"), "\n") + 1
+}
 
-func (source Source) Local(typ types.Type) *types.Struct {
+func (source Source) IsTest() bool { return strings.HasSuffix(source.Path, "_test.go") }
+
+func (source Source) LocalStruct(typ types.Type) *types.Struct {
 	base := types.Unalias(typ)
 	if ptr, ok := base.(*types.Pointer); ok {
 		base = types.Unalias(ptr.Elem())
@@ -51,7 +55,7 @@ func (source Source) Local(typ types.Type) *types.Struct {
 		symbol := named.Obj()
 
 		filename := source.Fset.PositionFor(symbol.Pos(), false).Filename
-		if !symbol.Pos().IsValid() || Relative(filename) == "" {
+		if !symbol.Pos().IsValid() || ProjectPath(filename) == "" {
 			return nil
 		}
 	}

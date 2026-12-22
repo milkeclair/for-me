@@ -9,7 +9,7 @@ import (
 
 type definition struct{ symbol *types.Func }
 
-func (decl definition) delegates(pkg *packages.Package, item *ast.FuncDecl) bool {
+func (decl definition) forwardsUnchanged(pkg *packages.Package, item *ast.FuncDecl) bool {
 	entry := item.Name.Name == mainName && pkg.Name == mainName
 	if item.Name.Name == "init" || entry || len(item.Body.List) != 1 {
 		return false
@@ -20,7 +20,7 @@ func (decl definition) delegates(pkg *packages.Package, item *ast.FuncDecl) bool
 		return false
 	}
 
-	target := callee(pkg, invoke)
+	target := localCallee(pkg, invoke)
 
 	sig := decl.symbol.Signature()
 	if target == nil || target == decl.symbol || target.Signature().Recv() != nil {

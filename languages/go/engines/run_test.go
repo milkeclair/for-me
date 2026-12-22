@@ -9,7 +9,7 @@ import (
 	"github.com/milkeclair/forme/languages/go/facts"
 )
 
-func module(t *testing.T, sources map[string]string) {
+func createModule(t *testing.T, sources map[string]string) {
 	t.Helper()
 	t.Chdir(t.TempDir())
 	t.Setenv("GOWORK", "off")
@@ -23,7 +23,7 @@ func module(t *testing.T, sources map[string]string) {
 }
 
 func TestEntryPoints(t *testing.T) {
-	module(t, map[string]string{"lib.go": `package lib
+	createModule(t, map[string]string{"lib.go": `package lib
 func Entry(){ private() }
 func private(){}
 `})
@@ -43,7 +43,7 @@ func private(){}
 }
 
 func TestReachability(t *testing.T) {
-	module(t, map[string]string{
+	createModule(t, map[string]string{
 		"main.go": `package main
 func main(){ Live() }
 func Live(){}
@@ -90,7 +90,7 @@ func Generated(){}
 }
 
 func TestFacts(t *testing.T) {
-	module(t, map[string]string{"main.go": `package main
+	createModule(t, map[string]string{"main.go": `package main
 import "context"
 
 type ticket struct{ Number,Price,Count,Discount int }
