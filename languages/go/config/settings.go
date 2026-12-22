@@ -10,7 +10,7 @@ type Settings struct {
 	Groups        []string `json:"groups"`
 }
 
-func (settings Settings) Public(file string) bool {
+func (settings Settings) IsPublic(file string) bool {
 	for _, entry := range settings.PublicEntries {
 		pattern := path.Clean(entry)
 

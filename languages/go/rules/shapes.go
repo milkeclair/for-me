@@ -10,7 +10,7 @@ import (
 	"github.com/milkeclair/forme/languages/go/facts"
 )
 
-func model(file facts.Source, item *ast.TypeSpec) {
+func inspectType(file facts.Source, item *ast.TypeSpec) {
 	symbol := file.TypesInfo.Defs[item.Name]
 	if symbol == nil {
 		return
@@ -18,7 +18,7 @@ func model(file facts.Source, item *ast.TypeSpec) {
 
 	if item.Assign.IsValid() {
 		if _, ok := item.Type.(*ast.Ident); ok && !item.Name.IsExported() && item.TypeParams == nil {
-			file.Error(facts.Finding{
+			file.AddFinding(facts.Finding{
 				File:    file.Location(item.Pos()),
 				Rule:    "types/redundantAlias",
 				Message: "非公開の単純な別名を元の型に置き換えてください。",
@@ -32,30 +32,32 @@ func model(file facts.Source, item *ast.TypeSpec) {
 		return
 	}
 
-	if shape := file.Local(symbol.Type()); shape != nil {
-		file.Add(file.Location(item.Pos()), &facts.Shape{Role: "model", Properties: shape.NumFields()})
+	if shape := file.LocalStruct(symbol.Type()); shape != nil {
+		file.AddFact(file.Location(item.Pos()), &facts.Shape{Role: "model", Properties: shape.NumFields()})
 	}
 }
 
-func conversion(file facts.Source, item *ast.CallExpr) {
+func checkShapeConversion(file facts.Source, item *ast.CallExpr) {
 	if len(item.Args) != 1 || !file.TypesInfo.Types[item.Fun].IsType() {
 		return
 	}
 
-	left, namedTarget := file.TypesInfo.TypeOf(item).(*types.Named)
+	target, namedTarget := file.TypesInfo.TypeOf(item).(*types.Named)
 
-	right, namedSource := file.TypesInfo.TypeOf(item.Args[0]).(*types.Named)
-	if !namedTarget || !namedSource || types.Identical(left, right) {
+	source, namedSource := file.TypesInfo.TypeOf(item.Args[0]).(*types.Named)
+	if !namedTarget || !namedSource || types.Identical(target, source) {
 		return
 	}
 
-	if left.Obj().Exported() || right.Obj().Exported() {
+	if target.Obj().Exported() || source.Obj().Exported() {
 		return
 	}
 
-	shape := file.Local(left)
-	if shape != nil && shape.NumFields() >= 3 && types.Identical(shape, right.Underlying()) {
-		file.Error(facts.Finding{
+	const minFields = 3
+
+	shape := file.LocalStruct(target)
+	if shape != nil && shape.NumFields() >= minFields && types.Identical(shape, source.Underlying()) {
+		file.AddFinding(facts.Finding{
 			File:    file.Location(item.Pos()),
 			Rule:    "types/duplicateShape",
 			Message: "直接変換している同じフィールド構成の型を統合してください。",
@@ -63,14 +65,13 @@ func conversion(file facts.Source, item *ast.CallExpr) {
 	}
 }
 
-type input struct {
-	file facts.Source
-	body *ast.BlockStmt
-	key  string
+type signatureSlot struct {
+	functionBody
+	parameterKey string
 }
 
-func (in input) shape(param *types.Var, role string) {
-	fields := in.file.Local(param.Type())
+func (slot signatureSlot) collectShape(param *types.Var, role string) {
+	fields := slot.file.LocalStruct(param.Type())
 	if fields == nil {
 		return
 	}
@@ -79,58 +80,65 @@ func (in input) shape(param *types.Var, role string) {
 
 	shape := &facts.Shape{Role: role, Properties: count}
 	if role == "input" {
-		used := in.members(param, count)
-		if used > 0 {
-			shape.Unused = count - used
+		usage := slot.analyzeUsage(param, count)
+		usage.recordForwarding(slot.file.Report)
+
+		// 構造体全体を渡す参照がある場合、読み取ったフィールドだけでは用途を判断できない。
+		if usage.references == usage.fieldReads && usage.fieldReads > 0 {
+			shape.Unused = count - len(usage.fields)
 		}
 	}
 
 	pos := param.Pos()
 	if pos == token.NoPos {
-		pos = in.body.Pos()
+		pos = slot.body.Pos()
 	}
 
-	in.file.Add(in.file.Location(pos), shape)
+	slot.file.AddFact(slot.file.Location(pos), shape)
 }
 
 func paramKey(name string, index int) string {
+	if name == "" {
+		return ""
+	}
+
 	return name + "#" + strconv.Itoa(index)
 }
 
-type accesses struct {
-	fields map[int]bool
-	reads  int
-	total  int
-	edges  []*facts.Forward
+type parameterUsage struct {
+	fields     map[int]bool
+	fieldReads int
+	references int
+	forwards   []*facts.Forward
 }
 
-func (in input) members(param *types.Var, count int) int {
-	used := accesses{fields: map[int]bool{}}
-	ast.PreorderStack(in.body, nil, func(node ast.Node, parents []ast.Node) bool {
+func (slot signatureSlot) analyzeUsage(param *types.Var, fieldCount int) parameterUsage {
+	usage := parameterUsage{fields: map[int]bool{}}
+	ast.PreorderStack(slot.body, nil, func(node ast.Node, parents []ast.Node) bool {
 		ident, ok := node.(*ast.Ident)
-		if !ok || in.file.TypesInfo.Uses[ident] != param {
+		if !ok || slot.file.TypesInfo.Uses[ident] != param {
 			return true
 		}
 
-		used.total++
+		usage.references++
 
 		switch expr := parents[len(parents)-1].(type) {
 		case *ast.SelectorExpr:
-			selection := in.file.TypesInfo.Selections[expr]
+			selection := slot.file.TypesInfo.Selections[expr]
 			if selection != nil && selection.Kind() == types.FieldVal {
-				used.reads++
-				used.fields[selection.Index()[0]] = true
+				usage.fieldReads++
+				usage.fields[selection.Index()[0]] = true
 			}
 		case *ast.CallExpr:
-			target := callee(in.file.Package, expr)
+			target := localCallee(slot.file.Package, expr)
 
 			index := slices.Index(expr.Args, ast.Expr(ident))
-			if target != nil && in.key != "" && index >= 0 {
-				used.edges = append(used.edges, &facts.Forward{
-					File:       in.file.Location(ident.Pos()),
-					Source:     in.key,
+			if target != nil && slot.parameterKey != "" && index >= 0 {
+				usage.forwards = append(usage.forwards, &facts.Forward{
+					File:       slot.file.Location(ident.Pos()),
+					Source:     slot.parameterKey,
 					Target:     paramKey(target.FullName(), index),
-					Properties: count,
+					Properties: fieldCount,
 				})
 			}
 		}
@@ -138,20 +146,16 @@ func (in input) members(param *types.Var, count int) int {
 		return true
 	})
 
-	return used.finish(in.file.Report)
+	return usage
 }
 
-func (used accesses) finish(report *facts.Report) int {
+func (usage parameterUsage) recordForwarding(report *facts.Report) {
 	// フィールドを参照した後の受け渡しは、単なる転送に含めない。
-	if used.total == len(used.edges) {
-		for _, edge := range used.edges {
-			report.Add(edge.File, edge)
-		}
+	if usage.references != len(usage.forwards) {
+		return
 	}
 
-	if used.total != used.reads {
-		return 0
+	for _, edge := range usage.forwards {
+		report.AddFact(edge.File, edge)
 	}
-
-	return len(used.fields)
 }

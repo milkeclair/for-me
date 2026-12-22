@@ -11,11 +11,7 @@ import (
 	"github.com/milkeclair/forme/languages/go/facts"
 )
 
-func lines(content string) int {
-	return strings.Count(strings.TrimSuffix(content, "\n"), "\n") + 1
-}
-
-func directory(file string) string {
+func moduleDirectory(file string) string {
 	dir := path.Dir(file)
 	if dir == "." {
 		return ""
@@ -24,16 +20,16 @@ func directory(file string) string {
 	return dir
 }
 
-func Modules(files []facts.Source, settings config.Settings) {
+func CollectImports(files []facts.Source, settings config.Settings) {
 	groups := append([]string{}, settings.Groups...)
-	dirs := map[string]string{}
-	public := map[string]bool{}
+	packageDirs := map[string]string{}
+	publicPackages := map[string]bool{}
 
 	for _, file := range files {
-		if !file.Test() {
-			dirs[file.PkgPath] = directory(file.Path)
-			if settings.Public(file.Path) {
-				public[file.PkgPath] = true
+		if !file.IsTest() {
+			packageDirs[file.PkgPath] = moduleDirectory(file.Path)
+			if settings.IsPublic(file.Path) {
+				publicPackages[file.PkgPath] = true
 			}
 		}
 	}
@@ -42,28 +38,26 @@ func Modules(files []facts.Source, settings config.Settings) {
 		for _, imp := range file.File.Imports {
 			name, err := strconv.Unquote(imp.Path.Value)
 
-			target, ok := dirs[name]
+			target, ok := packageDirs[name]
 			if err != nil || !ok {
 				continue
 			}
 
-			file.Add(file.Location(imp.Pos()), &facts.Import{
-				Source:   directory(file.Path),
+			file.AddFact(file.Location(imp.Pos()), &facts.Import{
+				Source:   moduleDirectory(file.Path),
 				Target:   target,
 				Groups:   groups,
-				External: public[name],
-				Test:     file.Test(),
+				External: publicPackages[name],
+				Test:     file.IsTest(),
 			})
 		}
 	}
-
-	helpers(files)
 }
 
-func helpers(files []facts.Source) {
-	consumers := references(files)
+func CollectHelpers(files []facts.Source) {
+	consumers := consumerFiles(files)
 	for _, file := range files {
-		if constrained(file) || len(file.File.Decls) != 1 {
+		if hasFileConstraints(file) || len(file.File.Decls) != 1 {
 			continue
 		}
 
@@ -73,12 +67,12 @@ func helpers(files []facts.Source) {
 		}
 
 		position := file.Fset.PositionFor(decl.Name.Pos(), false)
-		candidate{file, decl}.helper(files, consumers[position])
+		helperCandidate{file, decl}.collect(files, consumers[position])
 	}
 }
 
-func constrained(file facts.Source) bool {
-	if file.Test() || strings.Contains(file.Text, "//go:build") ||
+func hasFileConstraints(file facts.Source) bool {
+	if file.IsTest() || strings.Contains(file.Text, "//go:build") ||
 		strings.Contains(file.Text, "// +build") {
 		return true
 	}
@@ -86,12 +80,12 @@ func constrained(file facts.Source) bool {
 	return strings.Contains(path.Base(file.Path), "_")
 }
 
-type candidate struct {
+type helperCandidate struct {
 	file facts.Source
 	decl *ast.FuncDecl
 }
 
-func (item candidate) helper(files []facts.Source, users map[string]bool) {
+func (item helperCandidate) collect(files []facts.Source, users map[string]bool) {
 	file, callable := item.file, item.decl
 	for node := range ast.Preorder(callable.Body) {
 		if _, call := node.(*ast.CallExpr); call {
@@ -100,12 +94,12 @@ func (item candidate) helper(files []facts.Source, users map[string]bool) {
 	}
 
 	for _, other := range files {
-		if users[other.Path] && other.Path != file.Path && !constrained(other) {
-			file.Add(file.Path, &facts.Helper{
-				Lines:      lines(file.Text),
+		if users[other.Path] && other.Path != file.Path && !hasFileConstraints(other) {
+			file.AddFact(file.Path, &facts.Helper{
+				Lines:      file.LineCount(),
 				Statements: len(callable.Body.List),
 				Consumers:  len(users),
-				Merged:     lines(file.Text) + lines(other.Text),
+				Merged:     file.LineCount() + other.LineCount(),
 			})
 
 			return
@@ -113,12 +107,15 @@ func (item candidate) helper(files []facts.Source, users map[string]bool) {
 	}
 }
 
-func references(files []facts.Source) map[token.Position]map[string]bool {
+func consumerFiles(files []facts.Source) map[token.Position]map[string]bool {
 	consumers := map[token.Position]map[string]bool{}
 
 	for _, file := range files {
 		for node := range ast.Preorder(file.File) {
-			ident, _ := node.(*ast.Ident)
+			ident, ok := node.(*ast.Ident)
+			if !ok {
+				continue
+			}
 
 			symbol := file.TypesInfo.Uses[ident]
 			if symbol == nil {
