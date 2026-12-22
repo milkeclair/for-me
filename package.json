@@ -9,20 +9,23 @@
 	},
 	"files": [
 		"biome-manifest.json",
-		"typescript/engines/biome/*.json",
-		"typescript/engines/biome/configs/**/*.json",
-		"typescript/rules/**/*.ts",
+		"languages/typescript/engines/biome/*.json",
+		"languages/typescript/engines/biome/configs/**/*.json",
+		"languages/typescript/rules/**/*.ts",
 		"github/",
-		"dist/forme.js"
+		"dist/forme.js",
+		"dist/native.json",
+		"languages/go/engines/golangci/config.yml"
 	],
 	"exports": {
-		"./biome": "./typescript/engines/biome/config.json",
-		"./biome/*": "./typescript/engines/biome/configs/*.json"
+		"./biome": "./languages/typescript/engines/biome/config.json",
+		"./biome/*": "./languages/typescript/engines/biome/configs/*.json"
 	},
 	"scripts": {
 		"check": "bun run build && node dist/forme.js check && bun test",
-		"build": "bun build cli/main.ts --target=node --outfile=dist/forme.js",
-		"prepack": "bun run build"
+		"build": "bun release/build/local.ts && bun run bundle",
+		"prepack": "bun run build",
+		"bundle": "dist/policies --catalog > dist/catalog.json && bun build cli/main.ts --target=node --outfile=dist/forme.js"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "2.6.11",

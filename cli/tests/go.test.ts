@@ -1,0 +1,74 @@
+import { afterAll, expect, test } from "bun:test";
+import {
+	existsSync,
+	mkdtempSync,
+	readFileSync,
+	rmSync,
+	writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+
+const cwd = mkdtempSync(join(tmpdir(), "forme-go-"));
+const project = join(cwd, "go.mod");
+const config = join(cwd, "forme.json");
+const source = join(cwd, "main.go");
+const manifest = "module example.com/cli\n\ngo 1.27.5\n";
+
+const timeout = 60_000;
+
+afterAll(() => rmSync(cwd, { recursive: true, force: true }));
+
+function run(...args: string[]) {
+	return Bun.spawnSync(["node", resolve("dist/forme.js"), ...args], { cwd });
+}
+
+test("Go単独で導入し、選択した解析器だけを更新する", () => {
+	writeFileSync(project, manifest);
+	expect(run("add", "go/analyzer").exitCode).toBe(0);
+	expect(run("update", "go").exitCode).toBe(0);
+	expect(JSON.parse(readFileSync(config, "utf8")).go.engines).toEqual([
+		"analyzer",
+	]);
+	expect(existsSync(join(cwd, "package.json"))).toBe(false);
+	expect(run("check", "go/golangci-lint").exitCode).toBe(1);
+});
+
+test(
+	"Goの診断を元の行に戻し、明示された場合だけ空行を追加する",
+	() => {
+		const code = "package main\n\nfunc main() { greet() }\nfunc greet() {}\n";
+		writeFileSync(project, manifest);
+		writeFileSync(config, JSON.stringify({ go: { engines: ["analyzer"] } }));
+		writeFileSync(source, code);
+		const result = run("check");
+		expect(result.stderr.toString()).toContain("spacing/betweenFunctions");
+		expect(readFileSync(source, "utf8")).toBe(code);
+		const fixed = run("check", "go", "--write");
+		expect(fixed.exitCode, fixed.stderr.toString()).toBe(0);
+		expect(readFileSync(source, "utf8")).toContain("\n\nfunc greet");
+		expect(readFileSync(project, "utf8")).toBe(manifest);
+	},
+	timeout,
+);
+
+test(
+	"Goプロジェクト単位で共通診断の重大度を変更できる",
+	() => {
+		writeFileSync(project, manifest);
+		const go = {
+			projects: ["."],
+			engines: ["analyzer"],
+			rules: { naming: { wordCount: "info" } },
+		};
+		writeFileSync(config, JSON.stringify({ go }));
+		writeFileSync(
+			source,
+			"package main\n\nfunc main() { oneTwoThreeFour() }\n\nfunc oneTwoThreeFour() {}\n",
+		);
+		const result = run("check", "go/analyzer");
+		expect(result.stderr.toString()).toContain("info  naming/wordCount");
+		expect(result.exitCode, result.stderr.toString()).toBe(0);
+	},
+	timeout,
+);

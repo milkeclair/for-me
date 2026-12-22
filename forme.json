@@ -1,8 +1,26 @@
 {
 	"typescript": {
-		"entries": ["cli/main.ts", "release/version.ts"],
+		"entries": [
+			"cli/main.ts",
+			"release/version.ts",
+			"release/build/local.ts"
+		],
 		"publicEntries": [
-			"typescript/rules/{functions,naming,spacing,syntax,types,units,exports}/*.ts"
-		]
+			"languages/typescript/rules/{functions,naming,spacing,syntax,types,units,exports}/*.ts"
+		],
+		"modules": {
+			"groups": [
+				"languages/typescript",
+				"languages/typescript/engines",
+				"languages/typescript/engines/compiler",
+				"languages/typescript/rules",
+				"cli",
+				"languages/go",
+				"release"
+			]
+		}
+	},
+	"go": {
+		"projects": ["languages/go"]
 	}
 }
