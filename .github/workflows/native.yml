@@ -1,0 +1,57 @@
+name: Native tools
+
+on:
+  workflow_call:
+    inputs:
+      platforms:
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        include: ${{ fromJSON(inputs.platforms) }}
+    runs-on: ${{ matrix.runner }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: github/gh-actions-lock@verify/v0.5.1
+      - uses: actions/setup-go@v7.1.0
+        with:
+          go-version-file: languages/go/go.mod
+          cache-dependency-path: languages/go/go.sum
+      - uses: oven-sh/setup-bun@v2.2.0
+        with:
+          bun-version: 1.5.0
+      - run: bash release/build/setup.sh "${{ matrix.platform }}"
+      - run: bun install --frozen-lockfile
+      - run: go test ./...
+        working-directory: languages/go
+      - run: golangci-lint config verify -c languages/go/engines/golangci/config.yml
+      - run: bun run check
+        if: matrix.platform == 'linux-x64'
+      - run: bun run build
+        if: matrix.platform != 'linux-x64'
+      - run: bash release/build/collect.sh "${{ matrix.platform }}"
+      - name: Verify npm archive
+        if: matrix.platform == 'linux-x64'
+        run: |
+          bash release/package/manifest.sh linux-x64
+          archive=$(npm pack --ignore-scripts --silent)
+          bash release/package/verify.sh "$archive"
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: native-${{ matrix.platform }}
+          path: |
+            dist/assets/policies-*
+            dist/assets/analyzer-*
+            dist/assets/golangci-lint-*.sha256
+          if-no-files-found: error
