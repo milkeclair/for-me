@@ -11,4 +11,4 @@ def lineCount : Rule :=
 theorem lineCount_reports (lines id : Nat) :
     id ∈ lineCount.run #[⟨id, .file ⟨lines⟩⟩] ↔ 201 ≤ lines := by
   simp [lineCount, selected_iff, fileLineLimit]
-  omega
+  exact Nat.succ_le_iff.symm
