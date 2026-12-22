@@ -1,17 +1,23 @@
 import facts.subject
 
-private def vague := ["data", "state", "obj", "tmp", "temp", "foo", "bar", "baz", "val", "res", "arr", "str"]
+private def vagueNames := [
+  "data", "state", "obj", "tmp", "temp", "foo",
+  "bar", "baz", "val", "res", "arr", "str"
+]
 
-private def violates (f : IdentifierInfo) : Bool :=
-  vague.contains f.name || (f.single && f.name.length == 1 && f.name != "x" && f.name != "y")
+private def vague (identifier : IdentifierInfo) : Bool :=
+  let name := identifier.name
+  let shortName := identifier.single && name.length == 1
 
-theorem vagueName_iff (f : IdentifierInfo) : violates f = true ↔
-    f.name ∈ vague ∨ (f.single = true ∧ f.name.length = 1 ∧ f.name ≠ "x" ∧ f.name ≠ "y") := by
-  simp [violates]
-  all_goals grind
+  vagueNames.contains name || (shortName && name != "x" && name != "y")
 
 def vagueName : Rule :=
   ⟨"naming/vagueName", "役割を表す具体的な名前を付けてください。",
     selectFacts fun
-      | .identifier f => violates f
+      | .identifier identifier => vague identifier
       | _ => false⟩
+
+theorem coordinates_exempt (name : String) (axis : name = "x" ∨ name = "y")
+    (single : Bool) (id : Nat) :
+    vagueName.run #[⟨id, .identifier ⟨name, single⟩⟩] = #[] := by
+  rcases axis with rfl | rfl <;> simp [vagueName, selectFacts, vague, vagueNames]
