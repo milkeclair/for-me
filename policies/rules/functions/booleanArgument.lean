@@ -1,15 +1,13 @@
 import facts.subject
 
-private def violates (f : CallInfo) : Bool :=
-  f.boolean && f.arguments > 1
-
-theorem booleanArgument_iff (f : CallInfo) : violates f = true ↔
-    f.boolean = true ∧ 2 ≤ f.arguments := by
-  simp [violates]
-  all_goals grind
-
 def booleanArgument : Rule :=
   ⟨"functions/booleanArgument", "複数の引数に真偽値を直接渡さず、意味の分かる名前を付けてください。",
     selectFacts fun
-      | .call f => violates f
+      | .call call => call.boolean && call.arguments > 1
       | _ => false⟩
+
+theorem booleanArgument_reports (call : CallInfo) (id : Nat) :
+    id ∈ booleanArgument.run #[⟨id, .call call⟩] ↔
+      call.boolean = true ∧ 2 ≤ call.arguments := by
+  simp [booleanArgument, selected_iff]
+  omega

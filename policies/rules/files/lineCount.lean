@@ -1,15 +1,14 @@
 import facts.subject
 
-private def violates (f : FileSize) : Bool :=
-  f.lines > 200
-
-theorem lineCount_iff (f : FileSize) : violates f = true ↔
-    201 ≤ f.lines := by
-  simp [violates]
-  all_goals grind
+def fileLineLimit := 200
 
 def lineCount : Rule :=
-  ⟨"files/lineCount", "ファイルを空行込みで200行以内にしてください。",
+  ⟨"files/lineCount", s!"ファイルを空行込みで{fileLineLimit}行以内にしてください。",
     selectFacts fun
-      | .file f => violates f
+      | .file size => size.lines > fileLineLimit
       | _ => false⟩
+
+theorem lineCount_reports (lines id : Nat) :
+    id ∈ lineCount.run #[⟨id, .file ⟨lines⟩⟩] ↔ 201 ≤ lines := by
+  simp [lineCount, selected_iff, fileLineLimit]
+  omega

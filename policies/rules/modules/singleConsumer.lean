@@ -1,15 +1,21 @@
-import facts.subject
+import rules.files.lineCount
 
-private def violates (f : Helper) : Bool :=
-  f.lines <= 20 && f.statements <= 3 && f.consumers == 1 && f.merged <= 200
+private def maxHelperLines := 20
+private def maxStatements := 3
 
-theorem singleConsumer_iff (f : Helper) : violates f = true ↔
-    f.consumers = 1 ∧ f.lines ≤ 20 ∧ f.merged ≤ 200 ∧ f.statements ≤ 3 := by
-  simp [violates]
-  all_goals grind
+private def canMerge (helper : Helper) : Bool :=
+  helper.consumers == 1 &&
+  helper.lines <= maxHelperLines &&
+  helper.statements <= maxStatements &&
+  helper.merged <= fileLineLimit
 
 def singleConsumer : Rule :=
   ⟨"modules/singleConsumer", "小さな専用ヘルパーは唯一の利用元にまとめてください。",
     selectFacts fun
-      | .helper f => violates f
+      | .helper helper => canMerge helper
       | _ => false⟩
+
+theorem merge_respects_line_limit (helper : Helper) (allowed : canMerge helper = true)
+    (id : Nat) : lineCount.run #[⟨id, .file ⟨helper.merged⟩⟩] = #[] := by
+  simp [canMerge] at allowed
+  simp [lineCount, selectFacts, Nat.not_lt.mpr allowed.2]

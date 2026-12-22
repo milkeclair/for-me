@@ -1,15 +1,19 @@
 import facts.subject
 
-private def violates (f : Spacing) : Bool :=
-  f.adjacent
-
-theorem betweenFunctions_iff (f : Spacing) : violates f = true ↔
-    f.adjacent = true := by
-  simp [violates]
-  all_goals grind
-
 def betweenFunctions : Rule :=
   ⟨"spacing/betweenFunctions", "関数の間に空行を入れてください。",
     selectFacts fun
-      | .spacing f => violates f
+      | .spacing gap => gap.adjacent
       | _ => false⟩
+
+theorem betweenFunctions_reports (facts : Array Fact) (id : Nat) :
+    id ∈ betweenFunctions.run facts ↔
+      ∃ count, (⟨id, .spacing ⟨count, true⟩⟩ : Fact) ∈ facts := by
+  rw [betweenFunctions, selected_iff]
+  constructor
+  · rintro ⟨⟨_, subject⟩, member, hit, rfl⟩
+    cases subject <;> simp_all
+    rename_i gap
+    exact ⟨gap.declarations, by rw [← hit]; exact member⟩
+  · rintro ⟨count, member⟩
+    exact ⟨_, member, rfl, rfl⟩
