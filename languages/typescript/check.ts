@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
 import { report } from "../../config/report";
-import { fixSpacing } from "../../policies/fixSpacing";
+import { applyFixes } from "../../policies/applyFixes";
 import { compiler } from "./compiler";
 import { load } from "./config/load";
 import type { Engine } from "./config/read";
@@ -30,8 +30,6 @@ function select(options: { write: boolean; engines: Engine[] }) {
 	return { settings, selected };
 }
 
-const maxPasses = 3;
-
 export function check(options: { write: boolean; engines: Engine[] }) {
 	const { settings, selected } = select(options);
 	const hasBiome = selected.includes("biome");
@@ -50,15 +48,13 @@ export function check(options: { write: boolean; engines: Engine[] }) {
 		);
 	}
 
-	function pass(remaining: number): ReturnType<typeof inspect> {
-		const findings = inspect(remaining > 0);
-
-		if (remaining && fixSpacing(findings)) {
-			return pass(remaining - 1);
-		}
-
-		return findings;
+	if (options.write) {
+		applyFixes({
+			directory: ".",
+			minimumPasses: 1,
+			inspect: () => inspect(true),
+		});
 	}
 
-	report(settings, pass(options.write ? maxPasses : 0));
+	report(settings, inspect(false));
 }
