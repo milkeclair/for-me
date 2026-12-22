@@ -52,6 +52,7 @@ export function load() {
 		options: {
 			publicEntries: paths(section.publicEntries),
 			groups: paths(modules.groups),
+			moduleExports: paths(modules.public),
 		},
 	};
 }

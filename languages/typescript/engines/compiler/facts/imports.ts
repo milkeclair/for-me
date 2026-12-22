@@ -30,7 +30,7 @@ export function imports({ modules, project, roots }: Graph) {
 					test,
 					groups,
 					target: path(dirname(target)),
-					external: isGenerated || roots.published.has(target),
+					external: isGenerated || roots.visible.has(target),
 					typeOnly: typeOnly ?? false,
 				},
 			});

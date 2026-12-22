@@ -1,7 +1,14 @@
 import type { Finding } from "../../../../config/report";
 import type { Graph } from "../../engines/compiler/graph/inspect";
 
-export function unusedFiles({ modules, roots, production, tests }: Graph) {
+export function unusedFiles({
+	modules,
+	roots,
+	production,
+	tests,
+}: Omit<Graph, "roots"> & {
+	roots: Pick<Graph["roots"], "tests" | "helpers">;
+}) {
 	const findings: Finding[] = [];
 
 	for (const file of modules.keys()) {

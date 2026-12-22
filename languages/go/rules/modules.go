@@ -28,7 +28,7 @@ func CollectImports(files []facts.Source, settings config.Settings) {
 	for _, file := range files {
 		if !file.IsTest() {
 			packageDirs[file.PkgPath] = moduleDirectory(file.Path)
-			if settings.IsPublic(file.Path) {
+			if settings.IsVisible(file.Path) {
 				publicPackages[file.PkgPath] = true
 			}
 		}

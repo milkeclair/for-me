@@ -51,6 +51,7 @@ export function helpers(graph: Graph) {
 		if (
 			graph.modules.get(file)?.isGenerated ||
 			graph.roots.production.has(file) ||
+			graph.roots.visible.has(file) ||
 			graph.tests.references.has(file)
 		) {
 			return [];

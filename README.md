@@ -62,5 +62,7 @@ forme add github typescript go
 
 `modules.groups` 直下の各ディレクトリをモジュールとし、他のモジュールからはその直下のファイルを参照できます。
 
+`modules.public` は他モジュールからの参照を許可します。TypeScript ではファイル（例 `["src/ui/dialog/Dialog.tsx"]`）、Go ではモジュールからの相対パッケージ（例 `["internal/ui/dialog"]`）を指定します。未使用検査の入口にもする外部向け API は `publicEntries` で指定します。
+
 共通規約と解析器固有の規約は `rules` で `error`、`info`、`off` を指定できます。
 TypeScript Compiler は `generated/` 配下と先頭に `// Code generated ... DO NOT EDIT.` がある生成ファイルの手書き向け規約を除外し、未使用のAPI関数は検査します。Biome の対象は別途 `biome.json` で指定します。

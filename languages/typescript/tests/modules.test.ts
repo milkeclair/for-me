@@ -42,3 +42,20 @@ test("グループ未指定でも実行時のファイル循環を検出する",
 	});
 	expect(logs).toContain("modules/noCycle");
 });
+
+test("公開範囲を指定しても未使用のファイルとexportを検査する", () => {
+	const { logs } = project(
+		{
+			"main.ts":
+				'import { read } from "./lib/deep/api";read();import "./lib/deep/private";',
+			"lib/deep/api.ts":
+				"export function read(){}\n\nexport function spare(){}",
+			"lib/deep/private.ts": "export {};",
+			"lib/deep/orphan.ts": "export function orphan(){}",
+		},
+		{ modules: { public: ["lib/deep/api.ts", "lib/deep/orphan.ts"] } },
+	);
+	expect(logs.match(/modules\/privateImport/g)).toHaveLength(1);
+	expect(logs).toContain("spare は");
+	expect(logs).toContain("lib/deep/orphan.ts  error  unused/files");
+});

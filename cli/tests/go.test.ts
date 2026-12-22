@@ -1,6 +1,7 @@
 import { afterAll, expect, test } from "bun:test";
 import {
 	existsSync,
+	mkdirSync,
 	mkdtempSync,
 	readFileSync,
 	rmSync,
@@ -72,6 +73,29 @@ test(
 		const result = run("check", "go/analyzer");
 		expect(result.stderr.toString()).toContain("info  naming/wordCount");
 		expect(result.exitCode, result.stderr.toString()).toBe(0);
+	},
+	timeout,
+);
+
+test(
+	"Goのモジュール公開は公開関数を到達可能にしない",
+	() => {
+		writeFileSync(project, manifest);
+		const directory = join(cwd, "lib", "deep");
+		mkdirSync(directory, { recursive: true });
+		writeFileSync(
+			join(directory, "api.go"),
+			"package deep\n\nfunc Read() {}\n\nfunc Spare() {}\n",
+		);
+		writeFileSync(
+			source,
+			'package main\n\nimport "example.com/cli/lib/deep"\n\nfunc main() { deep.Read() }\n',
+		);
+		const go = { engines: ["analyzer"], modules: { public: ["lib/deep"] } };
+		writeFileSync(config, JSON.stringify({ go }));
+		const logs = run("check").stderr.toString();
+		expect(logs).toContain("Spare");
+		expect(logs).not.toContain("modules/privateImport");
 	},
 	timeout,
 );

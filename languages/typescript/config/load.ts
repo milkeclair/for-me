@@ -8,7 +8,12 @@ import { type Engine, read } from "./read";
 export interface Settings {
 	engines?: Engine[];
 	project: string;
-	roots: { entries: string[]; testEntries: string[]; publicEntries: string[] };
+	roots: {
+		entries: string[];
+		testEntries: string[];
+		publicEntries: string[];
+		moduleExports: string[];
+	};
 	groups: string[];
 	levels: Map<string, Level>;
 }
@@ -53,6 +58,7 @@ export function load(): Settings {
 			entries,
 			testEntries: paths(testEntries),
 			publicEntries: paths(publicEntries),
+			moduleExports: paths(modules.public),
 		},
 		groups: paths(modules.groups),
 	};
