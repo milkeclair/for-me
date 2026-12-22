@@ -2,7 +2,7 @@
 	"typescript": {
 		"entries": [
 			"cli/main.ts",
-			"release/version.ts",
+			"release/version/select.ts",
 			"release/build/local.ts"
 		],
 		"publicEntries": [
