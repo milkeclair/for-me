@@ -78,7 +78,7 @@ structure Fact where
   subject : Subject
 
 structure Rule where
-  rule : String
+  name : String
   message : String
   run : Array Fact → Array Nat
 

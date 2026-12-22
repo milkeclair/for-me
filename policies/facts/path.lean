@@ -1,15 +1,26 @@
 import facts.subject
 
-def parts (path : String) := (path.splitOn "/").filter (fun s => s != "" && s != ".")
+def parts (path : String) :=
+  (path.splitOn "/").filter fun part => part != "" && part != "."
 
 def diverge : List String → List String → List String × List String
-  | a :: xs, b :: ys => if a == b then diverge xs ys else (a :: xs, b :: ys)
-  | xs, ys => (xs, ys)
+  | source :: restSource, target :: restTarget =>
+    if source == target then diverge restSource restTarget
+    else (source :: restSource, target :: restTarget)
+  | source, target => (source, target)
 
-theorem same_parent (dir : String) (xs ys : List String) :
-    diverge (dir :: xs) (dir :: ys) = diverge xs ys := by
-  simp [diverge]
+-- 指定がネストした場合は、対象に最も近いグループを優先する。
+def boundary (groups : List String) (directory : List String) :=
+  let candidates := (groups.map parts).filter (·.isPrefixOf directory)
 
-def boundary (groups : List String) (dir : List String) :=
-  ((groups.map parts).filter (·.isPrefixOf dir)).foldl (fun best g =>
-    if best.isNone || (best.getD []).length < g.length then some g else best) none
+  candidates.foldl (fun best candidate =>
+    match best with
+    | none => some candidate
+    | some current => if current.length < candidate.length then some candidate else best
+  ) none
+
+theorem diverge_common_prefix (parent source target : List String) :
+    diverge (parent ++ source) (parent ++ target) = diverge source target := by
+  induction parent with
+  | nil => rfl
+  | cons _ _ ih => simp [diverge, ih]
