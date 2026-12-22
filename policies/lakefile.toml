@@ -1,0 +1,11 @@
+name = "forme"
+defaultTargets = ["policies"]
+
+[[lean_lib]]
+name = "Forme"
+roots = ["registry", "protocol", "rules", "facts"]
+globs = ["registry", "protocol.+", "rules.+", "facts.+"]
+
+[[lean_exe]]
+name = "policies"
+root = "main"

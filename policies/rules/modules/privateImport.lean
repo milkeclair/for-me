@@ -1,0 +1,29 @@
+import facts.path
+
+private def hidden (dependency : Dependency) : Bool := Id.run do
+  if dependency.external then return false
+
+  let source := parts dependency.source
+  let target := parts dependency.target
+  let groups := dependency.groups
+
+  match boundary groups target with
+  | none =>
+    -- 共通の親の直下までは公開入口として扱う。
+    let (_, targetSuffix) := diverge source target
+    return targetSuffix.length > 1
+  | some root =>
+    let owner := target.take (root.length + 1)
+    let sameModule := owner.isPrefixOf source && boundary groups source == some root
+
+    return target != owner && !sameModule
+
+def privateImport : Rule :=
+  ⟨"modules/privateImport", "別モジュールの内部実装への参照です。公開入口を使ってください。",
+    selectFacts fun
+      | .dependency dependency => hidden dependency
+      | _ => false⟩
+
+theorem public_entry_exempt (dependency : Dependency) (entry : dependency.external = true)
+    (id : Nat) : privateImport.run #[⟨id, .dependency dependency⟩] = #[] := by
+  simp [privateImport, selectFacts, hidden, entry]

@@ -1,0 +1,33 @@
+import rules.files.lineCount
+import rules.functions.parameterObject
+import rules.functions.booleanArgument
+import rules.spacing.betweenFunctions
+import rules.spacing.consecutiveDeclarations
+import rules.types.propertyCount
+import rules.functions.excessiveInput
+import rules.modules.singleConsumer
+import rules.naming.vagueName
+import rules.naming.wordCount
+import rules.functions.duplicateImplementation
+import rules.functions.passThrough
+import rules.functions.redundantWrapper
+import rules.modules.privateImport
+import rules.modules.noCycle
+
+def rules : List Rule := [
+  lineCount,
+  parameterObject,
+  booleanArgument,
+  betweenFunctions,
+  consecutiveDeclarations,
+  propertyCount,
+  excessiveInput,
+  singleConsumer,
+  vagueName,
+  wordCount,
+  duplicateImplementation,
+  passThrough,
+  redundantWrapper,
+  privateImport,
+  noCycle
+]

@@ -25,3 +25,6 @@ jobs:
         run: |
           archive=$(npm pack --ignore-scripts --silent)
           bash release/verify.sh "$archive"
+      - run: bash release/build/setup.sh linux-x64
+      - run: lake build policies
+        working-directory: policies
