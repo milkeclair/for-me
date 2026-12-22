@@ -41,7 +41,7 @@ async function interact(
 
 test("子項目を外すと親は部分選択になり、残ったテンプレートだけを配置する", async () => {
 	await interact("\x1b[B \r", (output, cwd) => {
-		expect(output).toContain("❯ [✓] GitHub");
+		expect(output).toContain("❯ [x] GitHub");
 		expect(output).toContain("[-] GitHub");
 		expect(output).toContain("[ ] PR テンプレート");
 		expect(existsSync(join(cwd, ".github/pull_request_template.md"))).toBe(
