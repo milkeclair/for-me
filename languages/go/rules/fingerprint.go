@@ -55,7 +55,11 @@ func bindings(pkg *packages.Package, item *ast.FuncDecl) map[int]string {
 			continue
 		}
 
-		if variable, ok := symbol.(*types.Var); ok && !variable.IsField() && symbol.Pos() >= item.Pos() && symbol.Pos() < item.End() {
+		// 局所変数の改名は同一視し、フィールドや呼び出し先は区別する。
+		variable, isVariable := symbol.(*types.Var)
+
+		local := symbol.Pos() >= item.Pos() && symbol.Pos() < item.End()
+		if isVariable && !variable.IsField() && local {
 			if ids[symbol] == "" {
 				ids[symbol] = "$" + strconv.Itoa(len(ids))
 			}

@@ -1,6 +1,7 @@
 import type { Node } from "typescript/ast";
 import * as is from "typescript/ast/is";
 import type { Type } from "typescript/sync";
+import type { Fact } from "../../../../../policies/subject";
 import type { Graph } from "../graph/inspect";
 import { authored } from "../references/authored";
 import { functions } from "../references/functions";
@@ -14,9 +15,7 @@ interface Subject {
 	kind: "model" | "input" | "output";
 }
 
-type Shape = { file: string; kind: string; role: string; count: number };
-
-function inspect({ node, type, kind }: Subject): Shape[] {
+function inspect({ node, type, kind }: Subject): Fact[] {
 	if (type.isUnionType()) {
 		return type
 			.getTypes()
@@ -25,16 +24,19 @@ function inspect({ node, type, kind }: Subject): Shape[] {
 
 	return [
 		{
-			kind: "shape",
 			file: location(node),
-			role: kind,
-			count: localFields(type).length,
+			subject: {
+				kind: "shape",
+				role: kind,
+				properties: localFields(type).length,
+				unused: 0,
+			},
 		},
 	];
 }
 
 function checkFile(index: FileIndex) {
-	const findings: Shape[] = [];
+	const findings: Fact[] = [];
 	const { checker } = index;
 
 	for (const node of index.nodes) {

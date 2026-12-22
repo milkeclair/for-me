@@ -49,7 +49,9 @@ func (source Source) Local(typ types.Type) *types.Struct {
 
 	if named, ok := base.(*types.Named); ok {
 		symbol := named.Obj()
-		if !symbol.Pos().IsValid() || Relative(source.Fset.PositionFor(symbol.Pos(), false).Filename) == "" {
+
+		filename := source.Fset.PositionFor(symbol.Pos(), false).Filename
+		if !symbol.Pos().IsValid() || Relative(filename) == "" {
 			return nil
 		}
 	}

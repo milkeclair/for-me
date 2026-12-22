@@ -23,6 +23,7 @@ const suffix = windows ? ".exe" : "";
 const architecture = windows && process.arch === "arm64" ? "x64" : process.arch;
 const platform = `${process.platform}-${architecture}`;
 
+const stable = /^\d+\.\d+\.\d+$/;
 const maxBuffer = 268_435_456;
 
 function checksum(bytes: Buffer) {
@@ -48,7 +49,7 @@ function download(url: string) {
 	);
 }
 
-function lookup(key: string) {
+function lookup(key: string, pattern = /^[a-f0-9]{64}$/) {
 	const manifest: unknown = JSON.parse(
 		readFileSync(join(directory, "native.json"), "utf8"),
 	);
@@ -56,7 +57,7 @@ function lookup(key: string) {
 	if (manifest && typeof manifest === "object") {
 		const value: unknown = Reflect.get(manifest, key);
 
-		if (typeof value === "string" && /^[a-f0-9]{64}$/.test(value)) {
+		if (typeof value === "string" && pattern.test(value)) {
 			return value;
 		}
 	}
@@ -65,17 +66,18 @@ function lookup(key: string) {
 }
 
 function extract(folder: string) {
-	const version = "2.16.0";
+	const version = lookup("linterVersion", stable);
 	const system = windows ? "windows" : process.platform;
 	const cpu = architecture === "x64" ? "amd64" : architecture;
 	const base = `golangci-lint-${version}-${system}-${cpu}`;
 	const file = `${base}.${windows ? "zip" : "tar.gz"}`;
 
+	const digest = lookup(file);
 	const bytes = download(
 		`https://github.com/golangci/golangci-lint/releases/download/v${version}/${file}`,
 	);
 
-	if (checksum(bytes) !== lookup(file)) {
+	if (checksum(bytes) !== digest) {
 		throw Error(`SHA-256 が一致しません: ${file}`);
 	}
 
@@ -98,7 +100,7 @@ function fetchAsset(asset: string) {
 		typeof manifest === "object" &&
 		Reflect.get(manifest, "version");
 
-	if (typeof version !== "string" || !/^\d+\.\d+\.\d+$/.test(version)) {
+	if (typeof version !== "string" || !stable.test(version)) {
 		throw Error("forme のバージョンを取得できません。");
 	}
 

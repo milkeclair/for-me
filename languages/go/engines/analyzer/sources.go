@@ -7,7 +7,6 @@ import (
 	"strings"
 
 	"github.com/milkeclair/forme/languages/go/facts"
-
 	"golang.org/x/tools/go/packages"
 )
 
@@ -19,7 +18,9 @@ func Sources(loaded []*packages.Package, report *facts.Report) ([]facts.Source, 
 			name := pkg.Fset.PositionFor(file.Pos(), false).Filename
 
 			relative := facts.Relative(name)
-			if relative == "" || ast.IsGenerated(file) || (pkg.ForTest != "") != strings.HasSuffix(relative, "_test.go") {
+			// テスト用パッケージは本番ファイルも含むため、重複を除く。
+			testFile := strings.HasSuffix(relative, "_test.go")
+			if relative == "" || ast.IsGenerated(file) || (pkg.ForTest != "") != testFile {
 				continue
 			}
 
@@ -28,11 +29,19 @@ func Sources(loaded []*packages.Package, report *facts.Report) ([]facts.Source, 
 				return nil, err
 			}
 
-			files = append(files, facts.Source{Report: report, Package: pkg, File: file, Path: relative, Text: string(content)})
+			files = append(files, facts.Source{
+				Report:  report,
+				Package: pkg,
+				File:    file,
+				Path:    relative,
+				Text:    string(content),
+			})
 		}
 	}
 
-	slices.SortFunc(files, func(left, right facts.Source) int { return strings.Compare(left.Path, right.Path) })
+	slices.SortFunc(files, func(left, right facts.Source) int {
+		return strings.Compare(left.Path, right.Path)
+	})
 
 	return files, nil
 }

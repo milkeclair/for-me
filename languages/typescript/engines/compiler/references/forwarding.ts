@@ -1,5 +1,6 @@
 import type { Identifier, Node, ParameterDeclaration } from "typescript/ast";
 import * as is from "typescript/ast/is";
+import type { Fact } from "../../../../../policies/subject";
 import { localFields } from "../types/localFields";
 import { functions } from "./functions";
 import type { FileIndex } from "./indexFile";
@@ -35,9 +36,9 @@ function targets(index: FileIndex, name: Identifier) {
 	}
 
 	const type = index.checker.getTypeAtLocation(name);
-	const count = localFields(type).length;
+	const properties = localFields(type).length;
 
-	if (!count) {
+	if (!properties) {
 		return [];
 	}
 
@@ -52,7 +53,7 @@ function targets(index: FileIndex, name: Identifier) {
 		const declaration = signature.declaration?.resolve();
 
 		return declaration
-			? [{ target: `${location(declaration)}#${target.slot}`, count }]
+			? [{ target: `${location(declaration)}#${target.slot}`, properties }]
 			: [];
 	});
 }
@@ -80,7 +81,7 @@ function bindings(param: ParameterDeclaration, position: number) {
 }
 
 export function forwarding(index: FileIndex) {
-	const edges = [];
+	const edges: Fact[] = [];
 
 	for (const fn of functions(index)) {
 		if (is.isCallExpression(fn.parent)) {
@@ -94,11 +95,13 @@ export function forwarding(index: FileIndex) {
 
 			if (links.length) {
 				edges.push(
-					...links.map((link) => ({
-						kind: "forward",
+					...links.map<Fact>((link) => ({
 						file: location(fn),
-						source: `${location(fn)}#${slot}`,
-						...link,
+						subject: {
+							kind: "forward",
+							source: `${location(fn)}#${slot}`,
+							...link,
+						},
 					})),
 				);
 			}

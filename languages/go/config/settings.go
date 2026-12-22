@@ -13,7 +13,9 @@ type Settings struct {
 func (settings Settings) Public(file string) bool {
 	for _, entry := range settings.PublicEntries {
 		pattern := path.Clean(entry)
-		if base, ok := strings.CutSuffix(pattern, "/..."); ok && (strings.HasPrefix(file, base+"/") || base == ".") {
+
+		base, recursive := strings.CutSuffix(pattern, "/...")
+		if recursive && (strings.HasPrefix(file, base+"/") || base == ".") {
 			return true
 		}
 

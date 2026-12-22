@@ -2,12 +2,13 @@ import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { report } from "../../config/report";
-import { fixSpacing } from "../../policies/fixSpacing";
+import { applyFixes } from "../../policies/applyFixes";
 import { type Engine, load } from "./config/load";
 import { analyze } from "./engines/analyze";
 import { lint } from "./engines/lint";
 
-const passes = 3;
+// hostport の修正で生じる文字列変換は、次の巡回で perfsprint が簡略化する。
+const lintPasses = 2;
 
 function tidy(cwd: string) {
 	const result = spawnSync("go", ["mod", "tidy", "-diff"], {
@@ -24,7 +25,7 @@ function tidy(cwd: string) {
 		: [];
 }
 
-function inspect(
+function checkProject(
 	project: string,
 	options: {
 		settings: ReturnType<typeof load>;
@@ -36,30 +37,27 @@ function inspect(
 	const hasLint = selected.includes("golangci-lint");
 	const hasAnalyzer = selected.includes("analyzer");
 
-	if (write) {
-		for (const pass of Array.from({ length: passes }).keys()) {
-			if (hasLint) {
-				lint(project, "fix");
-			}
-
-			const changed =
-				hasAnalyzer && fixSpacing(analyze(project, settings), project);
-
-			if (!changed && (!hasLint || pass > 0)) {
-				break;
-			}
+	function run(mode: "fix" | "check") {
+		if (hasLint) {
+			lint(project, mode);
 		}
+
+		return hasAnalyzer ? analyze(project, settings) : [];
 	}
 
-	if (hasLint) {
-		lint(project, "check");
+	if (write) {
+		applyFixes({
+			directory: project,
+			minimumPasses: hasLint ? lintPasses : 1,
+			inspect: () => run("fix"),
+		});
 	}
+
+	const issues = run("check");
 
 	if (!hasAnalyzer) {
 		return;
 	}
-
-	const issues = analyze(project, settings);
 
 	if (settings.levels.get("dependencies/tidy") !== "off") {
 		issues.push(...tidy(project));
@@ -86,6 +84,6 @@ export function checkGo(options: { write: boolean; engines: Engine[] }) {
 			throw Error(`${project} に go.mod がありません。`);
 		}
 
-		inspect(project, { settings, write: options.write, selected });
+		checkProject(project, { settings, write: options.write, selected });
 	}
 }
