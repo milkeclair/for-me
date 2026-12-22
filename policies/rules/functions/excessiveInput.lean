@@ -1,15 +1,16 @@
 import facts.subject
 
-private def violates (f : Shape) : Bool :=
-  f.unused >= 3 && f.unused < f.properties
-
-theorem excessiveInput_iff (f : Shape) : violates f = true ↔
-    3 ≤ f.unused ∧ 0 < f.properties - f.unused := by
-  simp [violates]
-  all_goals grind
+private def minUnused := 3
 
 def excessiveInput : Rule :=
   ⟨"functions/excessiveInput", "入力を使用する項目に絞ってください。",
     selectFacts fun
-      | .shape f => violates f
+      | .shape shape => shape.unused >= minUnused && shape.unused < shape.properties
       | _ => false⟩
+
+-- 全項目が未使用なら、入力を絞るより引数自体を削除する余地がある。
+theorem excessiveInput_reports (shape : Shape) (id : Nat) :
+    id ∈ excessiveInput.run #[⟨id, .shape shape⟩] ↔
+      3 ≤ shape.unused ∧ 0 < shape.properties - shape.unused := by
+  simp [excessiveInput, selected_iff, minUnused]
+  omega

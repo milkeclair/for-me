@@ -1,33 +1,70 @@
 import facts.path
 
+-- 同名の子ディレクトリと、テスト専用の依存が別の循環に混ざるのを防ぐ。
+private structure Scope where
+  parent : List String
+  test : Bool
+  deriving BEq
+
 private structure Edge where
   id : Nat
-  src : String
-  dst : String
+  scope : Scope
+  source : String
+  target : String
 
-private def siblings (fact : Fact) : Option Edge := do
-  let .dependency f := fact.subject | none
-  guard (!f.typeOnly)
-  let src := parts f.source
-  let (xs, ys) := diverge src (parts f.target)
-  let parent := src.take (src.length - xs.length)
-  let key := fun child => toString f.test ++ "/" ++ String.intercalate "/" (parent ++ [child])
-  return ⟨fact.id, key (← xs.head?), key (← ys.head?)⟩
+private def siblingEdge (fact : Fact) : Option Edge := do
+  let .dependency dependency := fact.subject | none
+  guard (!dependency.typeOnly)
+
+  let source := parts dependency.source
+  let target := parts dependency.target
+  let (sourceSuffix, targetSuffix) := diverge source target
+  let parent := source.take (source.length - sourceSuffix.length)
+
+  -- 親子間の参照では片方の残りパスが空になるため、兄弟間の辺を作らない。
+  return {
+    id := fact.id
+    scope := ⟨parent, dependency.test⟩
+    source := ← sourceSuffix.head?
+    target := ← targetSuffix.head?
+  }
+
+private def siblingEdges (facts : Array Fact) :=
+  (facts.filterMap siblingEdge).toList.eraseDupsBy fun left right =>
+    left.scope == right.scope && left.source == right.source && left.target == right.target
 
 private def step (edges : List Edge) (seen : List String) :=
-  let next := edges.filterMap fun e =>
-    if e.src ∈ seen ∧ e.dst ∉ seen then some e.dst else none
+  let next := edges.filterMap fun edge =>
+    if edge.source ∈ seen ∧ edge.target ∉ seen then some edge.target else none
+
   seen ++ next.eraseDups
 
 private def reachable (edges : List Edge) (seen : List String) : Nat → List String
   | 0 => seen
-  | n + 1 =>
+  | remaining + 1 =>
     let next := step edges seen
-    if next.length == seen.length then seen else reachable edges next n
+
+    if next.length == seen.length then seen else reachable edges next remaining
+
+private def hasReturnPath (edges : List Edge) (edge : Edge) : Bool :=
+  let peers := edges.filter (·.scope == edge.scope)
+  -- 最短の戻り道では同じ出発点を2回通らない。
+  let maxSteps := (peers.map (·.source)).eraseDups.length
+
+  (reachable peers [edge.target] maxSteps).contains edge.source
+
+private def cycles (facts : Array Fact) : Array Nat :=
+  let edges := siblingEdges facts
+  let cyclic := edges.filter (hasReturnPath edges)
+
+  (cyclic.map (·.id)).toArray
+
+def noCycle : Rule :=
+  ⟨"modules/noCycle", "同階層のモジュール間に循環依存があります。", cycles⟩
 
 private inductive Path (edges : List Edge) (start : String) : String → Prop where
   | root : Path edges start start
-  | extend (e : Edge) : e ∈ edges → Path edges start e.src → Path edges start e.dst
+  | extend (e : Edge) : e ∈ edges → Path edges start e.source → Path edges start e.target
 
 private theorem step_sound (edges : List Edge) (seen : List String) (start : String)
     (valid : ∀ x ∈ seen, Path edges start x) :
@@ -50,21 +87,11 @@ private theorem reachable_sound (edges : List Edge) (start : String) (fuel : Nat
     · exact valid
     · exact ih _ (step_sound edges seen start valid)
 
-private theorem cycle_sound (edges : List Edge) (edge : Edge)
-    (fuel : Nat) (hit : edge.src ∈ reachable edges [edge.dst] fuel) :
-    Path edges edge.dst edge.src := by
-  exact reachable_sound edges edge.dst fuel [edge.dst]
-    (by simp; exact .root) edge.src hit
-
-private def cycles (facts : Array Fact) : Array Nat := Id.run do
-  let edges := (facts.filterMap siblings).toList.eraseDupsBy
-    (fun a b => a.src == b.src && a.dst == b.dst)
-  let mut ids := #[]
-  for edge in edges do
-    let peers := edges.filter (fun e => (parts e.src).dropLast == (parts edge.src).dropLast)
-    let size := (peers.map (·.src)).eraseDups.length
-    if (reachable peers [edge.dst] size).contains edge.src then ids := ids.push edge.id
-  return ids
-
-def noCycle : Rule :=
-  ⟨"modules/noCycle", "同階層のモジュール間に循環依存があります。", cycles⟩
+private theorem cycle_sound (facts : Array Fact) (id : Nat) (hit : id ∈ noCycle.run facts) :
+    ∃ edge ∈ siblingEdges facts, edge.id = id ∧
+      Path ((siblingEdges facts).filter (·.scope == edge.scope)) edge.target edge.source := by
+  simp [noCycle, cycles] at hit
+  obtain ⟨edge, ⟨member, found⟩, same⟩ := hit
+  refine ⟨edge, member, same, ?_⟩
+  simp [hasReturnPath] at found
+  exact reachable_sound _ edge.target _ [edge.target] (by simp; exact .root) edge.source found
