@@ -1,0 +1,60 @@
+version: "2"
+formatters:
+  enable: [goimports, gofumpt]
+issues:
+  uniq-by-line: false
+  max-same-issues: 0
+  max-issues-per-linter: 0
+linters:
+  default: none
+  enable: [errcheck, govet, ineffassign, staticcheck, unused, errorlint, nilerr, nilnesserr, bodyclose, sqlclosecheck, rowserrcheck, contextcheck, fatcontext, noctx, forcetypeassert, unconvert, exhaustive, unparam, funlen, gocognit, varnamelen, mnd, goconst, gocritic, thelper, usetesting, gosec, perfsprint, modernize, mirror, usestdlibvars, exptostd, gocheckcompilerdirectives, wsl_v5, durationcheck, predeclared, nakedret, iotamixing]
+  settings:
+    staticcheck:
+      checks: ["all","-SA2000","-SA2002","-SA9009","-ST1000","-ST1016","-ST1020","-ST1021","-ST1022","-ST1023"]
+    exhaustive:
+      check: [switch]
+      default-signifies-exhaustive: false
+      disregard-constants-bitwise: true
+    funlen:
+      lines: 50
+      statements: 20
+      ignore-comments: false
+    gocognit:
+      min-complexity: 15
+    varnamelen:
+      max-distance: 5
+      ignore-names: [t,b,f]
+    goconst:
+      min-len: 3
+      min-occurrences: 3
+      ignore-calls: true
+      ignore-tests: true
+      numbers: false
+    gocritic:
+      disable-all: true
+      enabled-checks: [dupBranchBody]
+    usetesting:
+      os-create-temp: false
+      os-mkdir-temp: false
+      os-setenv: true
+      os-chdir: true
+    gosec:
+      excludes: [G102, G103, G104, G107, G204, G301, G302, G304, G306, G307, G404, G501, G502, G503, G505, G506, G507]
+    perfsprint:
+      integer-format: true
+      int-conversion: false
+      bool-format: true
+      error-format: false
+      string-format: false
+      hex-format: false
+      concat-loop: false
+    modernize:
+      disable: [stringsbuilder]
+    wsl_v5:
+      default: none
+      enable: [err,if,for,range,switch,type-switch,select,return,after-block,leading-whitespace,trailing-whitespace]
+      branch-max-lines: 1
+      cuddle-max-statements: 1
+      allow-first-in-block: true
+    nakedret:
+      max-func-lines: 0
