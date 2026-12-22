@@ -25,6 +25,7 @@ func directory(file string) string {
 }
 
 func Modules(files []facts.Source, settings config.Settings) {
+	groups := append([]string{}, settings.Groups...)
 	dirs := map[string]string{}
 	public := map[string]bool{}
 
@@ -46,8 +47,13 @@ func Modules(files []facts.Source, settings config.Settings) {
 				continue
 			}
 
-			edge := &facts.Edge{Source: directory(file.Path), Target: target, Groups: settings.Groups, External: public[name], Test: file.Test()}
-			file.Add(facts.Fact{Kind: "import", File: file.Location(imp.Pos()), Edge: edge})
+			file.Add(file.Location(imp.Pos()), &facts.Import{
+				Source:   directory(file.Path),
+				Target:   target,
+				Groups:   groups,
+				External: public[name],
+				Test:     file.Test(),
+			})
 		}
 	}
 
@@ -57,17 +63,23 @@ func Modules(files []facts.Source, settings config.Settings) {
 func helpers(files []facts.Source) {
 	consumers := references(files)
 	for _, file := range files {
-		if !constrained(file) && len(file.File.Decls) == 1 {
-			if callable, ok := file.File.Decls[0].(*ast.FuncDecl); ok && callable.Recv == nil && !callable.Name.IsExported() && callable.Body != nil {
-				users := consumers[file.Fset.PositionFor(callable.Name.Pos(), false)]
-				candidate{file, callable}.helper(files, users)
-			}
+		if constrained(file) || len(file.File.Decls) != 1 {
+			continue
 		}
+
+		decl, ok := file.File.Decls[0].(*ast.FuncDecl)
+		if !ok || decl.Recv != nil || decl.Name.IsExported() || decl.Body == nil {
+			continue
+		}
+
+		position := file.Fset.PositionFor(decl.Name.Pos(), false)
+		candidate{file, decl}.helper(files, consumers[position])
 	}
 }
 
 func constrained(file facts.Source) bool {
-	if file.Test() || strings.Contains(file.Text, "//go:build") || strings.Contains(file.Text, "// +build") {
+	if file.Test() || strings.Contains(file.Text, "//go:build") ||
+		strings.Contains(file.Text, "// +build") {
 		return true
 	}
 
@@ -89,7 +101,12 @@ func (item candidate) helper(files []facts.Source, users map[string]bool) {
 
 	for _, other := range files {
 		if users[other.Path] && other.Path != file.Path && !constrained(other) {
-			file.Add(facts.Fact{Kind: "helper", File: file.Path, Count: lines(file.Text), Function: &facts.Function{Statements: len(callable.Body.List)}, Helper: &facts.Helper{Consumers: len(users), Merged: lines(file.Text) + lines(other.Text)}})
+			file.Add(file.Path, &facts.Helper{
+				Lines:      lines(file.Text),
+				Statements: len(callable.Body.List),
+				Consumers:  len(users),
+				Merged:     lines(file.Text) + lines(other.Text),
+			})
 
 			return
 		}

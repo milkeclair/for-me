@@ -11,15 +11,21 @@ import (
 
 func callee(pkg *packages.Package, item *ast.CallExpr) *types.Func {
 	callable, ok := typeutil.Callee(pkg.TypesInfo, item).(*types.Func)
-	if !ok || callable.Pkg() == nil || facts.Relative(pkg.Fset.PositionFor(callable.Pos(), false).Filename) == "" {
+	if !ok || callable.Pkg() == nil {
+		return nil
+	}
+
+	filename := pkg.Fset.PositionFor(callable.Pos(), false).Filename
+	if facts.Relative(filename) == "" {
 		return nil
 	}
 
 	return callable
 }
 
-func offset(sig *types.Signature) int {
-	if sig.Params().Len() > 0 && types.Unalias(sig.Params().At(0).Type()).String() == "context.Context" {
+func contextOffset(sig *types.Signature) int {
+	params := sig.Params()
+	if params.Len() > 0 && types.Unalias(params.At(0).Type()).String() == "context.Context" {
 		return 1
 	}
 
@@ -35,14 +41,22 @@ func call(file facts.Source, item *ast.CallExpr) {
 	}
 
 	for _, arg := range item.Args {
-		if id, ok := arg.(*ast.Ident); ok && (id.Name == "true" || id.Name == "false") && file.TypesInfo.Uses[id] == types.Universe.Lookup(id.Name) {
-			file.Add(facts.Fact{Kind: "call", Count: len(item.Args) - offset(callable.Signature()), File: file.Location(arg.Pos()), Boolean: true})
+		id, ok := arg.(*ast.Ident)
+		if !ok || (id.Name != "true" && id.Name != "false") {
+			continue
+		}
+
+		if file.TypesInfo.Uses[id] == types.Universe.Lookup(id.Name) {
+			file.Add(file.Location(arg.Pos()), &facts.Call{
+				Arguments: len(item.Args) - contextOffset(callable.Signature()),
+				Boolean:   true,
+			})
 			break
 		}
 	}
 }
 
-func (in input) signature(sig *types.Signature, callable *facts.Function) {
+func (in input) signature(sig *types.Signature) {
 	params, results := sig.Params(), sig.Results()
 	for index := range params.Len() {
 		slot := in
@@ -58,7 +72,9 @@ func (in input) signature(sig *types.Signature, callable *facts.Function) {
 	}
 
 	count := results.Len()
-	if count > 0 && types.Identical(results.At(count-1).Type(), types.Universe.Lookup("error").Type()) {
+
+	errorType := types.Universe.Lookup("error").Type()
+	if count > 0 && types.Identical(results.At(count-1).Type(), errorType) {
 		count--
 	}
 
@@ -66,10 +82,12 @@ func (in input) signature(sig *types.Signature, callable *facts.Function) {
 
 	const returnLimit = 2
 	if count > returnLimit {
-		in.file.Error(facts.Finding{File: pos, Rule: "functions/returnCount", Message: "末尾の error を除き、戻り値は2つまでにしてください。"})
+		in.file.Error(facts.Finding{
+			File:    pos,
+			Rule:    "functions/returnCount",
+			Message: "末尾の error を除き、戻り値は2つまでにしてください。",
+		})
 	}
-
-	in.file.Add(facts.Fact{Kind: "function", Count: params.Len() - offset(sig), File: pos, Function: callable})
 }
 
 func function(file facts.Source, item *ast.FuncDecl) {
@@ -80,7 +98,14 @@ func function(file facts.Source, item *ast.FuncDecl) {
 
 	decl := definition{symbol}
 
-	callable := &facts.Function{Key: symbol.FullName(), Statements: len(item.Body.List)}
+	sig := symbol.Signature()
+	offset := contextOffset(sig)
+
+	callable := &facts.Function{
+		Key:        paramKey(symbol.FullName(), offset),
+		Statements: len(item.Body.List),
+		Parameters: sig.Params().Len() - offset,
+	}
 	if item.Recv == nil && !constrained(file) && !symbol.Exported() && item.Type.TypeParams == nil {
 		callable.Wrapper = decl.delegates(file.Package, item)
 	}
@@ -89,9 +114,9 @@ func function(file facts.Source, item *ast.FuncDecl) {
 		callable.Signature = decl.fingerprint(file, item)
 	}
 
-	in := input{file, item.Body, callable.Key}
-	callable.Key = paramKey(in.key, offset(symbol.Signature()))
-	in.signature(symbol.Signature(), callable)
+	in := input{file, item.Body, symbol.FullName()}
+	in.signature(sig)
+	file.Add(file.Location(item.Body.Pos()), callable)
 }
 
 type literal struct {
@@ -112,56 +137,27 @@ func (expr literal) closure(file facts.Source) {
 
 	const nestingLimit = 3
 	if depth > nestingLimit {
-		file.Error(facts.Finding{File: file.Location(item.Pos()), Rule: "functions/nesting", Message: "関数のネストは3段以内にしてください。"})
+		file.Error(facts.Finding{
+			File:    file.Location(item.Pos()),
+			Rule:    "functions/nesting",
+			Message: "関数のネストは3段以内にしてください。",
+		})
 	}
 
 	if len(parents) > 0 {
-		if call, ok := parents[len(parents)-1].(*ast.CallExpr); ok && call.Fun != item && callee(file.Package, call) == nil {
+		// 外部 API のコールバックは引数の形を変更できない。
+		call, ok := parents[len(parents)-1].(*ast.CallExpr)
+		if ok && call.Fun != item && callee(file.Package, call) == nil {
 			return
 		}
 	}
 
 	if sig, ok := file.TypesInfo.TypeOf(item).(*types.Signature); ok {
 		in := input{file, item.Body, ""}
-		in.signature(sig, &facts.Function{Statements: len(item.Body.List)})
+		in.signature(sig)
+		file.Add(file.Location(item.Body.Pos()), &facts.Function{
+			Statements: len(item.Body.List),
+			Parameters: sig.Params().Len() - contextOffset(sig),
+		})
 	}
-}
-
-type definition struct{ symbol *types.Func }
-
-func (decl definition) delegates(pkg *packages.Package, item *ast.FuncDecl) bool {
-	if item.Name.Name == "init" || (item.Name.Name == mainName && pkg.Name == mainName) || len(item.Body.List) != 1 {
-		return false
-	}
-
-	var expr ast.Expr
-
-	switch stmt := item.Body.List[0].(type) {
-	case *ast.ReturnStmt:
-		if len(stmt.Results) == 1 {
-			expr = stmt.Results[0]
-		}
-	case *ast.ExprStmt:
-		expr = stmt.X
-	}
-
-	invoke, ok := expr.(*ast.CallExpr)
-	if !ok {
-		return false
-	}
-
-	target := callee(pkg, invoke)
-
-	sig := decl.symbol.Signature()
-	if target == nil || target == decl.symbol || target.Signature().Recv() != nil || !types.Identical(sig, target.Type()) || len(invoke.Args) != sig.Params().Len() {
-		return false
-	}
-
-	for idx, arg := range invoke.Args {
-		if id, ok := arg.(*ast.Ident); !ok || pkg.TypesInfo.Uses[id] != sig.Params().At(idx) {
-			return false
-		}
-	}
-
-	return true
 }

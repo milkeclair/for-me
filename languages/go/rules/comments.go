@@ -16,7 +16,11 @@ func comments(file facts.Source) {
 		for _, item := range group.List {
 			text := strings.TrimSpace(strings.TrimLeft(item.Text, "/*"))
 			if suppression.MatchString(text) {
-				file.Error(facts.Finding{File: file.Location(item.Pos()), Rule: "comments/noSuppression", Message: "コメントで診断を抑制できません。"})
+				file.Error(facts.Finding{
+					File:    file.Location(item.Pos()),
+					Rule:    "comments/noSuppression",
+					Message: "コメントで診断を抑制できません。",
+				})
 			}
 		}
 	}
@@ -69,7 +73,7 @@ func declarations(file *ast.File) []token.Pos {
 	return found
 }
 
-func Deprecated(files []facts.Source) {
+func deprecatedPositions(files []facts.Source) map[token.Position]bool {
 	marked := map[token.Position]bool{}
 
 	for _, file := range files {
@@ -78,13 +82,31 @@ func Deprecated(files []facts.Source) {
 		}
 	}
 
+	return marked
+}
+
+func Deprecated(files []facts.Source) {
+	marked := deprecatedPositions(files)
+
 	for _, file := range files {
 		for node := range ast.Preorder(file.File) {
-			if ident, ok := node.(*ast.Ident); ok {
-				symbol := file.TypesInfo.Uses[ident]
-				if symbol != nil && symbol.Pkg() == file.Types && marked[file.Fset.PositionFor(symbol.Pos(), false)] {
-					file.Error(facts.Finding{File: file.Location(ident.Pos()), Rule: "deprecated/api", Message: ident.Name + " は非推奨です。"})
-				}
+			ident, ok := node.(*ast.Ident)
+			if !ok {
+				continue
+			}
+
+			symbol := file.TypesInfo.Uses[ident]
+			// 他のパッケージの非推奨 API は staticcheck が診断する。
+			if symbol == nil || symbol.Pkg() != file.Types {
+				continue
+			}
+
+			if marked[file.Fset.PositionFor(symbol.Pos(), false)] {
+				file.Error(facts.Finding{
+					File:    file.Location(ident.Pos()),
+					Rule:    "deprecated/api",
+					Message: ident.Name + " は非推奨です。",
+				})
 			}
 		}
 	}

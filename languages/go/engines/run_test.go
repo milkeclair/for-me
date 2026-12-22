@@ -64,7 +64,8 @@ func Generated(){}
 		t.Fatal(err)
 	}
 
-	if err := os.WriteFile("dead/lib.go", []byte("package dead\nfunc Ignored(){}"), 0o600); err != nil {
+	dead := []byte("package dead\nfunc Ignored(){}")
+	if err := os.WriteFile("dead/lib.go", dead, 0o600); err != nil {
 		t.Fatal(err)
 	}
 
@@ -78,7 +79,12 @@ func Generated(){}
 		counts[issue.Rule]++
 	}
 
-	if !maps.Equal(counts, map[string]int{"unused/packages": 1, "unused/functions": 1, "unused/testOnly": 1}) {
+	expected := map[string]int{
+		"unused/packages":  1,
+		"unused/functions": 1,
+		"unused/testOnly":  1,
+	}
+	if !maps.Equal(counts, expected) {
 		t.Fatal(report.Findings)
 	}
 }
@@ -112,7 +118,13 @@ func main(){ reserve(context.Background(),ticket(reservation{}),true) }
 		counts[issue.Rule]++
 	}
 
-	expected := map[string]int{"deprecated/api": 1, "types/redundantAlias": 1, "types/duplicateShape": 1, "functions/returnCount": 1, "comments/noSuppression": 1}
+	expected := map[string]int{
+		"deprecated/api":         1,
+		"types/redundantAlias":   1,
+		"types/duplicateShape":   1,
+		"functions/returnCount":  1,
+		"comments/noSuppression": 1,
+	}
 	if !maps.Equal(counts, expected) {
 		t.Fatal(report.Findings)
 	}
@@ -124,24 +136,36 @@ func verifyFacts(t *testing.T, items []facts.Fact) {
 	t.Helper()
 	extracted := map[string]int{}
 
-	for index, fact := range items {
-		if fact.ID != index {
-			t.Fatal(fact)
+	for index, item := range items {
+		if item.Position().ID != index {
+			t.Fatal(item)
 		}
 
-		switch {
-		case fact.Kind == "shape" && fact.Role == "input":
-			extracted["unused"] = fact.Unused
-		case fact.Kind == "call" && fact.Boolean:
-			extracted["arguments"] = fact.Count
-		case fact.Kind == "function" && fact.Count > 0:
-			extracted["parameters"] = fact.Count
-		case fact.Kind == "spacing" && fact.Adjacent:
-			extracted["insert"] = fact.Insert
+		switch fact := item.(type) {
+		case *facts.Shape:
+			if fact.Role == "input" {
+				extracted["unused"] = fact.Unused
+			}
+		case *facts.Call:
+			if fact.Boolean {
+				extracted["arguments"] = fact.Arguments
+			}
+		case *facts.Function:
+			extracted["parameters"] = max(extracted["parameters"], fact.Parameters)
+		case *facts.Spacing:
+			if fact.Adjacent {
+				extracted["insert"] = fact.Insert
+			}
 		}
 	}
 
-	if !maps.Equal(extracted, map[string]int{"unused": 3, "parameters": 2, "arguments": 2, "insert": 16}) {
+	expected := map[string]int{
+		"unused":     3,
+		"parameters": 2,
+		"arguments":  2,
+		"insert":     16,
+	}
+	if !maps.Equal(extracted, expected) {
 		t.Fatal(extracted)
 	}
 }

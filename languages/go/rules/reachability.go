@@ -106,7 +106,11 @@ func (project Project) Reachability(settings config.Settings) error {
 
 	for _, pkg := range loaded {
 		if roots.packages[pkg.PkgPath] && pkg.ForTest == "" {
-			packages.Visit([]*packages.Package{pkg}, func(dep *packages.Package) bool { roots.packages[dep.PkgPath] = true; return true }, nil)
+			packages.Visit([]*packages.Package{pkg}, func(dep *packages.Package) bool {
+				roots.packages[dep.PkgPath] = true
+
+				return true
+			}, nil)
 		}
 	}
 
@@ -116,7 +120,11 @@ func (project Project) Reachability(settings config.Settings) error {
 }
 
 func (roots roots) unused(files []facts.Source) {
-	live := usage{reachable(roots.production), reachable(roots.tests)}
+	// テストの入口を本番と分け、テスト専用の呼び出しを区別する。
+	live := usage{
+		production: reachable(roots.production),
+		tests:      reachable(roots.tests),
+	}
 	reported := map[string]bool{}
 
 	for _, file := range files {
@@ -126,7 +134,11 @@ func (roots roots) unused(files []facts.Source) {
 
 		if !roots.packages[file.PkgPath] {
 			if !reported[file.PkgPath] {
-				file.Error(facts.Finding{File: file.Path, Rule: "unused/packages", Message: file.PkgPath + " に到達する入口がありません。"})
+				file.Error(facts.Finding{
+					File:    file.Path,
+					Rule:    "unused/packages",
+					Message: file.PkgPath + " に到達する入口がありません。",
+				})
 			}
 
 			reported[file.PkgPath] = true
@@ -152,9 +164,17 @@ func (live usage) functions(file facts.Source) {
 		}
 
 		if live.tests[position] {
-			file.Error(facts.Finding{File: file.Location(callable.Name.Pos()), Rule: "unused/testOnly", Message: callable.Name.Name + " はテストからのみ使われています。"})
+			file.Error(facts.Finding{
+				File:    file.Location(callable.Name.Pos()),
+				Rule:    "unused/testOnly",
+				Message: callable.Name.Name + " はテストからのみ使われています。",
+			})
 		} else if callable.Name.IsExported() {
-			file.Error(facts.Finding{File: file.Location(callable.Name.Pos()), Rule: "unused/functions", Message: callable.Name.Name + " に到達する呼び出しがありません。"})
+			file.Error(facts.Finding{
+				File:    file.Location(callable.Name.Pos()),
+				Rule:    "unused/functions",
+				Message: callable.Name.Name + " に到達する呼び出しがありません。",
+			})
 		}
 	}
 }

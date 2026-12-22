@@ -11,56 +11,22 @@ type Report struct {
 	Findings []Finding `json:"findings"`
 }
 
-type Fact struct {
-	ID    int    `json:"id"`
-	Kind  string `json:"kind"`
-	File  string `json:"file"`
-	Count int    `json:"count"`
-	Details
+type Fact interface {
+	kind() string
+	Position() *Origin
 }
 
-type Details struct {
-	Name string `json:"name,omitempty"`
-	*Function
-	*Shape
-	*Edge
-	*Spacing
-	*Helper
-	Boolean bool `json:"boolean,omitempty"`
+type Origin struct {
+	ID   int    `json:"id"`
+	Kind string `json:"kind"`
+	File string `json:"file"`
 }
 
-type Function struct {
-	Key        string `json:"key"`
-	Signature  string `json:"signature,omitempty"`
-	Wrapper    bool   `json:"wrapper,omitempty"`
-	Statements int    `json:"statements"`
-}
+func (origin *Origin) Position() *Origin { return origin }
 
-type Shape struct {
-	Role   string `json:"role"`
-	Unused int    `json:"unused,omitempty"`
-}
-
-type Edge struct {
-	Source   string   `json:"source"`
-	Target   string   `json:"target"`
-	Groups   []string `json:"groups,omitempty"`
-	External bool     `json:"external,omitempty"`
-	Test     bool     `json:"test,omitempty"`
-}
-
-type Spacing struct {
-	Adjacent bool `json:"adjacent,omitempty"`
-	Insert   int  `json:"insert"`
-}
-
-type Helper struct {
-	Consumers int `json:"consumers"`
-	Merged    int `json:"merged"`
-}
-
-func (report *Report) Add(fact Fact) {
-	fact.ID = len(report.Facts)
+func (report *Report) Add(location string, fact Fact) {
+	// Lean の判定結果は配列内の ID で元の診断位置に結び付ける。
+	*fact.Position() = Origin{ID: len(report.Facts), Kind: fact.kind(), File: location}
 	report.Facts = append(report.Facts, fact)
 }
 
