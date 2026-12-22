@@ -26,6 +26,15 @@ func main() {
  conditional, err := request()
  if err != nil { return }
  if conditional.StatusCode == http.StatusOK { _ = consume(conditional) }
+
+ replaced, err := request()
+ if err != nil { return }
+ replace(replaced)
+ _ = consume(replaced)
+}
+
+func replace(resp *http.Response) {
+ resp.Body = http.NoBody
 }
 `;
 
@@ -72,9 +81,19 @@ test(
 				.filter((line) => line.includes("(bodyclose)"));
 
 			expect(result.exitCode, logs).toBe(1);
-			expect(leaks, logs).toHaveLength(2);
-			expect(leaks.some((line) => line.includes("main.go:17:"))).toBe(true);
-			expect(leaks.some((line) => line.includes("main.go:21:"))).toBe(true);
+			const expected = ["leaked", "conditional", "replaced"];
+			expect(leaks, logs).toHaveLength(expected.length);
+
+			for (const variable of expected) {
+				const line =
+					client
+						.split("\n")
+						.findIndex((row) => row.includes(`${variable}, err :=`)) + 1;
+				expect(
+					leaks.some((message) => message.includes(`main.go:${line}:`)),
+				).toBe(true);
+			}
+
 			expect(logs).toContain("(noctx)");
 		} finally {
 			rmSync(cwd, { recursive: true, force: true });

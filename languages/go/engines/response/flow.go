@@ -24,11 +24,9 @@ func (check flow) closed(block *ssa.BasicBlock, start int) bool {
 
 	for _, instruction := range block.Instrs[start:] {
 		switch item := instruction.(type) {
-		case *ssa.Go:
-			continue
 		case ssa.CallInstruction:
-			if check.closes(item.Common()) {
-				return true
+			if effect := check.callEffect(item); effect != unchanged {
+				return effect == released
 			}
 		case *ssa.Store:
 			if check.bodyField(item.Addr) || item.Addr == check.response {
@@ -62,23 +60,68 @@ func (check flow) bodyField(value ssa.Value) bool {
 	return ok && field.X == check.response && field.Type().String() == "*io.ReadCloser"
 }
 
-func (check flow) closes(call *ssa.CallCommon) bool {
-	if call.IsInvoke() {
-		receiver, ok := call.Value.(*ssa.UnOp)
+type bodyEffect int
 
-		return ok && receiver.Op == token.MUL && check.bodyField(receiver.X) && call.Method.Name() == "Close"
+const (
+	unchanged bodyEffect = iota
+	released
+	uncertain
+)
+
+func (check flow) callEffect(instruction ssa.CallInstruction) bodyEffect {
+	call := instruction.Common()
+
+	_, async := instruction.(*ssa.Go)
+	if !async && call.IsInvoke() {
+		receiver, ok := call.Value.(*ssa.UnOp)
+		if ok && receiver.Op == token.MUL && check.bodyField(receiver.X) && call.Method.Name() == "Close" {
+			return released
+		}
+	}
+
+	index := slices.Index(call.Args, check.response)
+	if index < 0 {
+		return unchanged
 	}
 
 	target := call.StaticCallee()
+	if target == nil || len(target.Blocks) == 0 || index >= len(target.Params) {
+		return uncertain
+	}
 
-	index := slices.Index(call.Args, check.response)
-	if target == nil || len(target.Blocks) == 0 || index < 0 || index >= len(target.Params) {
-		return false
+	if async {
+		return uncertain
 	}
 
 	delegated := flow{response: target.Params[index], seen: check.seen}
+	if delegated.closed(target.Blocks[0], 0) {
+		return released
+	}
 
-	return delegated.closed(target.Blocks[0], 0)
+	if readsOnly(target.Params[index]) {
+		return unchanged
+	}
+
+	return uncertain
+}
+
+// 別の Body に差し替えた後の Close で元の応答の解放漏れを隠さない。
+func readsOnly(param *ssa.Parameter) bool {
+	for _, use := range *param.Referrers() {
+		field, ok := use.(*ssa.FieldAddr)
+		if !ok {
+			return false
+		}
+
+		for _, access := range *field.Referrers() {
+			read, ok := access.(*ssa.UnOp)
+			if !ok || read.Op != token.MUL {
+				return false
+			}
+		}
+	}
+
+	return true
 }
 
 func (check flow) branchClosed(branch *ssa.If) bool {
