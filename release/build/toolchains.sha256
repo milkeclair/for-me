@@ -1,0 +1,10 @@
+ec5de78c1ee5749b68de230e7181211d99ab79517b674d63f05ddeee94682b27  lean-4.37.1-darwin.tar.zst
+0df6123af7fc756bd9f5688afebf700f1bf6412d997e581b27e341afb45c8a75  lean-4.37.1-darwin_aarch64.tar.zst
+dd354d8f12414de3ca9c53290c70c38f4272bd6d6c9b659da24fd3438873bea1  lean-4.37.1-linux.tar.zst
+58a922df91f3ffb084639f0cacc2cf370716c520a41d26c2a4da7e22fc31078f  lean-4.37.1-linux_aarch64.tar.zst
+9d68c16e1b2c98cc7ffd6540ffaa1c4bc58cb0690263a7d7c892fe9d329df463  lean-4.37.1-windows.zip
+7710ab59de86192b35ec8426689c2f872a76ee4bd9bb32d1b5250a46bcdbe073  golangci-lint-2.16.0-darwin-amd64.tar.gz
+8f3104e0d219eab74e020263cc3b7a19f5b8868bbf4778ccce2eaaa86bfe5bcf  golangci-lint-2.16.0-darwin-arm64.tar.gz
+9bb2f6f4a1d527a30f4dbf185efcb6435e86578f3bef62eb0a476467ca15e758  golangci-lint-2.16.0-linux-amd64.tar.gz
+528fd13315d32c624407cbd1f8e0193cbb469c3911ff5c998fbc5a40091e1066  golangci-lint-2.16.0-linux-arm64.tar.gz
+56481aba18cd0c47d93598c85e369090375e83c0ee1da0b4e08f381d6cec8219  golangci-lint-2.16.0-windows-amd64.zip
