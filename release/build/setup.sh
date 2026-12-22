@@ -2,7 +2,19 @@
 set -euo pipefail
 
 checksums="$PWD/release/build/toolchains.sha256"
-version=$(sed 's/.*:v//' policies/lean-toolchain)
+# OS ごとに異なる版が混在したまま公開されるのを防ぐ。
+lint_version=$(awk -F- '/  golangci-lint-/ {print $3}' "$checksums" | sort -u)
+if [[ ! $lint_version =~ ^[0-9]+[.][0-9]+[.][0-9]+$ ]]; then
+  echo "golangci-lint のバージョンを1つに揃えてください。" >&2
+  exit 1
+fi
+
+if [[ $1 == --lint-version ]]; then
+  echo "$lint_version"
+  exit 0
+fi
+
+lean_version=$(sed 's/.*:v//' policies/lean-toolchain)
 case "$1" in
   linux-x64) platform=linux; cpu=amd64 ;;
   linux-arm64) platform=linux; cpu=arm64 ;;
@@ -33,8 +45,8 @@ install_tool() {
   fi
 }
 
-lean="lean-$version-$platform"
-lint="golangci-lint-2.16.0-$platform-$cpu"
+lean="lean-$lean_version-$platform"
+lint="golangci-lint-$lint_version-$platform-$cpu"
 if [[ $cpu == arm64 ]]; then lean+=_aarch64; fi
 lean_ext=tar.zst
 lint_ext=tar.gz
@@ -42,5 +54,5 @@ if [[ $platform == windows ]]; then
   lean_ext=zip
   lint_ext=zip
 fi
-install_tool "leanprover/lean4/releases/download/v$version" "$lean" "$lean_ext" /bin
-install_tool golangci/golangci-lint/releases/download/v2.16.0 "$lint" "$lint_ext" ""
+install_tool "leanprover/lean4/releases/download/v$lean_version" "$lean" "$lean_ext" /bin
+install_tool "golangci/golangci-lint/releases/download/v$lint_version" "$lint" "$lint_ext" ""

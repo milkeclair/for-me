@@ -1,12 +1,18 @@
 import facts.subject
 
-def transfers (facts : Array Fact) :=
-  facts.filter fun f => f.kind == "forward" && f.count >= 3
+structure Forwarding extends Transfer where
+  id : Nat
 
-def startsChain (edges : Array Fact) (edge : Fact) : Bool :=
+def transfers (facts : Array Fact) : Array Forwarding :=
+  facts.filterMap fun fact => do
+    let .forward edge := fact.subject | none
+    guard (edge.properties >= 3)
+    return ⟨edge, fact.id⟩
+
+def startsChain (edges : Array Forwarding) (edge : Forwarding) : Bool :=
   !edges.toList.any (·.target == edge.source) && edges.toList.any (·.source == edge.target)
 
-theorem chain_iff (edges : Array Fact) (edge : Fact) :
+theorem chain_iff (edges : Array Forwarding) (edge : Forwarding) :
     startsChain edges edge = true ↔
     (∀ e ∈ edges, e.target ≠ edge.source) ∧ ∃ e ∈ edges, e.source = edge.target := by
   simp [startsChain, Array.mem_iff_getElem]

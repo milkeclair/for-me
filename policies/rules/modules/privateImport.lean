@@ -1,6 +1,6 @@
 import facts.path
 
-private def hidden (f : Fact) : Bool := Id.run do
+private def hidden (f : Dependency) : Bool := Id.run do
   if f.external then return false
   let src := parts f.source
   let dst := parts f.target
@@ -16,4 +16,6 @@ theorem direct_child_public (child : String) :
 
 def privateImport : Rule :=
   ⟨"modules/privateImport", "別モジュールの内部実装への参照です。公開入口を使ってください。",
-    selectFacts "import" hidden⟩
+    selectFacts fun
+      | .dependency f => hidden f
+      | _ => false⟩

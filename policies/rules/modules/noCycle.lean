@@ -5,13 +5,14 @@ private structure Edge where
   src : String
   dst : String
 
-private def siblings (f : Fact) : Option Edge := do
-  guard (!f.typeOnly && f.kind == "import")
+private def siblings (fact : Fact) : Option Edge := do
+  let .dependency f := fact.subject | none
+  guard (!f.typeOnly)
   let src := parts f.source
   let (xs, ys) := diverge src (parts f.target)
   let parent := src.take (src.length - xs.length)
   let key := fun child => toString f.test ++ "/" ++ String.intercalate "/" (parent ++ [child])
-  return ⟨f.id, key (← xs.head?), key (← ys.head?)⟩
+  return ⟨fact.id, key (← xs.head?), key (← ys.head?)⟩
 
 private def step (edges : List Edge) (seen : List String) :=
   let next := edges.filterMap fun e =>
