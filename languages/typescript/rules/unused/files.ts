@@ -1,0 +1,30 @@
+import type { Finding } from "../../../../config/report";
+import type { Graph } from "../../engines/compiler/graph/inspect";
+
+export function unusedFiles({ modules, roots, production, tests }: Graph) {
+	const findings: Finding[] = [];
+
+	for (const file of modules.keys()) {
+		const shipped = production.reachable.has(file);
+		const support = roots.helpers.has(file) || roots.tests.has(file);
+		const tested = tests.reachable.has(file);
+
+		if (support && shipped) {
+			findings.push({
+				file,
+				rule: "unused/files",
+				message: "本番コードからテスト用ファイルを参照しています。",
+			});
+		} else if (!shipped && !(support && tested)) {
+			findings.push({
+				file,
+				rule: "unused/files",
+				message: tested
+					? "テストからのみ参照されています。"
+					: "どの入口からも参照されていません。",
+			});
+		}
+	}
+
+	return findings;
+}
