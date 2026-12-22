@@ -1,19 +1,20 @@
 import facts.subject
 import Std.Data.HashSet
 
-private def eligible (f : Fact) : Bool :=
-  f.kind == "function" && f.signature != "" && f.statements >= 3
+private def eligible (f : FunctionInfo) : Bool :=
+  f.signature != "" && f.statements >= 3
 
-theorem eligible_iff (f : Fact) : eligible f = true ↔
-    f.kind = "function" ∧ f.signature ≠ "" ∧ 3 ≤ f.statements := by
-  simp [eligible, and_assoc]
+theorem eligible_iff (f : FunctionInfo) : eligible f = true ↔
+    f.signature ≠ "" ∧ 3 ≤ f.statements := by
+  simp [eligible]
 
 private def duplicates (facts : Array Fact) : Array Nat := Id.run do
   let mut seen : Std.HashSet String := {}
   let mut ids := #[]
-  for f in facts do
+  for fact in facts do
+    let .function f := fact.subject | continue
     if eligible f then
-      if seen.contains f.signature then ids := ids.push f.id
+      if seen.contains f.signature then ids := ids.push fact.id
       seen := seen.insert f.signature
   return ids
 
