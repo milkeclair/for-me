@@ -1,13 +1,12 @@
 import { basename } from "node:path";
-import { generated } from "../../engines/compiler/generated";
 import type { Graph } from "../../engines/compiler/graph/inspect";
 import { typeOnly } from "../../engines/compiler/graph/typeOnly";
 
 export function typeOnlyContract({ modules }: Pick<Graph, "modules">) {
-	return [...modules].flatMap(([file, { index }]) => {
+	return [...modules].flatMap(([file, { index, isGenerated }]) => {
 		if (
 			basename(file) !== "contracts.ts" ||
-			generated(file) ||
+			isGenerated ||
 			index.source.statements.every(typeOnly)
 		) {
 			return [];

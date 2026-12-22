@@ -63,3 +63,4 @@ forme add github typescript go
 `modules.groups` 直下の各ディレクトリをモジュールとし、他のモジュールからはその直下のファイルを参照できます。
 
 共通規約と解析器固有の規約は `rules` で `error`、`info`、`off` を指定できます。
+TypeScript Compiler は `generated/` 配下と先頭に `// Code generated ... DO NOT EDIT.` がある生成ファイルの手書き向け規約を除外し、未使用のAPI関数は検査します。Biome の対象は別途 `biome.json` で指定します。

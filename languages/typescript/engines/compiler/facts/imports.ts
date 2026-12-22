@@ -13,7 +13,7 @@ export function imports({ modules, project, roots }: Graph) {
 
 	const facts: Fact[] = [];
 
-	for (const [file, { edges }] of modules) {
+	for (const [file, { edges, isGenerated }] of modules) {
 		const source = path(dirname(file));
 		const test = roots.tests.has(file) || roots.helpers.has(file);
 
@@ -30,7 +30,7 @@ export function imports({ modules, project, roots }: Graph) {
 					test,
 					groups,
 					target: path(dirname(target)),
-					external: roots.published.has(target),
+					external: isGenerated || roots.published.has(target),
 					typeOnly: typeOnly ?? false,
 				},
 			});

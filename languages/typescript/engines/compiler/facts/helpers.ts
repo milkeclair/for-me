@@ -1,6 +1,5 @@
 import * as is from "typescript/ast/is";
 import type { Fact } from "../../../../../policies/subject";
-import { generated } from "../generated";
 import type { Module } from "../graph/build";
 import type { Graph } from "../graph/inspect";
 import { owner } from "../modules/owner";
@@ -50,7 +49,7 @@ function users(graph: Pick<Graph, "modules" | "production">) {
 export function helpers(graph: Graph) {
 	return [...users(graph)].flatMap<Fact>(([file, consumers]) => {
 		if (
-			generated(file) ||
+			graph.modules.get(file)?.isGenerated ||
 			graph.roots.production.has(file) ||
 			graph.tests.references.has(file)
 		) {

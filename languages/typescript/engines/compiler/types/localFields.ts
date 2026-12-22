@@ -25,7 +25,7 @@ export function localFields(type: Type) {
 			return (
 				!/[\\/]node_modules[\\/]/.test(file) &&
 				!/\.d\.[cm]?ts$/.test(file) &&
-				!generated(file)
+				!generated(file, item.resolve()?.getSourceFile().text ?? "")
 			);
 		}),
 	);

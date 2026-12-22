@@ -12,6 +12,7 @@ interface Edge {
 
 export interface Module {
 	index: FileIndex;
+	isGenerated: boolean;
 	exports: string[];
 	edges: Edge[];
 	packages: Set<string>;
@@ -24,6 +25,7 @@ function inspect(program: Program, file: string): Module {
 		throw Error(`ソースを取得できません。 ${file}`);
 	}
 
+	const isGenerated = generated(file, source.text);
 	const checker = program.getProject().checker;
 	const symbol = checker.getSymbolOfSourceFile(file);
 	const exported = symbol
@@ -31,12 +33,13 @@ function inspect(program: Program, file: string): Module {
 				.getExportsOfModule(symbol)
 				.filter(
 					(item) =>
-						!generated(file) ||
+						!isGenerated ||
 						(!!item.valueDeclaration &&
 							checker.getTypeOfSymbol(item).getCallSignatures().length > 0),
 				)
 				.map((item) => item.name)
 		: [];
+
 	const edges: Edge[] = [];
 	const packages = new Set<string>();
 
@@ -59,7 +62,7 @@ function inspect(program: Program, file: string): Module {
 		}
 	}
 
-	return { index, exports: exported, edges, packages };
+	return { index, isGenerated, exports: exported, edges, packages };
 }
 
 export function build(program: Program) {
