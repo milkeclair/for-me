@@ -1,5 +1,6 @@
 import type { Node } from "typescript/ast";
 import * as is from "typescript/ast/is";
+import type { Fact } from "../../../../../policies/subject";
 import type { Graph } from "../graph/inspect";
 import { authored } from "../references/authored";
 import { functions } from "../references/functions";
@@ -8,7 +9,7 @@ import { location } from "../references/location";
 import { members } from "../references/members";
 import { localFields } from "../types/localFields";
 
-function inspect(index: FileIndex, node: Node) {
+function inspect(index: FileIndex, node: Node): Fact[] {
 	const type = index.checker.getTypeAtLocation(node).getNonNullableType();
 	const fields = localFields(type);
 
@@ -25,11 +26,13 @@ function inspect(index: FileIndex, node: Node) {
 
 	return [
 		{
-			kind: "shape",
 			file: location(node),
-			role: "usage",
-			count: fields.length,
-			unused: fields.length - selected.length,
+			subject: {
+				kind: "shape",
+				role: "usage",
+				properties: fields.length,
+				unused: fields.length - selected.length,
+			},
 		},
 	];
 }

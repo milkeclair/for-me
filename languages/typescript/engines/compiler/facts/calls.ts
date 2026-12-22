@@ -1,5 +1,6 @@
 import type { SignatureDeclaration } from "typescript/ast";
 import * as is from "typescript/ast/is";
+import type { Fact } from "../../../../../policies/subject";
 import { callbacks } from "../references/callbacks";
 import type { FileIndex } from "../references/indexFile";
 import { location } from "../references/location";
@@ -24,15 +25,17 @@ function implementation(node: SignatureDeclaration, index: FileIndex) {
 
 export function calls(index: FileIndex) {
 	const external = new Set(callbacks(index));
-	const facts = [];
+	const facts: Fact[] = [];
 
 	for (const node of index.nodes) {
 		if (is.isCallExpression(node) && node.arguments.some(is.isBooleanLiteral)) {
 			facts.push({
-				kind: "call",
 				file: location(node),
-				count: node.arguments.length,
-				boolean: true,
+				subject: {
+					kind: "call",
+					arguments: node.arguments.length,
+					boolean: true,
+				},
 			});
 		}
 
@@ -41,17 +44,19 @@ export function calls(index: FileIndex) {
 		}
 
 		const file = location(node);
-		const count = external.has(file)
+		const parameters = external.has(file)
 			? 0
 			: node.parameters.filter((param) => param.name.getText() !== "this")
 					.length;
 
 		facts.push({
-			kind: "function",
 			file,
-			key: `${file}#0`,
-			count,
-			...implementation(node, index),
+			subject: {
+				kind: "function",
+				key: `${file}#0`,
+				parameters,
+				...implementation(node, index),
+			},
 		});
 	}
 

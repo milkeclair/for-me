@@ -1,5 +1,6 @@
 import type { Block, Node, SourceFile } from "typescript/ast";
 import * as is from "typescript/ast/is";
+import type { Fact } from "../../../../../policies/subject";
 import type { FileIndex } from "../references/indexFile";
 import { location } from "../references/location";
 
@@ -21,7 +22,7 @@ function callable(node: Node) {
 
 function gaps(node: Block | SourceFile) {
 	const source = node.getSourceFile();
-	const facts = [];
+	const facts: Fact[] = [];
 	const run = { length: 0 };
 
 	for (const [position, current] of node.statements.entries()) {
@@ -42,10 +43,8 @@ function gaps(node: Block | SourceFile) {
 		if (adjacent || run.length > 1) {
 			const line = source.getLineAndCharacterOfPosition(previous.end).line;
 			facts.push({
-				kind: "spacing",
 				file: location(current),
-				adjacent,
-				count: run.length,
+				subject: { kind: "spacing", adjacent, declarations: run.length },
 				insert: gap.includes("\n") ? line + 2 : undefined,
 			});
 		}

@@ -1,9 +1,10 @@
 import * as is from "typescript/ast/is";
+import type { Fact } from "../../../../../policies/subject";
 import type { FileIndex } from "../references/indexFile";
 import { location } from "../references/location";
 
 export function identifiers({ nodes }: Pick<FileIndex, "nodes">) {
-	return nodes.filter(is.isIdentifier).flatMap((node) => {
+	return nodes.filter(is.isIdentifier).flatMap<Fact>((node) => {
 		const { parent, text } = node;
 
 		if (!("name" in parent) || parent.name !== node) {
@@ -43,7 +44,10 @@ export function identifiers({ nodes }: Pick<FileIndex, "nodes">) {
 		}
 
 		return [
-			{ kind: "identifier", file: location(node), name: text, single: binding },
+			{
+				file: location(node),
+				subject: { kind: "identifier", name: text, single: binding },
+			},
 		];
 	});
 }

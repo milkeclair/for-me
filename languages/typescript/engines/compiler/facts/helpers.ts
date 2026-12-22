@@ -1,4 +1,5 @@
 import * as is from "typescript/ast/is";
+import type { Fact } from "../../../../../policies/subject";
 import { generated } from "../generated";
 import type { Module } from "../graph/build";
 import type { Graph } from "../graph/inspect";
@@ -47,7 +48,7 @@ function users(graph: Pick<Graph, "modules" | "production">) {
 }
 
 export function helpers(graph: Graph) {
-	return [...users(graph)].flatMap(([file, consumers]) => {
+	return [...users(graph)].flatMap<Fact>(([file, consumers]) => {
 		if (
 			generated(file) ||
 			graph.roots.production.has(file) ||
@@ -79,17 +80,19 @@ export function helpers(graph: Graph) {
 			return [];
 		}
 
-		const count = lines(source.index.source);
-		const merged = count + lines(target.index.source);
+		const helperLines = lines(source.index.source);
+		const merged = helperLines + lines(target.index.source);
 
 		return [
 			{
-				kind: "helper",
 				file,
-				count,
-				merged,
-				statements,
-				consumers: consumers.size,
+				subject: {
+					kind: "helper",
+					lines: helperLines,
+					merged,
+					statements,
+					consumers: consumers.size,
+				},
 			},
 		];
 	});

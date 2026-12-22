@@ -2,11 +2,12 @@ import { execFileSync } from "node:child_process";
 import { delimiter, join } from "node:path";
 import type { Finding } from "../../../config/report";
 import { evaluate } from "../../../policies/evaluate";
+import type { Fact } from "../../../policies/subject";
 import { executable } from "../../../runtime/executable";
 import type { load } from "../config/load";
 
 interface Analysis {
-	facts: Parameters<typeof evaluate>[0];
+	facts: (Fact["subject"] & { file: string; insert?: number; id: number })[];
 	findings: Finding[];
 }
 
@@ -31,7 +32,13 @@ export function analyze(
 	});
 	const { facts, findings }: Analysis = JSON.parse(output);
 
-	return [...(findings ?? []), ...evaluate(facts ?? [])].filter(
+	const located = (facts ?? []).map(({ file, insert, ...subject }) => ({
+		file,
+		insert,
+		subject,
+	}));
+
+	return [...(findings ?? []), ...evaluate(located)].filter(
 		({ rule }) => settings.levels.get(rule) !== "off",
 	);
 }

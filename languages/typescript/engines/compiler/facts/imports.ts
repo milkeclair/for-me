@@ -1,4 +1,5 @@
 import { dirname, normalize, sep } from "node:path";
+import type { Fact } from "../../../../../policies/subject";
 import type { Graph } from "../graph/inspect";
 
 function path(directory: string) {
@@ -10,7 +11,7 @@ function path(directory: string) {
 export function imports({ modules, project, roots }: Graph) {
 	const groups = project.groups.map(path);
 
-	const facts = [];
+	const facts: Fact[] = [];
 
 	for (const [file, { edges }] of modules) {
 		const source = path(dirname(file));
@@ -22,14 +23,16 @@ export function imports({ modules, project, roots }: Graph) {
 			}
 
 			facts.push({
-				kind: "import",
 				file,
-				source,
-				test,
-				groups,
-				target: path(dirname(target)),
-				external: roots.published.has(target),
-				typeOnly,
+				subject: {
+					kind: "import",
+					source,
+					test,
+					groups,
+					target: path(dirname(target)),
+					external: roots.published.has(target),
+					typeOnly: typeOnly ?? false,
+				},
 			});
 		}
 	}
