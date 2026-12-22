@@ -26,21 +26,40 @@ function tidy(cwd: string) {
 
 function inspect(
 	project: string,
-	options: { settings: ReturnType<typeof load>; write: boolean },
+	options: {
+		settings: ReturnType<typeof load>;
+		write: boolean;
+		selected: Engine[];
+	},
 ) {
-	const { settings, write } = options;
+	const { settings, write, selected } = options;
+	const hasLint = selected.includes("golangci-lint");
+	const hasAnalyzer = selected.includes("analyzer");
 
-	function pass(remaining: number): ReturnType<typeof analyze> {
-		const findings = analyze(project, settings);
+	if (write) {
+		for (const pass of Array.from({ length: passes }).keys()) {
+			if (hasLint) {
+				lint(project, "fix");
+			}
 
-		if (remaining && fixSpacing(findings, project)) {
-			return pass(remaining - 1);
+			const changed =
+				hasAnalyzer && fixSpacing(analyze(project, settings), project);
+
+			if (!changed && (!hasLint || pass > 0)) {
+				break;
+			}
 		}
-
-		return findings;
 	}
 
-	const issues = pass(write ? passes : 0);
+	if (hasLint) {
+		lint(project, "check");
+	}
+
+	if (!hasAnalyzer) {
+		return;
+	}
+
+	const issues = analyze(project, settings);
 
 	if (settings.levels.get("dependencies/tidy") !== "off") {
 		issues.push(...tidy(project));
@@ -67,12 +86,6 @@ export function checkGo(options: { write: boolean; engines: Engine[] }) {
 			throw Error(`${project} に go.mod がありません。`);
 		}
 
-		if (selected.includes("golangci-lint")) {
-			lint(project, options.write);
-		}
-
-		if (selected.includes("analyzer")) {
-			inspect(project, { settings, write: options.write });
-		}
+		inspect(project, { settings, write: options.write, selected });
 	}
 }
