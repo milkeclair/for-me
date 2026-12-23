@@ -1,14 +1,22 @@
 import { execFileSync, spawnSync } from "node:child_process";
-import { basename, resolve } from "node:path";
+
 import { executable } from "../../../runtime/executable";
 
-const root =
-	basename(import.meta.dirname) === "dist"
-		? resolve(import.meta.dirname, "../languages/go/engines")
-		: import.meta.dirname;
-const config = resolve(root, "golangci/config.yml");
+import { configure } from "./configure";
 
-export function lint(cwd: string, mode: "check" | "fix") {
+export function lint(
+	cwd: string,
+	options: { mode: "check" | "fix"; outputs: string[] },
+) {
+	return configure(options.outputs, (config) =>
+		run(cwd, { mode: options.mode, config }),
+	);
+}
+
+function run(
+	cwd: string,
+	{ mode, config }: { mode: "check" | "fix"; config: string },
+) {
 	const tool = executable("golangci-lint");
 	const options = { cwd, env: { ...process.env, GOFLAGS: "-mod=readonly" } };
 	const args = ["-c", config, "./..."];

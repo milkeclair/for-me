@@ -39,7 +39,7 @@ function checkProject(
 
 	function run(mode: "fix" | "check") {
 		if (hasLint) {
-			lint(project, mode);
+			lint(project, { mode, outputs: settings.options.generated });
 		}
 
 		return hasAnalyzer ? analyze(project, settings) : [];

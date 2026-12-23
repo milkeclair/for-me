@@ -1,6 +1,11 @@
 version: "2"
 
+run:
+  relative-path-mode: gomod
+
 formatters:
+  exclusions:
+    generated: disable
   enable:
     - goimports
     - gofumpt
@@ -11,6 +16,8 @@ issues:
   max-issues-per-linter: 0
 
 linters:
+  exclusions:
+    generated: disable
   default: none
   enable:
     - errcheck

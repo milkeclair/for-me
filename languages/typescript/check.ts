@@ -35,13 +35,15 @@ export function check(options: { write: boolean; engines: Engine[] }) {
 	const hasBiome = selected.includes("biome");
 
 	if (!selected.includes("compiler")) {
-		report(settings, biome(options));
+		report(settings, biome(options, settings.roots.generated));
 
 		return;
 	}
 
 	function inspect(shouldWrite: boolean) {
-		const lint = hasBiome ? biome({ write: shouldWrite }) : [];
+		const lint = hasBiome
+			? biome({ write: shouldWrite }, settings.roots.generated)
+			: [];
 
 		return compiler(settings, lint).filter(
 			(issue) => settings.levels.get(issue.rule) !== "off",

@@ -1,3 +1,4 @@
+import { generated } from "../../../config/generated";
 import { levels } from "../../../config/levels";
 import { paths } from "../../../config/paths";
 import { record } from "../../../config/record";
@@ -50,6 +51,7 @@ export function load() {
 		projects: paths(projects),
 		levels: levels(rules, names),
 		options: {
+			generated: generated(section.generated),
 			publicEntries: paths(section.publicEntries),
 			groups: paths(modules.groups),
 		},

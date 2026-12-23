@@ -49,7 +49,8 @@ structure Dependency where
   source : String
   target : String
   groups : List String
-  external : Bool
+  sourceGenerated : Bool
+  targetEntry : Bool
   test : Bool
   typeOnly : Bool
   deriving FromJson

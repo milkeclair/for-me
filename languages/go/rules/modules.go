@@ -44,11 +44,11 @@ func CollectImports(files []facts.Source, settings config.Settings) {
 			}
 
 			file.AddFact(file.Location(imp.Pos()), &facts.Import{
-				Source:   moduleDirectory(file.Path),
-				Target:   target,
-				Groups:   groups,
-				External: publicPackages[name],
-				Test:     file.IsTest(),
+				Source:      moduleDirectory(file.Path),
+				Target:      target,
+				Groups:      groups,
+				TargetEntry: publicPackages[name],
+				Test:        file.IsTest(),
 			})
 		}
 	}

@@ -12,7 +12,7 @@ type Dependency = {
 	source: string;
 	target: string;
 	groups: string[];
-	external: boolean;
+	targetEntry: boolean;
 	test: boolean;
 	typeOnly: boolean;
 };

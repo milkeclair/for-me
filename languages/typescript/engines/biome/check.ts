@@ -3,6 +3,8 @@ import { createRequire } from "node:module";
 import { resolve } from "node:path";
 import type { Finding } from "../../../../config/report";
 
+import { configure } from "./configure";
+
 interface Diagnostic {
 	severity: string;
 	category?: string;
@@ -31,7 +33,7 @@ function finding(diagnostic: Diagnostic): Finding {
 	};
 }
 
-export function biome(options: { write: boolean }) {
+export function biome(options: { write: boolean }, outputs: string[]) {
 	const local = createRequire(resolve("package.json"));
 	const executable = local.resolve("@biomejs/biome/bin/biome");
 	const args = ["check", "--reporter=json", "--max-diagnostics=none", "."];
@@ -41,10 +43,12 @@ export function biome(options: { write: boolean }) {
 	}
 
 	const maxBuffer = 16_777_216;
-	const result = spawnSync(process.execPath, [executable, ...args], {
-		encoding: "utf8",
-		maxBuffer,
-	});
+	const result = configure(outputs, (extra) =>
+		spawnSync(process.execPath, [executable, ...args, ...extra], {
+			encoding: "utf8",
+			maxBuffer,
+		}),
+	);
 
 	if (result.error) {
 		throw result.error;

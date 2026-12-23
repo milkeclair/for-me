@@ -54,12 +54,12 @@ func (Forward) kind() string { return "forward" }
 
 type Import struct {
 	Origin
-	Source   string   `json:"source"`
-	Target   string   `json:"target"`
-	Groups   []string `json:"groups"`
-	External bool     `json:"external"`
-	Test     bool     `json:"test"`
-	TypeOnly bool     `json:"typeOnly"`
+	Source      string   `json:"source"`
+	Target      string   `json:"target"`
+	Groups      []string `json:"groups"`
+	TargetEntry bool     `json:"targetEntry"`
+	Test        bool     `json:"test"`
+	TypeOnly    bool     `json:"typeOnly"`
 }
 
 func (Import) kind() string { return "import" }
