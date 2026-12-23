@@ -45,11 +45,17 @@ structure Transfer where
   properties : Nat
   deriving FromJson
 
+structure Visibility where
+  entry : Bool
+  declared : Bool
+  deriving FromJson
+
 structure Dependency where
   source : String
   target : String
   groups : List String
-  external : Bool
+  sourceGenerated : Bool
+  visibility : Visibility
   test : Bool
   typeOnly : Bool
   deriving FromJson
@@ -61,7 +67,24 @@ structure Helper where
   merged : Nat
   deriving FromJson
 
+structure Reachability where
+  production : Bool
+  tests : Bool
+  deriving FromJson
+
+structure PackageUsage where
+  imports : Reachability
+  deriving FromJson
+
+structure FunctionUsage where
+  owner : Reachability
+  calls : Reachability
+  exported : Bool
+  deriving FromJson
+
 inductive Subject where
+  | packageUsage (info : PackageUsage)
+  | functionUsage (info : FunctionUsage)
   | file (size : FileSize)
   | identifier (binding : IdentifierInfo)
   | function (info : FunctionInfo)

@@ -36,7 +36,7 @@ function targets(index: FileIndex, name: Identifier) {
 	}
 
 	const type = index.checker.getTypeAtLocation(name);
-	const properties = localFields(type).length;
+	const properties = localFields(type, index.outputs).length;
 
 	if (!properties) {
 		return [];

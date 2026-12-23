@@ -1,13 +1,13 @@
+import { generated } from "../../../config/generated";
 import { levels } from "../../../config/levels";
 import { paths } from "../../../config/paths";
 import { record } from "../../../config/record";
 import { sectionFor } from "../../../config/section";
+import { catalog } from "../../../policies/catalog";
 
 export type Engine = "analyzer" | "golangci-lint";
 const names = [
-	"unused/functions",
-	"unused/testOnly",
-	"unused/packages",
+	...catalog.go,
 	"deprecated/api",
 	"comments/noSuppression",
 	"functions/returnCount",
@@ -50,6 +50,7 @@ export function load() {
 		projects: paths(projects),
 		levels: levels(rules, names),
 		options: {
+			generated: generated(section.generated),
 			publicEntries: paths(section.publicEntries),
 			groups: paths(modules.groups),
 			moduleExports: paths(modules.public),

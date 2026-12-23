@@ -14,6 +14,10 @@ import rules.functions.redundantWrapper
 import rules.modules.privateImport
 import rules.modules.noCycle
 
+import rules.unused.reachability
+
+def goRules := [unusedPackages, unusedFunctions, testOnly]
+
 def rules : List Rule := [
   lineCount,
   parameterObject,

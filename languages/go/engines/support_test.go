@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/milkeclair/forme/languages/go/config"
+	"github.com/milkeclair/forme/languages/go/facts"
 )
 
 func TestSupportDependencies(t *testing.T) {
@@ -40,8 +41,15 @@ func Prepare(){ fixture.Load() }`,
 		t.Fatal(err)
 	}
 
-	if len(report.Findings) != 1 || report.Findings[0].Rule != "unused/functions" ||
-		report.Findings[0].File != "fixture/lib.go:3:6" {
-		t.Fatal(report.Findings)
+	used := map[string]bool{}
+
+	for _, item := range report.Facts {
+		if fn, ok := item.(*facts.FunctionUsage); ok && fn.Owner.Tests && !fn.Owner.Production {
+			used[fn.Name] = fn.Calls.Tests
+		}
+	}
+
+	if orphan, exists := used["Orphan"]; !exists || orphan || !used["Prepare"] || !used["Load"] {
+		t.Fatal(used)
 	}
 }

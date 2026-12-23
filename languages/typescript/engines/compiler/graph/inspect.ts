@@ -8,7 +8,7 @@ export function inspect(
 	program: Program,
 	settings: Pick<Settings, "roots" | "groups">,
 ) {
-	const modules = build(program);
+	const modules = build(program, settings.roots.generated);
 	const roots = entries(modules.keys(), settings.roots);
 
 	const types = program.getCompilerOptions().types ?? [];

@@ -105,3 +105,10 @@ private theorem cycle_sound (facts : Array Fact) (id : Nat) (hit : id ∈ noCycl
   have returnPath := reachable_sound peers edge.target _ [edge.target] initial edge.source found
 
   exact ⟨edge, member, same, returnPath⟩
+
+-- 公開範囲を広げても循環検査の辺は消えない。
+private theorem visibility_preserves_edge (dependency : Dependency)
+    (visibility : Visibility) (id : Nat) :
+    siblingEdge ⟨id, .dependency {dependency with visibility}⟩ =
+      siblingEdge ⟨id, .dependency dependency⟩ := by
+  rfl

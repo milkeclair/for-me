@@ -12,8 +12,14 @@ test.each([
 	],
 ])("%sがあれば一部だけの診断を返さず失敗する", (_label, invalid) => {
 	const input = [
-		{ kind: "identifier", name: "state", single: true, id: 0 },
-		{ ...invalid, id: 1 },
+		{
+			kind: "identifier",
+			name: "state",
+			single: true,
+			id: 0,
+			sourceGenerated: false,
+		},
+		{ ...invalid, id: 1, sourceGenerated: false },
 	];
 	const result = spawnSync(executable("policies"), [], {
 		input: JSON.stringify(input),

@@ -1,7 +1,8 @@
 import { execFileSync, spawnSync } from "node:child_process";
-import { basename, relative, resolve } from "node:path";
+import { relative } from "node:path";
 import { record } from "../../../config/record";
 import { executable } from "../../../runtime/executable";
+import { configure } from "./configure";
 import { invoke } from "./invoke";
 
 const maxBuffer = 134_217_728;
@@ -68,13 +69,19 @@ function report(issues: Issue[], cwd: string) {
 	}
 }
 
-const root =
-	basename(import.meta.dirname) === "dist"
-		? resolve(import.meta.dirname, "../languages/go/engines")
-		: import.meta.dirname;
-const config = resolve(root, "golangci/config.yml");
+export function lint(
+	cwd: string,
+	options: { mode: "check" | "fix"; outputs: string[] },
+) {
+	return configure(options.outputs, (config) =>
+		run(cwd, { mode: options.mode, config }),
+	);
+}
 
-export function lint(cwd: string, mode: "check" | "fix") {
+function run(
+	cwd: string,
+	{ mode, config }: { mode: "check" | "fix"; config: string },
+) {
 	const tool = executable("golangci-lint");
 	const options = {
 		cwd,

@@ -1,19 +1,23 @@
 import { plugins } from "../../../biome-manifest.json";
+import { generated } from "../../../config/generated";
 import { type Level, levels } from "../../../config/levels";
 import { paths } from "../../../config/paths";
 import { record } from "../../../config/record";
 import { checks } from "../checks";
 import { type Engine, read } from "./read";
 
+interface ProjectPaths {
+	entries: string[];
+	testEntries: string[];
+	publicEntries: string[];
+	moduleExports: string[];
+	generated: string[];
+}
+
 export interface Settings {
 	engines?: Engine[];
 	project: string;
-	roots: {
-		entries: string[];
-		testEntries: string[];
-		publicEntries: string[];
-		moduleExports: string[];
-	};
+	roots: ProjectPaths;
 	groups: string[];
 	levels: Map<string, Level>;
 }
@@ -55,6 +59,7 @@ export function load(): Settings {
 		project,
 		levels: levels(rules, names()),
 		roots: {
+			generated: generated(section.generated),
 			entries,
 			testEntries: paths(testEntries),
 			publicEntries: paths(publicEntries),

@@ -38,7 +38,7 @@ export function entries(files: Iterable<string>, settings: Settings["roots"]) {
 			roots.published.add(file);
 		}
 
-		if (roots.published.has(file) || visible(file)) {
+		if (visible(file)) {
 			roots.visible.add(file);
 		}
 

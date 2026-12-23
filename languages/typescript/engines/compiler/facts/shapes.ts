@@ -15,11 +15,11 @@ interface Subject {
 	kind: "model" | "input" | "output";
 }
 
-function inspect({ node, type, kind }: Subject): Fact[] {
+function inspect({ node, type, kind }: Subject, outputs: string[]): Fact[] {
 	if (type.isUnionType()) {
 		return type
 			.getTypes()
-			.flatMap((variant) => inspect({ node, type: variant, kind }));
+			.flatMap((variant) => inspect({ node, type: variant, kind }, outputs));
 	}
 
 	return [
@@ -28,7 +28,7 @@ function inspect({ node, type, kind }: Subject): Fact[] {
 			subject: {
 				kind: "shape",
 				role: kind,
-				properties: localFields(type).length,
+				properties: localFields(type, outputs).length,
 				unused: 0,
 			},
 		},
@@ -42,11 +42,14 @@ function checkFile(index: FileIndex) {
 	for (const node of index.nodes) {
 		if (is.isInterfaceDeclaration(node) || is.isTypeAliasDeclaration(node)) {
 			findings.push(
-				...inspect({
-					node,
-					type: checker.getTypeAtLocation(node.name),
-					kind: "model",
-				}),
+				...inspect(
+					{
+						node,
+						type: checker.getTypeAtLocation(node.name),
+						kind: "model",
+					},
+					index.outputs,
+				),
 			);
 		}
 	}
@@ -55,11 +58,14 @@ function checkFile(index: FileIndex) {
 		for (const param of fn.parameters) {
 			if (param.type) {
 				findings.push(
-					...inspect({
-						node: param,
-						type: checker.getTypeAtLocation(param),
-						kind: "input",
-					}),
+					...inspect(
+						{
+							node: param,
+							type: checker.getTypeAtLocation(param),
+							kind: "input",
+						},
+						index.outputs,
+					),
 				);
 			}
 		}
@@ -68,7 +74,9 @@ function checkFile(index: FileIndex) {
 
 		if (signature) {
 			const type = checker.getReturnTypeOfSignature(signature);
-			findings.push(...inspect({ node: fn, type, kind: "output" }));
+			findings.push(
+				...inspect({ node: fn, type, kind: "output" }, index.outputs),
+			);
 		}
 	}
 

@@ -74,18 +74,30 @@ func Generated(){}
 		t.Fatal(err)
 	}
 
-	counts := map[string]int{}
-	for _, issue := range report.Findings {
-		counts[issue.Rule]++
+	verifyReachability(t, report.Facts)
+}
+
+func verifyReachability(t *testing.T, items []facts.Fact) {
+	t.Helper()
+	reached := map[string]facts.Reachability{}
+
+	for _, item := range items {
+		switch fact := item.(type) {
+		case *facts.PackageUsage:
+			reached[fact.Name] = fact.Imports
+		case *facts.FunctionUsage:
+			reached[fact.Name] = fact.Calls
+		}
 	}
 
-	expected := map[string]int{
-		"unused/packages":  1,
-		"unused/functions": 1,
-		"unused/testOnly":  1,
+	if !reached["Live"].Production || !reached["Fixture"].Tests || reached["Fixture"].Production {
+		t.Fatal(reached)
 	}
-	if !maps.Equal(counts, expected) {
-		t.Fatal(report.Findings)
+
+	for _, name := range []string{"Orphan", "Generated", "example.org/sample/dead"} {
+		if usage, found := reached[name]; !found || usage.Tests || usage.Production {
+			t.Fatal(name, reached)
+		}
 	}
 }
 

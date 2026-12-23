@@ -11,7 +11,7 @@ import { localFields } from "../types/localFields";
 
 function inspect(index: FileIndex, node: Node): Fact[] {
 	const type = index.checker.getTypeAtLocation(node).getNonNullableType();
-	const fields = localFields(type);
+	const fields = localFields(type, index.outputs);
 
 	if (!fields.length) {
 		return [];

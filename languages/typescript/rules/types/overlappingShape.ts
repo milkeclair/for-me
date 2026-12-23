@@ -6,7 +6,7 @@ import type { FileIndex } from "../../engines/compiler/references/indexFile";
 import { location } from "../../engines/compiler/references/location";
 import { shapes } from "../../engines/compiler/types/shapes";
 
-function transfers({ nodes, checker }: FileIndex) {
+function transfers({ nodes, checker }: Pick<FileIndex, "nodes" | "checker">) {
 	const pairs = new Set<string>();
 
 	for (const node of nodes) {

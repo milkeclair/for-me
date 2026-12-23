@@ -1,5 +1,6 @@
 import type { Finding } from "../../../config/report";
 import { evaluate } from "../../../policies/evaluate";
+import { generated } from "../../../policies/generated";
 import type { Fact } from "../../../policies/subject";
 import type { load } from "../config/load";
 import { invoke } from "./invoke";
@@ -22,7 +23,12 @@ export function analyze(
 		subject,
 	}));
 
-	return [...(findings ?? []), ...evaluate(located)].filter(
+	const outputs = settings.options.generated;
+	const diagnostics = (findings ?? []).filter(
+		({ file }) => !generated(file, outputs),
+	);
+
+	return [...diagnostics, ...evaluate(located, outputs)].filter(
 		({ rule }) => settings.levels.get(rule) !== "off",
 	);
 }
