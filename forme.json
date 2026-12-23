@@ -1,4 +1,5 @@
 {
+	"lean": { "projects": ["policies"] },
 	"typescript": {
 		"entries": [
 			"cli/bin/main.ts",
