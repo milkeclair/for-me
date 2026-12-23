@@ -22,7 +22,7 @@ forme add github typescript go
 | `github` | PR・Issue テンプレート | `github/pr`、`github/issue` |
 | `typescript` | Biome と TypeScript Compiler | `typescript/biome`、`typescript/compiler` |
 | `go` | golangci-lint と Go 解析器 | `go/golangci-lint`、`go/analyzer` |
-| `lean` | Lean 標準リンター | `lean/lake` |
+| `lean` | Lean 標準リンターと独自規約 | `lean/lake` |
 
 ### forme update
 
@@ -40,11 +40,11 @@ forme add github typescript go
 | `forme check typescript/compiler` | 型、非推奨 API、未使用コード、依存関係などを検査 |
 | `forme check go/golangci-lint` | Go の静的検査と整形チェック |
 | `forme check go/analyzer` | 型、到達可能性、依存関係、共通規約を検査 |
-| `forme check lean` | Lake で Lean モジュールを検査 |
+| `forme check lean` | Lean の標準検査・共通規約・証明の検査 |
 
 Lean は既存の Lake プロジェクトで `forme add lean` を実行します。サブディレクトリの場合は `forme.json` に `"lean": { "projects": ["policies"] }` のように指定します。プロジェクト直下を起点としてモジュール名を解決します。
 
-Lean 4.37.1 で確認済みです。`linter.missingDocs` を除く標準リンターを有効にし、警告と `sorry` をエラーとして扱います。`--write` でも Lean ソースは書き換えません。
+Lean 4.37.1 で確認済みです。`--write` は Lean の空行だけを修正します。
 
 ### forme why
 
