@@ -2,6 +2,7 @@ type FunctionInfo = {
 	kind: "function";
 	key: string;
 	parameters: number;
+	hasFixedParameters: boolean;
 	statements: number;
 	signature: string;
 	wrapper: boolean;

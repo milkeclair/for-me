@@ -44,10 +44,9 @@ export function calls(index: FileIndex) {
 		}
 
 		const file = location(node);
-		const parameters = external.has(file)
-			? 0
-			: node.parameters.filter((param) => param.name.getText() !== "this")
-					.length;
+		const parameters = node.parameters.filter(
+			(param) => param.name.getText() !== "this",
+		).length;
 
 		facts.push({
 			file,
@@ -55,6 +54,7 @@ export function calls(index: FileIndex) {
 				kind: "function",
 				key: `${file}#0`,
 				parameters,
+				hasFixedParameters: external.has(file),
 				...implementation(node, index),
 			},
 		});

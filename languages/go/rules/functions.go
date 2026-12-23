@@ -97,7 +97,7 @@ func (fn functionBody) checkReturnCount(results *types.Tuple) {
 	}
 }
 
-func inspectFunction(file facts.Source, item *ast.FuncDecl) {
+func (fixed fixedSignatures) inspectFunction(file facts.Source, item *ast.FuncDecl) {
 	symbol, ok := file.TypesInfo.Defs[item.Name].(*types.Func)
 	if !ok {
 		return
@@ -109,9 +109,10 @@ func inspectFunction(file facts.Source, item *ast.FuncDecl) {
 	offset := contextOffset(sig)
 
 	callable := &facts.Function{
-		Key:        paramKey(symbol.FullName(), offset),
-		Statements: len(item.Body.List),
-		Parameters: sig.Params().Len() - offset,
+		HasFixedParameters: fixed[file.Fset.PositionFor(symbol.Pos(), false)],
+		Key:                paramKey(symbol.FullName(), offset),
+		Statements:         len(item.Body.List),
+		Parameters:         sig.Params().Len() - offset,
 	}
 
 	privateFunction := item.Recv == nil && !symbol.Exported()
@@ -134,7 +135,7 @@ type closure struct {
 	parents []ast.Node
 }
 
-func (expr closure) inspect(file facts.Source) {
+func (expr closure) inspect(file facts.Source, isFixed bool) {
 	item, parents := expr.item, expr.parents
 	depth := 1
 
@@ -166,8 +167,9 @@ func (expr closure) inspect(file facts.Source) {
 		fn := functionBody{file: file, body: item.Body}
 		fn.inspectSignature(sig)
 		file.AddFact(file.Location(item.Body.Pos()), &facts.Function{
-			Statements: len(item.Body.List),
-			Parameters: sig.Params().Len() - contextOffset(sig),
+			HasFixedParameters: isFixed,
+			Statements:         len(item.Body.List),
+			Parameters:         sig.Params().Len() - contextOffset(sig),
 		})
 	}
 }

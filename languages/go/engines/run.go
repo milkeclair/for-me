@@ -44,9 +44,7 @@ func Run(settings config.Settings) (*facts.Report, error) {
 	rules.CollectHelpers(files)
 	rules.CheckDeprecatedUses(files)
 
-	for _, source := range files {
-		rules.InspectFile(source)
-	}
+	rules.InspectFiles(files)
 
 	slices.SortStableFunc(report.Findings, func(left, right facts.Finding) int {
 		return strings.Compare(left.File+left.Rule, right.File+right.Rule)
