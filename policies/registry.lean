@@ -13,6 +13,7 @@ import rules.functions.duplicateImplementation
 import rules.functions.passThrough
 import rules.functions.redundantWrapper
 import rules.modules.privateImport
+import rules.modules.noAncestorImport
 import rules.modules.noCycle
 
 import rules.unused.reachability
@@ -35,5 +36,6 @@ def rules : List Rule := [
   passThrough,
   redundantWrapper,
   privateImport,
+  noAncestorImport,
   noCycle
 ]
