@@ -1,12 +1,19 @@
 #!/usr/bin/env node
 import { runChecks } from "./commands/check";
 import { setup } from "./commands/setup";
+import { why } from "./commands/why";
 
 async function main() {
 	const [command, ...args] = process.argv.slice(2);
 
 	if (command === "check") {
 		runChecks(args);
+
+		return;
+	}
+
+	if (command === "why") {
+		why(args);
 
 		return;
 	}

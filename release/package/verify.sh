@@ -9,6 +9,7 @@ npm install --prefix "$project" --ignore-scripts --offline --no-audit --no-fund 
 biome="$PWD/node_modules/.bin/biome"
 
 cd "$project"
+node_modules/.bin/forme why naming/wordCount | grep -F "3単語"
 node_modules/.bin/forme add github
 test -s .github/pull_request_template.md
 test -s .github/ISSUE_TEMPLATE/bug.yml
