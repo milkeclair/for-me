@@ -16,4 +16,5 @@ theorem excessiveInput_reports (shape : Shape) (id : Nat) :
       List.not_mem_nil, or_false, exists_eq_left, Bool.and_eq_true, decide_eq_true_eq, and_true,
       and_congr_right_iff]
   intro _
+
   exact Nat.sub_pos_iff_lt.symm

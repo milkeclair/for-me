@@ -13,4 +13,5 @@ theorem booleanArgument_reports (call : CallInfo) (id : Nat) :
       List.not_mem_nil, or_false, exists_eq_left, Bool.and_eq_true, decide_eq_true_eq, and_true,
       and_congr_right_iff]
   intro _
+
   exact Nat.succ_le_iff.symm

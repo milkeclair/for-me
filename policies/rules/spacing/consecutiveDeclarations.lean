@@ -23,6 +23,7 @@ theorem group_boundaries (position : Nat) :
     rw [remainder, Nat.add_comm] at size
 
     exact ⟨position / 5, positive, size.symm⟩
+
   · rintro ⟨blocks, positive, size⟩
     have fullGroup : 5 ≤ 5 * blocks := by
       simpa only [Nat.succ_eq_add_one, Nat.zero_add, Nat.mul_one] using Nat.mul_le_mul_left 5 positive
@@ -30,4 +31,5 @@ theorem group_boundaries (position : Nat) :
     have remainder : (5 * blocks + 1) % 5 = 1 := by simp only [Nat.mul_add_mod_self_left, Nat.one_mod]
 
     rw [size]
+
     exact ⟨Nat.lt_succ_of_le fullGroup, remainder⟩

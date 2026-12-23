@@ -134,3 +134,9 @@ theorem selected_iff (check : Subject → Bool) (facts : Array Fact) (id : Nat) 
     id ∈ selectFacts check facts ↔
       ∃ f ∈ facts, check f.subject = true ∧ f.id = id := by
   simp only [selectFacts, Array.mem_filterMap, Option.ite_none_right_eq_some, Option.some.injEq]
+
+theorem reject_single (check : Subject → Bool) (item : Fact)
+    (rejected : check item.subject = false) : selectFacts check #[item] = #[] := by
+  simp only [selectFacts, List.size_toArray, List.length_cons, List.length_nil, Nat.zero_add,
+    List.filterMap_toArray', rejected, Bool.false_eq_true, ↓reduceIte, List.filterMap_cons_none,
+    List.filterMap_nil]

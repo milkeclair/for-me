@@ -34,4 +34,5 @@ theorem wordCount_reports (identifier : IdentifierInfo) (id : Nat) :
   simp only [wordCount, wordLimit, Nat.toString_eq_repr, ↓Char.isValue, gt_iff_lt, selected_iff,
       List.mem_toArray, List.mem_cons, List.not_mem_nil, or_false, exists_eq_left,
       decide_eq_true_eq, and_true]
+
   exact Nat.succ_le_iff.symm

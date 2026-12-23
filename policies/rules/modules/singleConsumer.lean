@@ -2,6 +2,7 @@ import facts.tree
 import rules.files.lineCount
 
 private def maxHelperLines := 20
+
 private def maxStatements := 3
 
 private def sameOwner (scope : HelperScope) : Bool := Id.run do
@@ -28,11 +29,12 @@ def singleConsumer : Rule :=
       | .helper helper => canMerge helper
       | _ => false⟩
 
-theorem merge_respects_line_limit (helper : Helper) (allowed : canMerge helper = true)
+theorem merge_respects_limit (helper : Helper) (allowed : canMerge helper = true)
     (id : Nat) : lineCount.run #[⟨id, .file ⟨helper.merged⟩⟩] = #[] := by
   simp only [canMerge, Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq] at allowed
   simp only [lineCount, Nat.toString_eq_repr, gt_iff_lt, selectFacts, List.size_toArray,
       List.length_cons, List.length_nil, Nat.zero_add, List.filterMap_toArray', Array.mk.injEq,
       List.filterMap_eq_nil_iff, List.mem_cons, List.not_mem_nil, or_false, ite_eq_right_iff,
       reduceCtorEq, imp_false, Bool.not_eq_true, forall_eq, decide_eq_false_iff_not, Nat.not_lt]
+
   exact allowed.2

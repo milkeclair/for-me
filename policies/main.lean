@@ -1,7 +1,7 @@
 import rules.modules.fileCycles
 import protocol.request
 import protocol.response
-import registry
+import rules.registry
 
 open Lean
 
@@ -30,9 +30,11 @@ def main (args : List String) : IO Unit := do
       ("common", toJson (rules.map metadata)),
       ("go", toJson (goRules.map metadata))
     ]).compress
+
     return
 
   let input ← IO.ofExcept (Json.parse (← (← IO.getStdin).readToEnd))
+
   if args == ["--explain"] then
     IO.println (← IO.ofExcept (analyze input)).compress
   else

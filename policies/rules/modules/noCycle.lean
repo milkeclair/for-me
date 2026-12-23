@@ -75,8 +75,10 @@ private theorem step_sound (edges : List Edge) (seen : List String) (start : Str
 
   rcases reached with known | ⟨edge, member, ⟨sourceSeen, _⟩, target⟩
   · exact valid node known
+
   · have toSource : Path edges start edge.source := valid edge.source sourceSeen
     rw [← target]
+
     exact Path.extend edge member toSource
 
 private theorem reachable_sound (edges : List Edge) (start : String) (fuel : Nat)
@@ -88,8 +90,10 @@ private theorem reachable_sound (edges : List Edge) (start : String) (fuel : Nat
     simp only [reachable]
     split
     · exact valid
+
     · have nextValid : ∀ node ∈ step edges seen, Path edges start node := step_sound edges seen start valid
       apply ih
+
       exact nextValid
 
 private theorem cycle_sound (facts : Array Fact) (id : Nat) (hit : id ∈ noCycle.run facts) :
@@ -101,6 +105,7 @@ private theorem cycle_sound (facts : Array Fact) (id : Nat) (hit : id ∈ noCycl
   let peers := (siblingEdges facts).filter (·.scope == edge.scope)
   have initial : ∀ node ∈ [edge.target], Path peers edge.target node := by
     simp only [List.mem_cons, List.not_mem_nil, or_false, forall_eq]
+
     exact Path.root
 
   simp only [hasReturnPath, List.contains_eq_mem, decide_eq_true_eq] at found

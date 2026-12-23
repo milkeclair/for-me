@@ -3,8 +3,8 @@ import Std.Data.HashSet
 
 private def minStatements := 3
 
-private def comparable (info : FunctionInfo) : Bool :=
-  info.implementation.signature != "" && info.implementation.statements >= minStatements
+private def comparable (info : Implementation) : Bool :=
+  info.signature != "" && info.statements >= minStatements
 
 -- 最初の実装は残すため、既に見た署名の後続だけを報告する。
 private def duplicates (facts : Array Fact) : Array Nat := Id.run do
@@ -13,7 +13,7 @@ private def duplicates (facts : Array Fact) : Array Nat := Id.run do
 
   for fact in facts do
     let .function info := fact.subject | continue
-    if !comparable info then continue
+    if !comparable info.implementation then continue
 
     if seen.contains info.implementation.signature then
       ids := ids.push fact.id
@@ -25,7 +25,7 @@ private def duplicates (facts : Array Fact) : Array Nat := Id.run do
 def duplicateImplementation : Rule :=
   ⟨"functions/duplicateImplementation", "同じ実装の関数をまとめてください。", duplicates⟩
 
-theorem duplicate_reports_later (info : FunctionInfo) (eligible : comparable info = true)
+theorem duplicate_reports_later (info : FunctionInfo) (eligible : comparable info.implementation = true)
     (first second : Nat) :
     duplicateImplementation.run #[⟨first, .function info⟩, ⟨second, .function info⟩] =
       #[second] := by

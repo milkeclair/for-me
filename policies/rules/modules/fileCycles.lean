@@ -8,39 +8,46 @@ private structure FileGraph where
 
 private def fileGraph (facts : Array Fact) (test : Bool) : FileGraph := Id.run do
   let mut graph : FileGraph := {}
+
   for fact in facts do
     let .dependency dependency := fact.subject | continue
     let some link := dependency.path.files | continue
     if dependency.typeOnly || dependency.test != test then continue
 
     let targets := graph.imports.getD link.source #[]
+
     if targets.isEmpty then graph := { graph with sources := graph.sources.push link.source }
+
     if !targets.contains link.target then
       graph := { graph with imports := graph.imports.insert link.source (targets.push link.target) }
+
   return graph
 
 private structure Search where
   visited : Std.HashSet String := {}
   cycles : Array (Array String) := #[]
 
--- 既に訪れた頂点のうち、現在の経路上に残っているものだけが循環を閉じる。
 private structure Visit where
   graph : FileGraph
   path : Array String
   search : Search
   file : String
 
+-- 既に訪れた頂点のうち、現在の経路上に残っているものだけが循環を閉じる。
 private def visit (step : Visit) : Nat → Search
   | 0 => step.search
   | depth + 1 => Id.run do
     let ⟨graph, path, search, file⟩ := step
+
     if search.visited.contains file then
       let some start := path.findIdx? (· == file) | return search
       let cycle := (path.extract start path.size).push file
+
       return { search with cycles := search.cycles.push cycle }
 
     let next := { search with visited := search.visited.insert file }
     let targets := graph.imports.getD file #[]
+
     return targets.foldl (fun acc target => visit ⟨graph, path.push file, acc, target⟩ depth) next
 
 private def scan (graph : FileGraph) : Array (Array String) :=
@@ -50,4 +57,4 @@ private def scan (graph : FileGraph) : Array (Array String) :=
   search.cycles
 
 def fileCycles (facts : Array Fact) :=
-  scan (fileGraph facts false) ++ scan (fileGraph facts true)
+  scan (fileGraph facts (test := false)) ++ scan (fileGraph facts (test := true))

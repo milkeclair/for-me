@@ -22,6 +22,7 @@ theorem prefer_chain (edges : Array Forwarding) (info : FunctionInfo) (e : Forwa
   have hit : edges.toList.any
       (fun item => item.source == info.key && startsChain edges item) = true := by
     rw [List.any_eq_true]
+
     exact ⟨e, inList, isStart⟩
 
   simp only [redundant, hit, Bool.not_true, Bool.and_false]

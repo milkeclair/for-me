@@ -18,6 +18,7 @@ private def decodeSubject (item : Json) : Except String Subject := do
   | "function" => return .function ⟨← item.getObjValAs? String "key",
       ← item.getObjValAs? Nat "parameters", ← item.getObjValAs? Bool "hasFixedParameters",
       ← fromJson? item⟩
+
   | "call" => return .call (← fromJson? item)
   | "spacing" => return .spacing (← fromJson? item)
   | "shape" => return .shape (← fromJson? item)
@@ -30,7 +31,9 @@ private def decodeSubject (item : Json) : Except String Subject := do
       files := some files
       source := directoryName (directoryOf files.source)
       target := directoryName (directoryOf files.target) }
+
     return .dependency {edge with path}
+
   | "helper" => return .helper (← fromJson? item)
   | kind => throw s!"未知の判定対象です: {kind}"
 

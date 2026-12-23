@@ -1,4 +1,4 @@
-import rules.modules.visibility
+import rules.modules.imports.visibility
 
 open Lean
 
@@ -12,17 +12,21 @@ private def automatic (context : Context) (use : Operation × String) : Basis :=
   let (op, caller) := use
   let source := directoryOf caller
   let target := directoryOf op.location
+
   if target.isPrefixOf source then return .localUse
 
   let intent := context.intents[directoryName target]?
+
   if let some api := intent.bind (·.api) then
     if !api.any (matchesName ⟨op.name, op.location⟩) then return .restricted
 
   if Visibility.includes context.view.aliases (caller, op.location) then return .entry
+
   if let some exposed := nearestScope context.scopes ⟨source, target⟩ then
     return if exposed.contains op.location then .selected else .internalUse
 
   if source.isPrefixOf target then return .localUse
+
   if op.entry then return .entry
 
   if let some root := boundary context.groups target then
@@ -42,16 +46,19 @@ private def exposure (context : Context) (op : Operation) : Exposure :=
     guard (directoryOf caller != target)
     guard (!Visibility.includes context.view.blocked (caller, op.location))
     let basis := explain (automatic context (op, caller)) hasReason
+
     return ⟨caller, basis⟩
 
   ⟨op.name, op.location, users⟩
 
 private def restrictions (intent : Intent) (functions : Array Exposure) : Array String := Id.run do
   if intent.kind.isSome || intent.entry.isSome || intent.api.isSome then return #[]
+
   if functions.isEmpty then
     return #["本番の公開関数がありません。ディレクトリまたは不要になった設定を確認してください。"]
 
   if functions.any (fun fn => fn.users.any (·.basis == .declared)) then return #[]
+
   return #["設計意図が必要な参照がありません。不要な設定を削除してください。"]
 
 private def problems (intent : Option Intent) (functions : Array Exposure) : Array String := Id.run do
@@ -60,8 +67,10 @@ private def problems (intent : Option Intent) (functions : Array Exposure) : Arr
 
   if reasons.contains .internalUse then
     errors := errors.push "独立して選択される操作を経由せず、その内部実装を参照しています。"
+
   if reasons.contains .restricted then
     errors := errors.push "api の公開範囲外から関数を利用しています。"
+
   if reasons.contains .missing then
     errors := errors.push "分離の根拠が不足しています。利用元にまとめるか、modules.boundaries に why を指定してください。"
 
@@ -76,6 +85,7 @@ def reviewBoundaries (surface : Surface) (view : Visibility.View) : Array Bounda
 
   for op in surface.declarations.functions do
     let directory := directoryName (directoryOf op.location)
+
     if !grouped.contains directory && !intents.contains directory then
       directories := directories.push directory
 
@@ -86,6 +96,7 @@ def reviewBoundaries (surface : Surface) (view : Visibility.View) : Array Bounda
     let functions := grouped.getD directory #[]
     let intent := intents[directory]?
     guard (intent.isSome || functions.any (fun fn => !fn.users.isEmpty))
+
     return ⟨directory, functions, problems intent functions⟩
 
 def operationBoundary : Rule :=
@@ -100,7 +111,7 @@ theorem reason_preserves_violation (basis : Basis) (hasReason : Bool)
   simp only [List.mem_cons, List.not_mem_nil, or_false] at violation
   rcases violation with rfl | rfl <;> rfl
 
-theorem reason_only_fills_missing (basis : Basis) (changed : explain basis true ≠ basis) :
+theorem reason_requires_gap (basis : Basis) (changed : explain basis true ≠ basis) :
     basis = .missing := by
   cases basis <;> simp only [explain, ne_eq, not_true_eq_false, ↓reduceIte, reduceCtorEq,
       not_false_eq_true] at changed

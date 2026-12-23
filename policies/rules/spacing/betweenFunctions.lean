@@ -17,6 +17,9 @@ theorem betweenFunctions_reports (facts : Array Fact) (id : Nat) :
 
     refine ⟨gap.declarations, ?_⟩
     rw [← hit]
+
     exact member
+
   · rintro ⟨count, member⟩
+
     exact ⟨_, member, rfl, rfl⟩

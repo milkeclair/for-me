@@ -7,6 +7,7 @@ def diverge : List String → List String → List String × List String
   | source :: restSource, target :: restTarget =>
     if source == target then diverge restSource restTarget
     else (source :: restSource, target :: restTarget)
+
   | source, target => (source, target)
 
 -- 指定がネストした場合は、対象に最も近いグループを優先する。
@@ -25,4 +26,5 @@ theorem diverge_common_prefix (parent source target : List String) :
   | nil => rfl
   | cons _ _ ih =>
     simp only [List.cons_append, diverge, BEq.rfl, ↓reduceIte]
+
     exact ih
