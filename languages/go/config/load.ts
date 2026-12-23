@@ -3,20 +3,10 @@ import { levels } from "../../../config/levels";
 import { paths } from "../../../config/paths";
 import { record } from "../../../config/record";
 import { sectionFor } from "../../../config/section";
-import { catalog } from "../../../policies/catalog";
 import { projectIntents } from "./projects";
+import { goRules } from "./rules";
 
 export type Engine = "analyzer" | "golangci-lint";
-const names = [
-	...catalog.go,
-	"deprecated/api",
-	"comments/noSuppression",
-	"functions/returnCount",
-	"types/redundantAlias",
-	"types/duplicateShape",
-	"functions/nesting",
-	"dependencies/tidy",
-];
 
 function selected(value: unknown): Engine[] {
 	if (
@@ -53,7 +43,7 @@ export function load() {
 		},
 		engines: selected(engines),
 		projects: paths(projects),
-		levels: levels(rules, names),
+		levels: levels(rules, goRules),
 		options: {
 			generated: generated(section.generated),
 			publicEntries: paths(section.publicEntries),
