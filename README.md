@@ -33,6 +33,7 @@ forme add github typescript go
 | コマンド | 動作 |
 | --- | --- |
 | `forme check` | 選択済みのエンジンで検査 |
+| `forme check --json` | 通常と同じ終了コードで、全言語の診断を標準出力に1つのJSONとして出力 |
 | `forme check --write` | 整形と自動修正を適用して再検査 |
 | `forme check typescript/biome` | 書式とコーディング規約を検査 |
 | `forme check typescript/compiler` | 型、非推奨 API、未使用コード、依存関係などを検査 |

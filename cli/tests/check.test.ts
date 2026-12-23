@@ -122,3 +122,34 @@ test("一式を導入しても個別に実行できる", () => {
 		"export const title:string=1;",
 	);
 });
+
+test("JSON は info の診断を含め、通常表示と同じ終了コードを返す", () => {
+	const rules = { syntax: { noDynamicImport: "info" } };
+	writeFileSync(
+		join(cwd, "forme.json"),
+		JSON.stringify({ typescript: { rules } }),
+	);
+	writeFileSync(join(cwd, "sample.ts"), 'import("./sample");\n');
+	const result = run("--json", "typescript/biome");
+	const { diagnostics } = JSON.parse(result.stdout.toString());
+
+	expect(result.exitCode).toBe(0);
+	expect(diagnostics).toContainEqual(
+		expect.objectContaining({
+			language: "typescript",
+			rule: "syntax/noDynamicImport",
+			level: "info",
+		}),
+	);
+});
+
+test("JSON で対象の指定ミスも1つの文書として扱える", () => {
+	const result = run("unknown", "--json");
+	const { diagnostics } = JSON.parse(result.stdout.toString());
+	expect(result.exitCode).toBe(1);
+	expect(diagnostics[0]).toMatchObject({
+		language: "cli",
+		level: "error",
+		rule: "forme/check",
+	});
+});
