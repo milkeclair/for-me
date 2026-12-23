@@ -20,4 +20,7 @@ def vagueName : Rule :=
 theorem coordinates_exempt (name : String) (axis : name = "x" ∨ name = "y")
     (single : Bool) (id : Nat) :
     vagueName.run #[⟨id, .identifier ⟨name, single⟩⟩] = #[] := by
-  rcases axis with rfl | rfl <;> simp [vagueName, selectFacts, vague, vagueNames]
+  simp only [vagueName]
+  refine reject_single _ ⟨id, .identifier ⟨name, single⟩⟩ ?_
+  change vague ⟨name, single⟩ = false
+  rcases axis with rfl | rfl <;> cases single <;> decide

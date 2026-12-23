@@ -9,8 +9,7 @@ private def control (node : Syntax) : Bool :=
    `Lean.Parser.Tactic.induction, `Lean.Parser.Tactic.cases].contains node.getKind
 
 private def branch (node : Syntax) : Bool :=
-  [`Lean.cdot, `Lean.Parser.Tactic.inductionAlt, `Lean.Parser.Tactic.case,
-   `Lean.Parser.Term.matchAlt].contains node.getKind
+  [`Lean.cdot, `Lean.Parser.Tactic.inductionAlt, `Lean.Parser.Tactic.case].contains node.getKind
 
 private def binding (node : Syntax) : Bool :=
   [`Lean.Parser.Term.doLet, `Lean.Parser.Term.doLetElse, `Lean.Parser.Tactic.tacticHave__,

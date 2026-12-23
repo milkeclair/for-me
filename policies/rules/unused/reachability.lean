@@ -41,22 +41,26 @@ def testOnly : Rule :=
 
 theorem test_import_preserved (info : PackageUsage) (used : info.imports.tests = true)
     (id : Nat) : unusedPackages.run #[⟨id, .packageUsage info⟩] = #[] := by
+  simp only [unusedPackages]
+  refine reject_single _ ⟨id, .packageUsage info⟩ ?_
+  change (usage info.imports == .unreachable) = false
   cases production : info.imports.production <;>
-    simp [unusedPackages, selectFacts, usage, production, used]
+    simp only [usage, production, used, Bool.false_eq_true, ↓reduceIte] <;> rfl
 
 theorem test_support_preserved (info : FunctionUsage)
     (support : usage info.owner = .tests) (used : info.calls.tests = true) :
     functionIssue info = none := by
   rw [functionIssue, support]
-  cases production : info.calls.production <;> simp [usage, used, production]
+  cases production : info.calls.production <;> simp only [usage, production, Bool.false_eq_true,
+      ↓reduceIte, used]
 
 theorem orphan_in_support (info : FunctionUsage) (support : usage info.owner = .tests)
     (orphan : usage info.calls = .unreachable) (exported : info.exported = true) :
     functionIssue info = some .unused := by
   rw [functionIssue, support, orphan]
-  simp [exported]
+  simp only [exported, ↓reduceIte]
 
-theorem test_only_in_production (info : FunctionUsage)
+theorem production_test_only (info : FunctionUsage)
     (production : usage info.owner = .production) (tested : usage info.calls = .tests) :
     functionIssue info = some .testOnly := by
   rw [functionIssue, production, tested]

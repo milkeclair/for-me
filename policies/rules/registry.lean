@@ -13,8 +13,8 @@ import rules.naming.wordCount
 import rules.functions.duplicateImplementation
 import rules.functions.passThrough
 import rules.functions.redundantWrapper
-import rules.modules.privateImport
-import rules.modules.noAncestorImport
+import rules.modules.imports.privateImport
+import rules.modules.imports.noAncestorImport
 import rules.modules.noCycle
 
 import rules.unused.reachability

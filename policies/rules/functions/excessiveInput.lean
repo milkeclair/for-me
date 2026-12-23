@@ -12,6 +12,9 @@ def excessiveInput : Rule :=
 theorem excessiveInput_reports (shape : Shape) (id : Nat) :
     id ∈ excessiveInput.run #[⟨id, .shape shape⟩] ↔
       3 ≤ shape.unused ∧ 0 < shape.properties - shape.unused := by
-  simp [excessiveInput, selected_iff, minUnused]
+  simp only [excessiveInput, minUnused, ge_iff_le, selected_iff, List.mem_toArray, List.mem_cons,
+      List.not_mem_nil, or_false, exists_eq_left, Bool.and_eq_true, decide_eq_true_eq, and_true,
+      and_congr_right_iff]
   intro _
+
   exact Nat.sub_pos_iff_lt.symm

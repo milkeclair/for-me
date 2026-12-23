@@ -11,14 +11,17 @@ structure IdentifierInfo where
   single : Bool
   deriving FromJson
 
+structure Implementation where
+  statements : Nat
+  signature : String
+  wrapper : Bool
+  deriving FromJson
+
 structure FunctionInfo where
   key : String
   parameters : Nat
   hasFixedParameters : Bool
-  statements : Nat
-  wrapper : Bool
-  signature : String
-  deriving FromJson
+  implementation : Implementation
 
 structure CallInfo where
   arguments : Nat
@@ -56,16 +59,19 @@ structure FileLink where
   target : String
   deriving FromJson
 
-structure Dependency where
+structure ImportPath where
   files : Option FileLink
   source : String
   target : String
   groups : List String
+  deriving FromJson
+
+structure Dependency where
+  path : ImportPath
   sourceGenerated : Bool
   visibility : Visibility
   test : Bool
   typeOnly : Bool
-  deriving FromJson
 
 structure HelperScope where
   file : String
@@ -127,4 +133,10 @@ def selectFacts (check : Subject → Bool) (facts : Array Fact) : Array Nat :=
 theorem selected_iff (check : Subject → Bool) (facts : Array Fact) (id : Nat) :
     id ∈ selectFacts check facts ↔
       ∃ f ∈ facts, check f.subject = true ∧ f.id = id := by
-  simp [selectFacts, Array.mem_filterMap]
+  simp only [selectFacts, Array.mem_filterMap, Option.ite_none_right_eq_some, Option.some.injEq]
+
+theorem reject_single (check : Subject → Bool) (item : Fact)
+    (rejected : check item.subject = false) : selectFacts check #[item] = #[] := by
+  simp only [selectFacts, List.size_toArray, List.length_cons, List.length_nil, Nat.zero_add,
+    List.filterMap_toArray', rejected, Bool.false_eq_true, ↓reduceIte, List.filterMap_cons_none,
+    List.filterMap_nil]

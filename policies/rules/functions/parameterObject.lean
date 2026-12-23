@@ -11,6 +11,10 @@ def parameterObject : Rule :=
 theorem parameterObject_reports (info : FunctionInfo) (id : Nat) :
     id ∈ parameterObject.run #[⟨id, .function info⟩] ↔
       info.hasFixedParameters = false ∧ 3 ≤ info.parameters := by
-  simp [parameterObject, selected_iff, positionalLimit]
+  simp only [parameterObject, positionalLimit, Nat.reduceAdd, Nat.toString_eq_repr, gt_iff_lt,
+      selected_iff, List.mem_toArray, List.mem_cons, List.not_mem_nil, or_false, exists_eq_left,
+      Bool.and_eq_true, Bool.not_eq_eq_eq_not, Bool.not_true, decide_eq_true_eq, and_true,
+      and_congr_right_iff]
   intro _
+
   exact Nat.succ_le_iff.symm

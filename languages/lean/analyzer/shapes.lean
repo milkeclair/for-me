@@ -8,7 +8,7 @@ def fields (typeName : Name) : MetaM (Array Name) := do
 
   if !isStructure env typeName then return #[]
 
-  let names := getStructureFieldsFlattened env typeName false
+  let names := getStructureFieldsFlattened env typeName (includeSubobjectFields := false)
   let mut result := #[]
 
   for name in names do
@@ -50,11 +50,8 @@ private partial def projections (value : Expr) (arg : Expr) : Option NameSet := 
 
   match value with
   | .app fn input => return (← projections fn arg).merge (← projections input arg)
-
   | .letE _ _ rhs body _ => return (← projections rhs arg).merge (← projections body arg)
-
   | .lam _ _ body _ | .mdata _ body => projections body arg
-
   | _ => return {}
 
 def unusedFields (body : Expr) (input : Expr × Array Name) : Nat := Id.run do

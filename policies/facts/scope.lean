@@ -14,4 +14,6 @@ theorem generated_keeps_references (subject : Subject) :
       (∃ edge, subject = .dependency edge) ∨
       (∃ pkg, subject = .packageUsage pkg) ∨
       (∃ fn, subject = .functionUsage fn) := by
-  cases subject <;> simp [inScope]
+  cases subject <;> simp only [inScope, Bool.not_true, Bool.false_eq_true, reduceCtorEq,
+      exists_false, or_self, Subject.packageUsage.injEq, exists_eq', or_false, or_true,
+      Subject.functionUsage.injEq, Subject.dependency.injEq]
