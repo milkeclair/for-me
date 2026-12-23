@@ -109,3 +109,41 @@ test(
 	},
 	timeout,
 );
+
+test(
+	"Goの副作用importでも公開された親パッケージへの依存を検出する",
+	() => {
+		const directory = join(cwd, "parent", "child");
+		mkdirSync(directory, { recursive: true });
+		writeFileSync(project, manifest);
+		writeFileSync(join(cwd, "parent", "entry.go"), "package parent\n");
+		writeFileSync(
+			join(directory, "init.go"),
+			'package child\n\nimport _ "example.com/cli/parent"\n',
+		);
+		writeFileSync(
+			source,
+			'package main\nimport _ "example.com/cli/parent/child"\nfunc main(){}',
+		);
+		const go = {
+			engines: ["analyzer"],
+			modules: { public: ["parent", "parent/child"] },
+		};
+		writeFileSync(config, JSON.stringify({ go }));
+		const result = run("check", "--json");
+		const { diagnostics } = JSON.parse(result.stdout.toString());
+
+		expect(result.exitCode).toBe(1);
+		expect(diagnostics).toContainEqual(
+			expect.objectContaining({
+				language: "go",
+				file: "parent/child/init.go:3:8",
+				rule: "modules/noAncestorImport",
+				level: "error",
+				message: expect.stringContaining("parent"),
+				why: expect.stringContaining("上位"),
+			}),
+		);
+	},
+	timeout,
+);

@@ -1,5 +1,5 @@
-import type { Engine as GoEngine } from "../languages/go/config/load";
-import type { Engine } from "../languages/typescript/config/read";
+import type { Engine as GoEngine } from "../../languages/go/config/load";
+import type { Engine } from "../../languages/typescript/config/read";
 
 export function targets(names: string[]) {
 	const go = new Set<GoEngine>();

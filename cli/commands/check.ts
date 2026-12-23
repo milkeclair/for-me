@@ -2,7 +2,7 @@ import { sectionFor } from "../../config/section";
 import { createReport, type Reporter } from "../../diagnostics/report";
 import { checkGo } from "../../languages/go/check";
 import { check } from "../../languages/typescript/check";
-import { targets } from "../targets";
+import { targets } from "./targets";
 
 export function runChecks(args: string[]) {
 	const output = createReport(args.includes("--json"));

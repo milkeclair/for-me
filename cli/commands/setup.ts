@@ -2,7 +2,7 @@ import { install as installGo } from "../../languages/go/install";
 import { install } from "../../languages/typescript/install";
 import { copy } from "../installer/copy";
 import { select } from "../prompts/select";
-import { targets } from "../targets";
+import { targets } from "./targets";
 
 const engineNames = [
 	"typescript",

@@ -43,6 +43,29 @@ function encode(facts: Fact[], outputs: string[]) {
 	return input;
 }
 
+function finding(fact: Fact, { rule, message }: Result) {
+	const { file, insert, subject } = fact;
+
+	if (
+		rule === "modules/noAncestorImport" &&
+		(subject.kind === "fileImport" || subject.kind === "import")
+	) {
+		return {
+			file,
+			insert,
+			rule,
+			message: `${message} 参照先 ${subject.target || "."}`,
+		};
+	}
+
+	const label =
+		subject.kind === "packageUsage" || subject.kind === "functionUsage"
+			? `${subject.name} `
+			: "";
+
+	return { file, insert, rule, message: `${label}${message}` };
+}
+
 export function evaluate(facts: Fact[], { outputs, review, record }: Context) {
 	const input = {
 		facts: encode(facts, outputs),
@@ -76,15 +99,7 @@ export function evaluate(facts: Fact[], { outputs, review, record }: Context) {
 		record?.(analysis.boundaries);
 	}
 
-	const findings = results.map(({ id, rule, message }) => {
-		const { file, insert, subject } = facts[id];
-		const label =
-			subject.kind === "packageUsage" || subject.kind === "functionUsage"
-				? `${subject.name} `
-				: "";
-
-		return { file, insert, rule, message: `${label}${message}` };
-	});
+	const findings = results.map((result) => finding(facts[result.id], result));
 
 	return [
 		...findings,

@@ -1,5 +1,5 @@
 import { plugins } from "../../../biome-manifest.json";
-import { checks } from "../checks";
+import { checks } from "../rules/registry";
 
 export function typescriptRules() {
 	const names = new Set(["deprecated/api", ...Object.keys(checks)]);

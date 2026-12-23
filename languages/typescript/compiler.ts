@@ -1,7 +1,6 @@
 import type { Finding } from "../../diagnostics/report";
 import { evaluate } from "../../policies/evaluate";
 import type { Boundary } from "../../policies/explain";
-import { checks } from "./checks";
 import type { Settings } from "./config/load";
 import { diagnostics } from "./engines/compiler/diagnostics";
 import { collect } from "./engines/compiler/facts/collect";
@@ -9,6 +8,7 @@ import { surface } from "./engines/compiler/facts/surface";
 import { inspect } from "./engines/compiler/graph/inspect";
 import { analyze } from "./engines/compiler/program";
 import { deprecated } from "./rules/deprecated/api";
+import { checks } from "./rules/registry";
 
 export function compiler(
 	settings: Omit<Settings, "engines">,
