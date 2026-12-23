@@ -4,6 +4,19 @@ import registry
 
 open Lean
 
+private def analyze (input : Json) : Except String Json := do
+  let items ← input.getObjValAs? (Array Json) "facts"
+  let facts ← decode items
+  let surface ← input.getObjValAs? (Option Surface) "review"
+  let decisions := (surface.map reviewBoundaries).getD #[]
+  let checks := decisions.mapIdx fun index decision =>
+    Fact.mk (items.size + index) (.moduleBoundary decision)
+
+  return Json.mkObj [
+    ("diagnostics", findings (rules ++ goRules) (facts ++ checks)),
+    ("decisions", toJson decisions)
+  ]
+
 def main (args : List String) : IO Unit := do
   if args == ["--catalog"] then
     IO.println (Json.mkObj [
@@ -12,11 +25,9 @@ def main (args : List String) : IO Unit := do
     ]).compress
     return
 
-  let input ← (← IO.getStdin).readToEnd
-  let facts ← IO.ofExcept (Json.parse input >>= fromJson? >>= decode)
-
-  let diagnostics := findings (rules ++ goRules) facts
+  let input ← IO.ofExcept (Json.parse (← (← IO.getStdin).readToEnd))
   if args == ["--explain"] then
-    IO.println (Json.mkObj [("diagnostics", diagnostics), ("decisions", decisions facts)]).compress
+    IO.println (← IO.ofExcept (analyze input)).compress
   else
-    IO.println diagnostics.compress
+    let facts ← IO.ofExcept (fromJson? input >>= decode)
+    IO.println (findings (rules ++ goRules) facts).compress

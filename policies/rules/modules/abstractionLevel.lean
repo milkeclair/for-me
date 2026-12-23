@@ -1,36 +1,28 @@
-import facts.path
+import facts.tree
 
 open Lean
 
-inductive Basis where
-  | localUse | entry | group | selected | declared | missing | internalUse | restricted
-  deriving ToJson, DecidableEq
+private structure Context where
+  groups : List String
+  scopes : Scopes
+  intents : Std.HashMap String Intent
 
-private def crosses (source target : List String) : Bool :=
-  let (fromPath, toPath) := diverge source target
-  !fromPath.isEmpty && !toPath.isEmpty
-
-private def leavesOwner (target source : List String) (scope : Selection) : Bool :=
-  let parent := parts scope.root
-  let owner := target.take (parent.length + 1)
-  !owner.isPrefixOf source
-
--- 呼び出し回数や利用元の数で、内部関数を独立した操作に昇格させない。
-private def automatic (op : Operation) (caller : String) : Basis := Id.run do
-  let source := parts caller
-  let target := parts op.target
+private def automatic (context : Context) (op : Operation) (caller : String) : Basis := Id.run do
+  let source := directoryOf caller
+  let target := directoryOf op.location
   if target.isPrefixOf source then return .localUse
 
-  if !op.allowed then return .restricted
+  let intent := context.intents[directoryName target]?
+  if let some api := intent.bind (·.api) then
+    if !api.contains op.name then return .restricted
 
-  -- 登録先のうち、利用元が外側にある最も近い境界を使う。
-  if let some scope := op.selections.find? (leavesOwner target source) then
-    return if scope.exposed then .selected else .internalUse
+  if let some exposed := nearestScope context.scopes source target then
+    return if exposed.contains op.location then .selected else .internalUse
 
-  if !crosses source target then return .localUse
+  if source.isPrefixOf target then return .localUse
   if op.entry then return .entry
 
-  if let some root := boundary op.groups target then
+  if let some root := boundary context.groups target then
     if target.length == root.length + 1 then return .group
 
   return .missing
@@ -40,25 +32,68 @@ private def explain (basis : Basis) (hasReason : Bool) : Basis :=
   | .missing => if hasReason then .declared else .missing
   | other => other
 
-private def classify (op : Operation) (caller : String) :=
-  explain (automatic op caller) op.hasReason
+private def exposure (context : Context) (op : Operation) : Exposure :=
+  let target := directoryOf op.location
+  let hasReason := context.intents.contains (directoryName target)
+  let users := op.users.filterMap fun caller => do
+    guard (directoryOf caller != target)
+    let basis := explain (automatic context op caller) hasReason
+    return ⟨caller, basis⟩
 
-def Basis.isError : Basis → Bool
-  | .internalUse | .restricted | .missing => true
-  | _ => false
+  ⟨op.name, op.location, users⟩
 
-def operationBases (op : Operation) := op.sources.map (classify op)
+private def restrictions (intent : Intent) (functions : Array Exposure) : Array String := Id.run do
+  if functions.isEmpty then
+    return #["本番の公開関数がありません。ディレクトリまたは不要になった設定を確認してください。"]
+
+  if let some api := intent.api then
+    return api.toArray.filterMap fun name =>
+      if (functions.filter (·.name == name)).size != 1 then
+        some s!"api の {name} を一意に解決できません。"
+      else none
+
+  if functions.any (fun fn => fn.users.any (·.basis == .declared)) then return #[]
+  return #["設計意図が必要な参照がありません。不要な設定を削除してください。"]
+
+private def problems (intent : Option Intent) (functions : Array Exposure) : Array String := Id.run do
+  let mut errors := (intent.map (restrictions · functions)).getD #[]
+  let reasons := functions.flatMap fun fn => fn.users.map (·.basis)
+
+  if reasons.contains .internalUse then
+    errors := errors.push "独立して選択される操作を経由せず、その内部実装を参照しています。"
+  if reasons.contains .restricted then
+    errors := errors.push "api の公開範囲外から関数を利用しています。"
+  if reasons.contains .missing then
+    errors := errors.push "分離の根拠が不足しています。利用元にまとめるか、modules.boundaries に why を指定してください。"
+
+  return errors
+
+def reviewBoundaries (surface : Surface) : Array BoundaryDecision := Id.run do
+  let scopes := dispatchScopes surface.selectors
+  let intents := Std.HashMap.ofList (surface.intents.toList.map fun item => (item.directory, item))
+  let context : Context := ⟨surface.groups, scopes, intents⟩
+  let mut directories := surface.intents.map (·.directory)
+  let mut grouped : Std.HashMap String (Array Exposure) := {}
+
+  for op in surface.functions do
+    let directory := directoryName (directoryOf op.location)
+    if !grouped.contains directory && !intents.contains directory then
+      directories := directories.push directory
+
+    let functions := grouped.getD directory #[]
+    grouped := grouped.insert directory (functions.push (exposure context op))
+
+  return directories.filterMap fun directory => do
+    let functions := grouped.getD directory #[]
+    let intent := intents[directory]?
+    guard (intent.isSome || functions.any (fun fn => !fn.users.isEmpty))
+    return ⟨directory, functions, problems intent functions⟩
 
 def abstractionLevel : Rule :=
   ⟨"modules/abstractionLevel", "モジュールの境界を確認してください。",
    selectFacts fun
-    | .operation op => (operationBases op).any Basis.isError
+    | .moduleBoundary decision => !decision.errors.isEmpty
     | _ => false⟩
-
-def decisions (facts : Array Fact) : Json :=
-  Json.arr <| facts.filterMap fun fact => do
-    let .operation op := fact.subject | none
-    return Json.mkObj [("id", toJson fact.id), ("bases", toJson (operationBases op))]
 
 theorem reason_preserves_violation (basis : Basis) (hasReason : Bool)
     (violation : basis ∈ [Basis.internalUse, .restricted]) :

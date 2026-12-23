@@ -1,0 +1,43 @@
+import Lean.Data.Json
+
+open Lean
+
+structure Operation where
+  name : String
+  location : String
+  entry : Bool
+  users : Array String
+  deriving FromJson
+
+structure Intent where
+  directory : String
+  api : Option (List String)
+  deriving FromJson
+
+structure Surface where
+  functions : Array Operation
+  selectors : Array (List String)
+  groups : List String
+  intents : Array Intent
+  deriving FromJson
+
+inductive Basis where
+  | localUse | entry | group | selected | declared | missing | internalUse | restricted
+  deriving ToJson, DecidableEq
+
+structure Reference where
+  location : String
+  basis : Basis
+  deriving ToJson
+
+structure Exposure where
+  name : String
+  location : String
+  users : Array Reference
+  deriving ToJson
+
+structure BoundaryDecision where
+  directory : String
+  functions : Array Exposure
+  errors : Array String
+  deriving ToJson

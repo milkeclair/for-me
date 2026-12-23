@@ -1,4 +1,4 @@
-import Lean.Data.Json
+import facts.surface
 
 open Lean
 
@@ -83,23 +83,8 @@ structure FunctionUsage where
   exported : Bool
   deriving FromJson
 
-structure Selection where
-  root : String
-  exposed : Bool
-  deriving FromJson
-
-structure Operation where
-  target : String
-  sources : List String
-  groups : List String
-  selections : List Selection
-  entry : Bool
-  allowed : Bool
-  hasReason : Bool
-  deriving FromJson
-
 inductive Subject where
-  | operation (info : Operation)
+  | moduleBoundary (decision : BoundaryDecision)
   | packageUsage (info : PackageUsage)
   | functionUsage (info : FunctionUsage)
   | file (size : FileSize)

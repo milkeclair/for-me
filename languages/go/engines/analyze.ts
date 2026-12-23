@@ -2,9 +2,8 @@ import type { Finding } from "../../../diagnostics/report";
 import { evaluate } from "../../../policies/evaluate";
 import type { Boundary } from "../../../policies/explain";
 import { generated } from "../../../policies/generated";
-import type { Review } from "../../../policies/operations";
 import type { Fact } from "../../../policies/subject";
-import type { Surface } from "../../../policies/surface";
+import type { Review, Surface } from "../../../policies/surface";
 import type { load } from "../config/load";
 import { invoke } from "./invoke";
 

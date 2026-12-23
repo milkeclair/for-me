@@ -2,8 +2,8 @@ import { execFileSync } from "node:child_process";
 import { executable } from "../runtime/executable";
 import { type Boundary, type Decision, explain } from "./explain";
 import { generated } from "./generated";
-import { operations, type Review } from "./operations";
 import type { Fact } from "./subject";
+import { encodeReview, type Review } from "./surface";
 
 interface Result {
 	id: number;
@@ -34,13 +34,10 @@ function encode(facts: Fact[], outputs: string[]) {
 }
 
 export function evaluate(facts: Fact[], { outputs, review, record }: Context) {
-	const subjects = review ? operations(review) : [];
-	const input: object[] = encode(facts, outputs);
-
-	for (const subject of subjects) {
-		input.push({ ...subject, id: input.length, sourceGenerated: false });
-	}
-
+	const input = {
+		facts: encode(facts, outputs),
+		review: review ? encodeReview(review) : null,
+	};
 	const output = execFileSync(executable("policies"), ["--explain"], {
 		input: JSON.stringify(input),
 		encoding: "utf8",
@@ -55,13 +52,11 @@ export function evaluate(facts: Fact[], { outputs, review, record }: Context) {
 	const analysis = review
 		? explain(review, {
 				decisions,
-				subjects,
 				failed: new Set(
 					diagnostics
 						.filter((item) => item.rule === "modules/abstractionLevel")
-						.map((item) => item.id),
+						.map((item) => item.id - facts.length),
 				),
-				offset: facts.length,
 			})
 		: undefined;
 
