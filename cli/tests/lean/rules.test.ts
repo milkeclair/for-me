@@ -82,7 +82,12 @@ theorem branches (n : Nat) : n = n := by
 def count (n : Nat) : Nat := Id.run do
   let next := n+1
   if n == 0 then return next
-  let value := next + n
+  let a := next + n
+  let b := a + n
+  let c := b + n
+  let d := c + n
+  let e := d + n
+  let value := e + n
   return value
 `.replaceAll("\n", "\r\n");
 
@@ -108,6 +113,7 @@ def count (n : Nat) : Nat := Id.run do
 			expect(fixed).toContain("\r\n\r\n  exact");
 			expect(fixed).toContain("\r\n\r\n  | succ");
 			expect(fixed).toContain("\r\n\r\n  if");
+			expect(fixed).toContain("\r\n\r\n  let value");
 			expect(fixed).not.toContain("\r\n\r\n\r\n");
 			expect(inspect()).toEqual(issues);
 			expect(readFileSync(file, "utf8")).toBe(fixed);

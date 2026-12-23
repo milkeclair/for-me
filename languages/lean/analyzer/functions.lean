@@ -27,6 +27,7 @@ def selections (cmd : Syntax) (targets : Array String) : Array String := Id.run 
   let some choice := cmd.find? (·.isOfKind `Lean.Parser.Term.match) | return #[]
   let some discr := choice.find? (·.isOfKind `Lean.Parser.Term.matchDiscr) | return #[]
   let name := discr[1]
+
   if !name.isIdent || !(explicitNames cmd).any (·.getId == name.getId) then return #[]
 
   let mut result := #[]
@@ -34,6 +35,7 @@ def selections (cmd : Syntax) (targets : Array String) : Array String := Id.run 
   for branch in choice[5][0].getArgs do
     let rhs := branch[3]
     let head := if rhs.isOfKind ``Parser.Term.app then rhs[0] else rhs
+
     if !head.isIdent then return #[]
 
     let candidates := targets.toList.filter fun target =>
