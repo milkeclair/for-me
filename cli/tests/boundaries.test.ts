@@ -103,22 +103,28 @@ test("既存の公開宣言を使い、明示したAPIの範囲外への参照�
 
 test("引数で選択される操作間の参照は許可し、内部処理の直呼びをwhyで上書きできない", () => {
 	const handlers = {
-		"main.ts":
-			'import {start} from "./session/open";import {end} from "./account/stop";const actions={start,end};function dispatch(key:keyof typeof actions){actions[key]()}dispatch("start");',
-		"session/open.ts":
+		"main.ts": 'import {dispatch} from "./auth/router";dispatch("start");',
+		"auth/router.ts":
+			'import {start} from "./session/open";import {end} from "./account/stop";const actions={start,end};export function dispatch(key:keyof typeof actions){actions[key]()}',
+		"auth/session/open.ts":
 			'import {end} from "../account/stop";export function start(){end()}',
-		"account/stop.ts": "export function end(){}",
+		"auth/account/stop.ts": "export function end(){}",
 	};
 	const valid = check(handlers);
 	expect(valid.code, JSON.stringify(valid.diagnostics)).toBe(0);
 	expect(JSON.stringify(valid.boundaries)).toContain("selected");
+
+	// 共通親の外からの直接参照にも同じ公開範囲を適用する。
 	const illegal = check(
 		{
 			...handlers,
-			"main.ts": `${handlers["main.ts"]}import {raw} from "./account/internal";raw();`,
-			"account/internal.ts": "export function raw(){}",
+			"main.ts": `${handlers["main.ts"]}import {raw} from "./auth/account/internal";raw();`,
+			"auth/account/internal.ts": "export function raw(){}",
 		},
-		{ boundaries: { account: { why, api: ["end", "raw"] } } },
+		{
+			groups: ["auth"],
+			boundaries: { "auth/account": { why, api: ["end", "raw"] } },
+		},
 	);
 	expect(illegal.code).toBe(1);
 	expect(JSON.stringify(illegal.boundaries)).toContain("internalUse");
