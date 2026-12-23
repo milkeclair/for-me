@@ -34,6 +34,9 @@
 				"tooling/policies": {
 					"why": "GoとTypeScriptの解析結果を同じ規約で評価し、言語ごとの判定差を防ぐ。"
 				},
+				"languages/lean": {
+					"why": "Lean のモジュール探索と Lake の診断処理を CLI から切り離し、Lean を導入したプロジェクトだけで実行するため。"
+				},
 				"languages/go": {
 					"why": "Go固有の導入とチェックをCLIの言語選択から切り離し、TypeScriptの環境を必要としないようにする。",
 					"entry": ["checkGo", "install"],

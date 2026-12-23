@@ -2,12 +2,17 @@ import type { Engine as GoEngine } from "../../languages/go/config/load";
 import type { Engine } from "../../languages/typescript/config/read";
 
 export function targets(names: string[]) {
+	const lean = new Set<string>();
 	const go = new Set<GoEngine>();
 	const typescript = new Set<Engine>();
 	const templates = new Set<string>();
 
 	for (const name of names) {
 		switch (name) {
+			case "lean":
+			case "lean/lake":
+				lean.add("lake");
+				break;
 			case "github":
 				templates.add("github/pr");
 				templates.add("github/issue");
@@ -43,6 +48,7 @@ export function targets(names: string[]) {
 	}
 
 	return {
+		lean: lean.size > 0,
 		go: [...go],
 		typescript: [...typescript],
 		templates: [...templates],

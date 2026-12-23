@@ -1,4 +1,5 @@
 import { checkGo } from "../../languages/go/check";
+import { checkLean } from "../../languages/lean/check";
 import { check } from "../../languages/typescript/check";
 import { sectionFor } from "../../tooling/config/section";
 import { createReport, type Reporter } from "../../tooling/diagnostics/report";
@@ -22,22 +23,27 @@ export function runChecks(args: string[]) {
 	}
 }
 
+function defaultTypescript(config: Record<string, unknown>) {
+	return (
+		config.typescript !== undefined ||
+		(config.go === undefined && config.lean === undefined)
+	);
+}
+
 function inspect(args: string[], output: Reporter) {
 	const write = args.includes("--write");
 	const names = args.filter((arg) => arg !== "--write");
-	const { typescript, templates, go } = targets(names);
+	const { typescript, templates, go, lean } = targets(names);
 
 	if (templates.length) {
-		throw Error("check の対象は typescript と go の検査エンジンです。");
+		throw Error("check の対象は typescript・go・lean の検査エンジンです。");
 	}
 
 	const { config } = sectionFor("go");
 
 	const useDefaults = names.length === 0;
-	const defaultTypescript =
-		useDefaults && (config.typescript !== undefined || config.go === undefined);
 
-	if (typescript.length || defaultTypescript) {
+	if (typescript.length || (useDefaults && defaultTypescript(config))) {
 		check({
 			output,
 			write,
@@ -47,5 +53,9 @@ function inspect(args: string[], output: Reporter) {
 
 	if (go.length || (useDefaults && config.go)) {
 		checkGo({ output, write, engines: names.includes("go") ? [] : go });
+	}
+
+	if (lean || (useDefaults && config.lean)) {
+		checkLean(output);
 	}
 }
