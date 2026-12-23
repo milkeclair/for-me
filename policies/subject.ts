@@ -9,7 +9,7 @@ type FunctionInfo = {
 };
 
 type Dependency = {
-	kind: "import";
+	kind: "import" | "fileImport";
 	source: string;
 	target: string;
 	groups: string[];
@@ -20,6 +20,7 @@ type Dependency = {
 
 type Helper = {
 	kind: "helper";
+	scope?: { file: string; consumer: string; groups: string[] };
 	lines: number;
 	statements: number;
 	consumers: number;

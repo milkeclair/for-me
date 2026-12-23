@@ -1,7 +1,6 @@
 import type { Finding } from "../../diagnostics/report";
 import type { Graph } from "./engines/compiler/graph/inspect";
 import { groupedFunctions } from "./rules/exports/groupedFunctions";
-import { noCycle } from "./rules/modules/noCycle";
 import { typeOnlyContract } from "./rules/modules/typeOnlyContract";
 import { hookAlias } from "./rules/naming/hookAlias";
 import { inlineProps } from "./rules/react/inlineProps";
@@ -20,7 +19,6 @@ export const checks: Record<string, (graph: Graph) => Finding[]> = {
 	"react/inlineProps": inlineProps,
 	"types/duplicateShape": duplicateShape,
 	"types/overlappingShape": overlappingShape,
-	"modules/noCycle": noCycle,
 	"modules/typeOnlyContract": typeOnlyContract,
 	"unused/files": unusedFiles,
 	"unused/exports": unusedExports,

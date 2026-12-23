@@ -11,6 +11,16 @@ interface Result {
 	message: string;
 }
 
+function cycleFinding(path: string[]) {
+	const sources = path.slice(0, -1);
+
+	return {
+		file: path[0],
+		rule: "modules/noCycle",
+		message: `${path.join(" → ")} の循環依存があります。参照元 ${sources.join(", ")}`,
+	};
+}
+
 const maxBuffer = 67_108_864;
 
 interface Context {
@@ -46,7 +56,9 @@ export function evaluate(facts: Fact[], { outputs, review, record }: Context) {
 	const {
 		diagnostics,
 		decisions,
-	}: { diagnostics: Result[]; decisions: Decision[] } = JSON.parse(output);
+		fileCycles,
+	}: { diagnostics: Result[]; decisions: Decision[]; fileCycles: string[][] } =
+		JSON.parse(output);
 	const results = diagnostics.filter((issue) => issue.id < facts.length);
 
 	const analysis = review
@@ -74,5 +86,9 @@ export function evaluate(facts: Fact[], { outputs, review, record }: Context) {
 		return { file, insert, rule, message: `${label}${message}` };
 	});
 
-	return [...findings, ...(analysis?.findings ?? [])];
+	return [
+		...findings,
+		...(analysis?.findings ?? []),
+		...fileCycles.map(cycleFinding),
+	];
 }
