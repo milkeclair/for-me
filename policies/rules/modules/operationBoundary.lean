@@ -1,8 +1,9 @@
-import facts.tree
+import rules.modules.visibility
 
 open Lean
 
 private structure Context where
+  view : Visibility.View
   groups : List String
   scopes : Scopes
   intents : Std.HashMap String Intent
@@ -14,8 +15,9 @@ private def automatic (context : Context) (op : Operation) (caller : String) : B
 
   let intent := context.intents[directoryName target]?
   if let some api := intent.bind (·.api) then
-    if !api.contains op.name then return .restricted
+    if !api.any (matchesName ⟨op.name, op.location⟩) then return .restricted
 
+  if Visibility.includes context.view.aliases caller op.location then return .entry
   if let some exposed := nearestScope context.scopes source target then
     return if exposed.contains op.location then .selected else .internalUse
 
@@ -37,20 +39,16 @@ private def exposure (context : Context) (op : Operation) : Exposure :=
   let hasReason := context.intents.contains (directoryName target)
   let users := op.users.filterMap fun caller => do
     guard (directoryOf caller != target)
+    guard (!Visibility.includes context.view.blocked caller op.location)
     let basis := explain (automatic context op caller) hasReason
     return ⟨caller, basis⟩
 
   ⟨op.name, op.location, users⟩
 
 private def restrictions (intent : Intent) (functions : Array Exposure) : Array String := Id.run do
+  if intent.kind.isSome || intent.entry.isSome || intent.api.isSome then return #[]
   if functions.isEmpty then
     return #["本番の公開関数がありません。ディレクトリまたは不要になった設定を確認してください。"]
-
-  if let some api := intent.api then
-    return api.toArray.filterMap fun name =>
-      if (functions.filter (·.name == name)).size != 1 then
-        some s!"api の {name} を一意に解決できません。"
-      else none
 
   if functions.any (fun fn => fn.users.any (·.basis == .declared)) then return #[]
   return #["設計意図が必要な参照がありません。不要な設定を削除してください。"]
@@ -68,14 +66,14 @@ private def problems (intent : Option Intent) (functions : Array Exposure) : Arr
 
   return errors
 
-def reviewBoundaries (surface : Surface) : Array BoundaryDecision := Id.run do
-  let scopes := dispatchScopes surface.selectors
+def reviewBoundaries (surface : Surface) (view : Visibility.View) : Array BoundaryDecision := Id.run do
+  let scopes := dispatchScopes surface.declarations.selectors
   let intents := Std.HashMap.ofList (surface.intents.toList.map fun item => (item.directory, item))
-  let context : Context := ⟨surface.groups, scopes, intents⟩
+  let context : Context := ⟨view, surface.groups, scopes, intents⟩
   let mut directories := surface.intents.map (·.directory)
   let mut grouped : Std.HashMap String (Array Exposure) := {}
 
-  for op in surface.functions do
+  for op in surface.declarations.functions do
     let directory := directoryName (directoryOf op.location)
     if !grouped.contains directory && !intents.contains directory then
       directories := directories.push directory

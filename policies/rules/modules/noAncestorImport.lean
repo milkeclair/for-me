@@ -1,7 +1,7 @@
 import facts.tree
 
 -- ディレクトリ単位で比較し、auth と author のような前方一致を除く。
-private def importsAncestor (source target : Directory) : Bool :=
+def importsAncestor (source target : Directory) : Bool :=
   target.length < source.length && target.isPrefixOf source
 
 def noAncestorImport : Rule :=

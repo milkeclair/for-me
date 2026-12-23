@@ -1,3 +1,4 @@
+import rules.modules.directoryLevel
 import rules.files.lineCount
 import rules.functions.parameterObject
 import rules.functions.booleanArgument
@@ -30,6 +31,7 @@ def rules : List Rule := [
   excessiveInput,
   singleConsumer,
   operationBoundary,
+  directoryLevel,
   vagueName,
   wordCount,
   duplicateImplementation,

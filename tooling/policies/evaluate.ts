@@ -1,5 +1,7 @@
 import { execFileSync } from "node:child_process";
+import { closeSync, openSync, unlinkSync } from "node:fs";
 import { executable } from "../runtime/executable";
+import { temporary } from "../runtime/temporary";
 import { type Boundary, type Decision, explain } from "./explain";
 import { generated } from "./generated";
 import type { Fact } from "./subject";
@@ -66,22 +68,49 @@ function finding(fact: Fact, { rule, message }: Result) {
 	return { file, insert, rule, message: `${label}${message}` };
 }
 
+function invoke(input: string) {
+	const binary = executable("policies");
+	const args = ["--explain"];
+
+	if (process.platform !== "darwin") {
+		return execFileSync(binary, args, { input, encoding: "utf8", maxBuffer });
+	}
+
+	// macOS では大きな入力を同期パイプで渡すと送受信が互いに待つ場合がある。
+	return temporary({ file: "review.json", content: input }, (path) => {
+		const fd = openSync(path, "r");
+
+		try {
+			unlinkSync(path);
+
+			return execFileSync(binary, args, {
+				stdio: [fd, "pipe", "pipe"],
+				encoding: "utf8",
+				maxBuffer,
+			});
+		} finally {
+			closeSync(fd);
+		}
+	});
+}
+
 export function evaluate(facts: Fact[], { outputs, review, record }: Context) {
 	const input = {
 		facts: encode(facts, outputs),
 		review: review ? encodeReview(review) : null,
 	};
-	const output = execFileSync(executable("policies"), ["--explain"], {
-		input: JSON.stringify(input),
-		encoding: "utf8",
-		maxBuffer,
-	});
+	const output = invoke(JSON.stringify(input));
 	const {
 		diagnostics,
 		decisions,
+		layout,
 		fileCycles,
-	}: { diagnostics: Result[]; decisions: Decision[]; fileCycles: string[][] } =
-		JSON.parse(output);
+	}: {
+		diagnostics: Result[];
+		layout: Decision[];
+		decisions: Decision[];
+		fileCycles: string[][];
+	} = JSON.parse(output);
 	const results = diagnostics.filter((issue) => issue.id < facts.length);
 
 	const analysis = review
@@ -103,6 +132,11 @@ export function evaluate(facts: Fact[], { outputs, review, record }: Context) {
 
 	return [
 		...findings,
+		...layout.map(({ directory, errors }) => ({
+			rule: "modules/directoryLevel",
+			file: directory,
+			message: errors.join("\n  "),
+		})),
 		...(analysis?.findings ?? []),
 		...fileCycles.map(cycleFinding),
 	];

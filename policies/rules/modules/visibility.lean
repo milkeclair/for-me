@@ -1,0 +1,91 @@
+import rules.modules.privateImport
+import rules.modules.noAncestorImport
+
+namespace Visibility
+
+abbrev Routes := Std.HashSet (String × String)
+
+structure View where
+  facts : Array Fact
+  blocked : Routes
+  aliases : Routes
+
+private def route (edge : Dependency) : String × String :=
+  match edge.files with
+  | some link => (link.source, link.target)
+  | none => (directoryName (parts edge.source), directoryName (parts edge.target))
+
+def includes (routes : Routes) (caller target : String) : Bool :=
+  routes.contains (sourcePath caller, sourcePath target) ||
+  routes.contains (directoryName (directoryOf caller), directoryName (directoryOf target))
+
+-- 実装や再公開を持つ親を越えて内部ファイルを直接参照することはできない。
+private def transparent (walls : Std.HashSet Directory) (edge : Dependency) : Bool :=
+  let target := parts edge.target
+  let root := commonParent (parts edge.source) target
+  (boundary edge.groups target).isNone &&
+    !(List.range target.length).any (fun depth => depth > root.length && walls.contains (target.take depth))
+
+private def forwarded (files : Array SourceUnit) : Std.HashMap String (Array String) := Id.run do
+  let mut table : Std.HashMap String (Array String) := {}
+  for file in files do
+    let origins := file.exports.filterMap fun item =>
+      let origin := sourcePath item.location
+      if origin == file.path then none else some origin
+    table := table.insert file.path origins
+  return table
+
+def resolve (surface : Surface) (facts : Array Fact) : View := Id.run do
+  let walls := surface.declarations.files.foldl (fun set file =>
+    if file.body || !file.exports.isEmpty then set.insert (directoryOf file.path) else set)
+    (Std.HashSet.ofList (surface.declarations.inactive.toList.map directoryOf))
+  let publicFiles := surface.declarations.files.foldl (fun set file =>
+    if file.exports.isEmpty then set else set.insert file.path) (∅ : Std.HashSet String)
+  let aliases := forwarded surface.declarations.files
+  let mut result : View := ⟨#[], {}, {}⟩
+  for fact in facts do
+    let .dependency edge := fact.subject |
+      result := {result with facts := result.facts.push fact}
+      continue
+    let up := importsAncestor (parts edge.source) (parts edge.target)
+    let exposed := edge.typeOnly || edge.files.all (fun link => publicFiles.contains link.target)
+    let pass := up || (exposed && transparent walls edge)
+    let visible := if pass then {edge.visibility with declared := true} else edge.visibility
+    let resolved := {edge with visibility := visible}
+    let key := route edge
+    result := {result with facts := result.facts.push ⟨fact.id, .dependency resolved⟩}
+    if up || hidden resolved then
+      result := {result with blocked := result.blocked.insert key}
+    else
+      for origin in aliases.getD key.2 #[] do
+        result := {result with aliases := result.aliases.insert (key.1, origin)}
+  return result
+
+end Visibility
+
+-- 禁止された参照だけで到達する子は兄弟の数にも含めない。
+def Visibility.reachable (files : Array SourceUnit) (view : Visibility.View) : Array SourceUnit := Id.run do
+  if view.blocked.isEmpty then return files
+  let mut live : Std.HashSet String := {}
+  for file in files do
+    if file.root then
+      live := (live.insert file.path).insert (directoryName (directoryOf file.path))
+  let mut links : Std.HashMap String (List String) := {}
+  for fact in view.facts do
+    let .dependency edge := fact.subject | continue
+    if edge.typeOnly || edge.test then continue
+    let (source, target) := Visibility.route edge
+    if !view.blocked.contains (source, target) then
+      links := links.insert source (target :: links.getD source [])
+  let mut pending := live.toList
+  for _ in [:links.size + 1] do
+    if pending.isEmpty then break
+    let batch := pending
+    pending := []
+    for source in batch do
+      for target in links.getD source [] do
+        if live.contains target then continue
+        live := live.insert target
+        pending := target :: pending
+  return files.filter fun file =>
+    live.contains file.path || live.contains (directoryName (directoryOf file.path))

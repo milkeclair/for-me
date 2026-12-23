@@ -9,13 +9,18 @@ private def analyze (input : Json) : Except String Json := do
   let items ← input.getObjValAs? (Array Json) "facts"
   let facts ← decode items
   let surface ← input.getObjValAs? (Option Surface) "review"
-  let decisions := (surface.map reviewBoundaries).getD #[]
+  let view := (surface.map (Visibility.resolve · facts)).getD ⟨facts, {}, {}⟩
+  let decisions := (surface.map (reviewBoundaries · view)).getD #[]
+  let layout := (surface.map fun data => reviewLayout (Layout.index data view decisions)).getD #[]
+  let issues := layout.mapIdx fun index issue =>
+    Fact.mk (items.size + decisions.size + index) (.directoryIssue issue)
   let checks := decisions.mapIdx fun index decision =>
     Fact.mk (items.size + index) (.moduleBoundary decision)
 
   return Json.mkObj [
-    ("diagnostics", findings (rules ++ goRules) (facts ++ checks)),
+    ("diagnostics", findings (rules ++ goRules) (view.facts ++ checks ++ issues)),
     ("fileCycles", toJson (fileCycles facts)),
+    ("layout", toJson layout),
     ("decisions", toJson decisions)
   ]
 

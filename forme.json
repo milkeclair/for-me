@@ -35,13 +35,22 @@
 					"why": "GoとTypeScriptの解析結果を同じ規約で評価し、言語ごとの判定差を防ぐ。"
 				},
 				"languages/go": {
-					"why": "Go固有の導入とチェックをCLIの言語選択から切り離し、TypeScriptの環境を必要としないようにする。"
+					"why": "Go固有の導入とチェックをCLIの言語選択から切り離し、TypeScriptの環境を必要としないようにする。",
+					"entry": ["checkGo", "install"],
+					"kind": "unit"
 				},
 				"languages/typescript": {
-					"why": "TypeScript固有の依存解決や設定統合を、他言語にも使うCLIから切り離す。"
+					"why": "TypeScript固有の依存解決や設定統合を、他言語にも使うCLIから切り離す。",
+					"entry": ["check", "install"],
+					"kind": "unit"
 				},
 				"languages/typescript/engines/compiler": {
-					"why": "コンパイラの診断形式に依存する変換を集約し、個別規約からも同じ位置表現を使うため。"
+					"why": "コンパイラの診断形式に依存する変換を集約し、個別規約からも同じ位置表現を使うため。",
+					"kind": "unit"
+				},
+				"languages/typescript/engines": {
+					"kind": "unit",
+					"why": "Biome とコンパイラの診断と自動修正を一度の検査として実行するため。"
 				}
 			}
 		}
@@ -55,6 +64,10 @@
 				},
 				"rules": {
 					"why": "パッケージの読み込み順や入出力から、Go固有の検査と共通規約のための解析を切り離す。"
+				},
+				"engines": {
+					"why": "本番コードの解析は Run から開始し、HTTP 応答の検証を独立して呼び出せるようにする。",
+					"entry": ["Run"]
 				}
 			}
 		}
