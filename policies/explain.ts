@@ -1,6 +1,6 @@
 import { posix } from "node:path";
 import type { Intent } from "../config/intent";
-import type { Review } from "./operations";
+import type { Review } from "./surface";
 
 type Basis =
 	| "localUse"
@@ -11,11 +11,6 @@ type Basis =
 	| "missing"
 	| "restricted"
 	| "internalUse";
-
-export interface Decision {
-	id: number;
-	bases: Basis[];
-}
 
 interface Reference {
 	location: string;
@@ -34,37 +29,10 @@ export interface Boundary {
 	functions: Exposure[];
 }
 
-function restrictions(boundary: Boundary) {
-	const { functions, intent } = boundary;
-	const errors = [];
-
-	if (intent && !functions.length) {
-		return [
-			"本番の公開関数がありません。ディレクトリまたは不要になった設定を確認してください。",
-		];
-	}
-
-	for (const name of intent?.api ?? []) {
-		if (functions.filter((fn) => fn.name === name).length !== 1) {
-			errors.push(`api の ${name} を一意に解決できません。`);
-		}
-	}
-
-	const users = functions.flatMap((fn) => fn.users);
-
-	if (
-		intent &&
-		!users.some(
-			(user) => user.basis === "declared" || user.basis === "restricted",
-		) &&
-		intent.api === undefined
-	) {
-		errors.push(
-			"設計意図が必要な参照がありません。不要な設定を削除してください。",
-		);
-	}
-
-	return errors;
+export interface Decision {
+	directory: string;
+	functions: Exposure[];
+	errors: string[];
 }
 
 function describe(fn: Exposure) {
@@ -84,37 +52,7 @@ function describe(fn: Exposure) {
 	];
 }
 
-function describeBoundary(boundary: Boundary, hasViolation: boolean) {
-	const errors = restrictions(boundary);
-
-	if (!hasViolation && !errors.length) {
-		return [];
-	}
-
-	const reasons = new Set(
-		boundary.functions.flatMap((fn) => fn.users.map((user) => user.basis)),
-	);
-
-	if (reasons.has("internalUse")) {
-		errors.push(
-			"独立して選択される操作を経由せず、その内部実装を参照しています。",
-		);
-	}
-
-	if (reasons.has("restricted")) {
-		errors.push("api の公開範囲外から関数を利用しています。");
-	}
-
-	if (reasons.has("missing")) {
-		errors.push(
-			"分離の根拠が不足しています。利用元にまとめるか、modules.boundaries に why を指定してください。",
-		);
-	}
-
-	if (!errors.length) {
-		throw Error("境界違反の判定根拠を取得できません。");
-	}
-
+function describeBoundary(boundary: Boundary, errors: string[]) {
 	const consumers = new Set(
 		boundary.functions.flatMap((fn) =>
 			fn.users.map((user) =>
@@ -140,55 +78,26 @@ function describeBoundary(boundary: Boundary, hasViolation: boolean) {
 
 export function explain(
 	review: Review,
-	results: {
-		decisions: Decision[];
-		subjects: { target: string; sources: string[] }[];
-		offset: number;
-		failed: Set<number>;
-	},
+	results: { decisions: Decision[]; failed: Set<number> },
 ) {
-	const grouped = new Map<string, Boundary>();
-	const violations = new Set<string>();
+	const boundaries: Boundary[] = [];
+	const findings = [];
 
-	for (const [directory, intent] of review.intents) {
-		grouped.set(directory, { directory, intent, functions: [] });
-	}
-
-	for (const { id, bases } of results.decisions) {
-		const index = id - results.offset;
-		const { target: directory, sources } = results.subjects[index];
-		const { name, location, users } = review.surface.functions[index];
-
-		if (results.failed.has(id)) {
-			violations.add(directory);
-		}
-
-		const group = grouped.get(directory) ?? {
+	for (const [
+		index,
+		{ directory, functions, errors },
+	] of results.decisions.entries()) {
+		const boundary = {
 			directory,
-			intent: null,
-			functions: [],
+			functions,
+			intent: review.intents.get(directory) ?? null,
 		};
+		boundaries.push(boundary);
 
-		group.functions.push({
-			name,
-			location,
-			users: users.flatMap((position, index) =>
-				sources[index] === directory
-					? []
-					: [{ location: position, basis: bases[index] }],
-			),
-		});
-		grouped.set(directory, group);
+		if (results.failed.has(index)) {
+			findings.push(...describeBoundary(boundary, errors));
+		}
 	}
 
-	const boundaries = [...grouped.values()].filter(
-		(group) => group.intent || group.functions.some((fn) => fn.users.length),
-	);
-
-	return {
-		boundaries,
-		findings: boundaries.flatMap((item) =>
-			describeBoundary(item, violations.has(item.directory)),
-		),
-	};
+	return { boundaries, findings };
 }
