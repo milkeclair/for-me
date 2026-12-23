@@ -9,6 +9,7 @@ export interface Operation {
 }
 
 export interface Surface {
+	files: SourceUnit[];
 	functions: Operation[];
 	selectors: string[][];
 }
@@ -31,4 +32,12 @@ export function encodeReview(review: Review) {
 			api: intent.api ?? null,
 		})),
 	};
+}
+
+export interface SourceUnit {
+	path: string;
+	root: boolean;
+	body: boolean;
+	exports: { name: string; location: string }[];
+	links: { owner: string; target: string; use: string }[];
 }
