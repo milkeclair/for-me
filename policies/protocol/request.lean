@@ -1,3 +1,4 @@
+import facts.tree
 import facts.scope
 
 open Lean
@@ -14,6 +15,13 @@ private def decodeSubject (item : Json) : Except String Subject := do
   | "shape" => return .shape (← fromJson? item)
   | "forward" => return .forward (← fromJson? item)
   | "import" => return .dependency (← fromJson? item)
+  | "fileImport" =>
+    let edge : Dependency ← fromJson? item
+    let files : FileLink := ⟨edge.source, edge.target⟩
+    return .dependency { edge with
+      files := some files
+      source := directoryName (directoryOf files.source)
+      target := directoryName (directoryOf files.target) }
   | "helper" => return .helper (← fromJson? item)
   | kind => throw s!"未知の判定対象です: {kind}"
 

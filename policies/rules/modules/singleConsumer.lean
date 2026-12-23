@@ -1,9 +1,22 @@
+import facts.tree
 import rules.files.lineCount
 
 private def maxHelperLines := 20
 private def maxStatements := 3
 
+private def sameOwner (scope : HelperScope) : Bool := Id.run do
+  if scope.groups.isEmpty then return true
+
+  let source := directoryOf scope.file
+  let target := directoryOf scope.consumer
+  let some group := boundary scope.groups source | return false
+  let owner := source.take (group.length + 1)
+
+  -- 公開入口の統合や、別のモジュールへの移動は提案しない。
+  return source != owner && owner.isPrefixOf target && boundary scope.groups target == some group
+
 private def canMerge (helper : Helper) : Bool :=
+  helper.scope.all sameOwner &&
   helper.consumers == 1 &&
   helper.lines <= maxHelperLines &&
   helper.statements <= maxStatements &&

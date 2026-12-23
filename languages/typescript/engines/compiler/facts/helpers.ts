@@ -1,8 +1,8 @@
+import { normalize } from "node:path";
 import * as is from "typescript/ast/is";
 import type { Fact } from "../../../../../policies/subject";
 import type { Module } from "../graph/build";
 import type { Graph } from "../graph/inspect";
-import { owner } from "../modules/owner";
 import { lines } from "./lines";
 
 function small(item: Pick<Module, "index">) {
@@ -60,17 +60,8 @@ export function helpers(graph: Graph) {
 		const [consumer] = consumers;
 		const source = graph.modules.get(file);
 		const target = graph.modules.get(consumer);
-		const groups = graph.project.groups;
-		const boundary = owner(groups, file);
 
 		if (!source || !target || consumer === file) {
-			return [];
-		}
-
-		if (
-			(groups.length && boundary.public) ||
-			boundary.name !== owner(groups, consumer).name
-		) {
 			return [];
 		}
 
@@ -88,6 +79,13 @@ export function helpers(graph: Graph) {
 				file,
 				subject: {
 					kind: "helper",
+					scope: {
+						file,
+						consumer,
+						groups: graph.project.groups.map((group) =>
+							normalize(group).replaceAll("\\", "/"),
+						),
+					},
 					lines: helperLines,
 					merged,
 					statements,

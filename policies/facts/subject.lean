@@ -51,7 +51,13 @@ structure Visibility where
   declared : Bool
   deriving FromJson
 
+structure FileLink where
+  source : String
+  target : String
+  deriving FromJson
+
 structure Dependency where
+  files : Option FileLink
   source : String
   target : String
   groups : List String
@@ -61,7 +67,14 @@ structure Dependency where
   typeOnly : Bool
   deriving FromJson
 
+structure HelperScope where
+  file : String
+  consumer : String
+  groups : List String
+  deriving FromJson
+
 structure Helper where
+  scope : Option HelperScope
   lines : Nat
   statements : Nat
   consumers : Nat

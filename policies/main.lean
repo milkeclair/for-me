@@ -1,3 +1,4 @@
+import rules.modules.fileCycles
 import protocol.request
 import protocol.response
 import registry
@@ -14,6 +15,7 @@ private def analyze (input : Json) : Except String Json := do
 
   return Json.mkObj [
     ("diagnostics", findings (rules ++ goRules) (facts ++ checks)),
+    ("fileCycles", toJson (fileCycles facts)),
     ("decisions", toJson decisions)
   ]
 

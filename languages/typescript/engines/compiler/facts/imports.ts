@@ -1,9 +1,9 @@
-import { dirname, normalize, sep } from "node:path";
+import { normalize, sep } from "node:path";
 import type { Fact } from "../../../../../policies/subject";
 import type { Graph } from "../graph/inspect";
 
-function path(directory: string) {
-	const value = normalize(directory).split(sep).join("/").replace(/\/$/, "");
+function path(input: string) {
+	const value = normalize(input).split(sep).join("/").replace(/\/$/, "");
 
 	return value === "." ? "" : value;
 }
@@ -14,7 +14,7 @@ export function imports({ modules, project, roots }: Graph) {
 	const facts: Fact[] = [];
 
 	for (const [file, { edges }] of modules) {
-		const source = path(dirname(file));
+		const source = path(file);
 		const test = roots.tests.has(file) || roots.helpers.has(file);
 
 		for (const { target, typeOnly } of edges) {
@@ -25,11 +25,11 @@ export function imports({ modules, project, roots }: Graph) {
 			facts.push({
 				file,
 				subject: {
-					kind: "import",
+					kind: "fileImport",
 					source,
 					test,
 					groups,
-					target: path(dirname(target)),
+					target: path(target),
 					visibility: {
 						entry: roots.published.has(target),
 						declared: roots.visible.has(target),
