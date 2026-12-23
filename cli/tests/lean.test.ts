@@ -80,10 +80,11 @@ test(
 			const lint = run("check", "lean");
 			expect(lint.exitCode).toBe(1);
 			expect(lint.stderr.toString()).toContain("lean/lint");
+			write("Demo/Import.lean", "import Demo\n");
 			write("Demo.lean", "def sample : Nat := true\n");
 			const build = run("check");
 			expect(build.exitCode).toBe(1);
-			expect(build.stderr.toString()).toContain("lean/build");
+			expect(build.stderr.toString().match(/lean\/build/g)).toHaveLength(1);
 		} finally {
 			rmSync(cwd, { recursive: true, force: true });
 		}
