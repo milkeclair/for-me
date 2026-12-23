@@ -70,11 +70,12 @@ private theorem step_sound (edges : List Edge) (seen : List String) (start : Str
     (valid : ∀ x ∈ seen, Path edges start x) :
     ∀ x ∈ step edges seen, Path edges start x := by
   intro node reached
-  simp [step, List.mem_filterMap] at reached
+  simp only [step, List.mem_append, List.mem_eraseDups, List.mem_filterMap,
+      Option.ite_none_right_eq_some, Option.some.injEq] at reached
 
   rcases reached with known | ⟨edge, member, ⟨sourceSeen, _⟩, target⟩
   · exact valid node known
-  · have toSource := valid edge.source sourceSeen
+  · have toSource : Path edges start edge.source := valid edge.source sourceSeen
     rw [← target]
     exact Path.extend edge member toSource
 
@@ -87,22 +88,24 @@ private theorem reachable_sound (edges : List Edge) (start : String) (fuel : Nat
     simp only [reachable]
     split
     · exact valid
-    · have nextValid := step_sound edges seen start valid
-      exact ih (step edges seen) nextValid
+    · have nextValid : ∀ node ∈ step edges seen, Path edges start node := step_sound edges seen start valid
+      apply ih
+      exact nextValid
 
 private theorem cycle_sound (facts : Array Fact) (id : Nat) (hit : id ∈ noCycle.run facts) :
     ∃ edge ∈ siblingEdges facts, edge.id = id ∧
       Path ((siblingEdges facts).filter (·.scope == edge.scope)) edge.target edge.source := by
-  simp [noCycle, cycles] at hit
+  simp only [noCycle, cycles, List.mem_toArray, List.mem_map, List.mem_filter] at hit
   obtain ⟨edge, ⟨member, found⟩, same⟩ := hit
 
   let peers := (siblingEdges facts).filter (·.scope == edge.scope)
   have initial : ∀ node ∈ [edge.target], Path peers edge.target node := by
-    simp
+    simp only [List.mem_cons, List.not_mem_nil, or_false, forall_eq]
     exact Path.root
 
-  simp [hasReturnPath] at found
-  have returnPath := reachable_sound peers edge.target _ [edge.target] initial edge.source found
+  simp only [hasReturnPath, List.contains_eq_mem, decide_eq_true_eq] at found
+  have returnPath : Path peers edge.target edge.source :=
+    reachable_sound peers edge.target _ [edge.target] initial edge.source found
 
   exact ⟨edge, member, same, returnPath⟩
 

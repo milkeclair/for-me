@@ -127,4 +127,4 @@ def selectFacts (check : Subject → Bool) (facts : Array Fact) : Array Nat :=
 theorem selected_iff (check : Subject → Bool) (facts : Array Fact) (id : Nat) :
     id ∈ selectFacts check facts ↔
       ∃ f ∈ facts, check f.subject = true ∧ f.id = id := by
-  simp [selectFacts, Array.mem_filterMap]
+  simp only [selectFacts, Array.mem_filterMap, Option.ite_none_right_eq_some, Option.some.injEq]

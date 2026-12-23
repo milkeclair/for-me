@@ -96,10 +96,11 @@ def operationBoundary : Rule :=
 theorem reason_preserves_violation (basis : Basis) (hasReason : Bool)
     (violation : basis ∈ [Basis.internalUse, .restricted]) :
     explain basis hasReason = basis := by
-  simp at violation
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at violation
   rcases violation with rfl | rfl <;> rfl
 
 theorem reason_only_fills_missing (basis : Basis) (changed : explain basis true ≠ basis) :
     basis = .missing := by
-  cases basis <;> simp [explain] at changed
+  cases basis <;> simp only [explain, ne_eq, not_true_eq_false, ↓reduceIte, reduceCtorEq,
+      not_false_eq_true] at changed
   rfl

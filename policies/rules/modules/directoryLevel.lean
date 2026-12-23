@@ -64,5 +64,5 @@ def directoryLevel : Rule :=
 
 theorem fixed_role (role : Role) (kind : String) (known : role.kind ≠ .unknown) :
     (resolveRole role (some kind)).toOption = none := by
-  simp [resolveRole, known]
+  simp only [resolveRole, ne_eq, known, not_false_eq_true, ↓reduceIte, beq_iff_eq, bind_pure_comp]
   rfl

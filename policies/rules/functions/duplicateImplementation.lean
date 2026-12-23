@@ -29,4 +29,8 @@ theorem duplicate_reports_later (info : FunctionInfo) (eligible : comparable inf
     (first second : Nat) :
     duplicateImplementation.run #[⟨first, .function info⟩, ⟨second, .function info⟩] =
       #[second] := by
-  simp [duplicateImplementation, duplicates, eligible]
+  simp only [duplicateImplementation, duplicates, Bool.not_eq_eq_eq_not, Bool.not_true,
+      Std.HashSet.contains_iff_mem, List.forIn_toArray, List.forIn_cons, eligible,
+      Bool.true_eq_false, ↓reduceIte, Std.HashSet.not_mem_empty, List.forIn_nil, pure_bind,
+      Std.HashSet.mem_insert, BEq.rfl, or_false, List.push_toArray, List.nil_append,
+      bind_pure_comp, map_pure, Id.run_pure]

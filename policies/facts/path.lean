@@ -24,5 +24,5 @@ theorem diverge_common_prefix (parent source target : List String) :
   induction parent with
   | nil => rfl
   | cons _ _ ih =>
-    simp [diverge]
+    simp only [List.cons_append, diverge, BEq.rfl, ↓reduceIte]
     exact ih

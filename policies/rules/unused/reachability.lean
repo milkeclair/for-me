@@ -42,19 +42,22 @@ def testOnly : Rule :=
 theorem test_import_preserved (info : PackageUsage) (used : info.imports.tests = true)
     (id : Nat) : unusedPackages.run #[⟨id, .packageUsage info⟩] = #[] := by
   cases production : info.imports.production <;>
-    simp [unusedPackages, selectFacts, usage, production, used]
+    simp only [unusedPackages, usage, selectFacts, List.size_toArray, List.length_cons,
+        List.length_nil, Nat.zero_add, List.filterMap_toArray', production, Bool.false_eq_true,
+        ↓reduceIte, used, beq_iff_eq, reduceCtorEq, List.filterMap_cons_none, List.filterMap_nil]
 
 theorem test_support_preserved (info : FunctionUsage)
     (support : usage info.owner = .tests) (used : info.calls.tests = true) :
     functionIssue info = none := by
   rw [functionIssue, support]
-  cases production : info.calls.production <;> simp [usage, used, production]
+  cases production : info.calls.production <;> simp only [usage, production, Bool.false_eq_true,
+      ↓reduceIte, used]
 
 theorem orphan_in_support (info : FunctionUsage) (support : usage info.owner = .tests)
     (orphan : usage info.calls = .unreachable) (exported : info.exported = true) :
     functionIssue info = some .unused := by
   rw [functionIssue, support, orphan]
-  simp [exported]
+  simp only [exported, ↓reduceIte]
 
 theorem test_only_in_production (info : FunctionUsage)
     (production : usage info.owner = .production) (tested : usage info.calls = .tests) :

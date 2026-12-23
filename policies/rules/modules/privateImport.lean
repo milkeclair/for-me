@@ -27,14 +27,23 @@ def privateImport : Rule :=
 
 theorem public_entry_exempt (dependency : Dependency) (entry : dependency.visibility.entry = true)
     (id : Nat) : privateImport.run #[⟨id, .dependency dependency⟩] = #[] := by
-  simp [privateImport, selectFacts, hidden, entry]
+  simp only [privateImport, hidden, Bool.or_eq_true, gt_iff_lt, Bool.not_and, selectFacts,
+      List.size_toArray, List.length_cons, List.length_nil, Nat.zero_add, List.filterMap_toArray',
+      entry, or_true, true_or, ↓reduceIte, Id.run_pure, Bool.false_eq_true,
+      List.filterMap_cons_none, List.filterMap_nil]
 
 theorem generated_import_exempt (dependency : Dependency)
     (generated : dependency.sourceGenerated = true) (id : Nat) :
     privateImport.run #[⟨id, .dependency dependency⟩] = #[] := by
-  simp [privateImport, selectFacts, hidden, generated]
+  simp only [privateImport, hidden, Bool.or_eq_true, gt_iff_lt, Bool.not_and, selectFacts,
+      List.size_toArray, List.length_cons, List.length_nil, Nat.zero_add, List.filterMap_toArray',
+      generated, true_or, ↓reduceIte, Id.run_pure, Bool.false_eq_true, List.filterMap_cons_none,
+      List.filterMap_nil]
 
 theorem declared_import_exempt (dependency : Dependency)
     (declared : dependency.visibility.declared = true) (id : Nat) :
     privateImport.run #[⟨id, .dependency dependency⟩] = #[] := by
-  simp [privateImport, selectFacts, hidden, declared]
+  simp only [privateImport, hidden, Bool.or_eq_true, gt_iff_lt, Bool.not_and, selectFacts,
+      List.size_toArray, List.length_cons, List.length_nil, Nat.zero_add, List.filterMap_toArray',
+      declared, or_true, ↓reduceIte, Id.run_pure, Bool.false_eq_true, List.filterMap_cons_none,
+      List.filterMap_nil]

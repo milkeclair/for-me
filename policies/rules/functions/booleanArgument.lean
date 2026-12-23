@@ -9,6 +9,8 @@ def booleanArgument : Rule :=
 theorem booleanArgument_reports (call : CallInfo) (id : Nat) :
     id ∈ booleanArgument.run #[⟨id, .call call⟩] ↔
       call.boolean = true ∧ 2 ≤ call.arguments := by
-  simp [booleanArgument, selected_iff]
+  simp only [booleanArgument, gt_iff_lt, selected_iff, List.mem_toArray, List.mem_cons,
+      List.not_mem_nil, or_false, exists_eq_left, Bool.and_eq_true, decide_eq_true_eq, and_true,
+      and_congr_right_iff]
   intro _
   exact Nat.succ_le_iff.symm

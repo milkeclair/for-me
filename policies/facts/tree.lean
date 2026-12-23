@@ -42,9 +42,9 @@ def nearestScope (scopes : Scopes) (source target : Directory) : Option (Std.Has
 
 theorem commonParent_refl (directory : Directory) :
     commonParent directory directory = directory := by
-  have shared := diverge_common_prefix directory [] []
-  simp [diverge] at shared
-  simp [commonParent, shared]
+  have shared : diverge (directory ++ []) (directory ++ []) = diverge [] [] := diverge_common_prefix directory [] []
+  simp only [List.append_nil, diverge] at shared
+  simp only [commonParent, shared, List.length_nil, Nat.sub_zero, List.take_length]
 
 def sourcePath (location : String) : String :=
   (location.splitOn ":").headD ""
