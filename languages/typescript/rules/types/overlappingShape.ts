@@ -1,5 +1,5 @@
 import * as is from "typescript/ast/is";
-import type { Finding } from "../../../../config/report";
+import type { Finding } from "../../../../diagnostics/report";
 import type { Graph } from "../../engines/compiler/graph/inspect";
 import { authored } from "../../engines/compiler/references/authored";
 import type { FileIndex } from "../../engines/compiler/references/indexFile";

@@ -1,5 +1,5 @@
-import { createReport, type Reporter } from "../../config/report";
 import { sectionFor } from "../../config/section";
+import { createReport, type Reporter } from "../../diagnostics/report";
 import { checkGo } from "../../languages/go/check";
 import { check } from "../../languages/typescript/check";
 import { targets } from "../targets";

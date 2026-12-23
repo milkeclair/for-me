@@ -1,5 +1,5 @@
 import { existsSync } from "node:fs";
-import type { Reporter } from "../../config/report";
+import type { Reporter } from "../../diagnostics/report";
 import { applyFixes } from "../../policies/applyFixes";
 import { compiler } from "./compiler";
 import { load } from "./config/load";
@@ -54,9 +54,16 @@ export function check(options: {
 			? biome({ write: shouldWrite }, settings.roots.generated)
 			: [];
 
-		return compiler(settings, lint).filter(
-			(issue) => settings.levels.get(issue.rule) !== "off",
-		);
+		return compiler(settings, {
+			lint,
+			record: shouldWrite
+				? undefined
+				: (items) =>
+						options.output.record(
+							{ language: "typescript", project: settings.project },
+							items,
+						),
+		}).filter((issue) => settings.levels.get(issue.rule) !== "off");
 	}
 
 	if (options.write) {

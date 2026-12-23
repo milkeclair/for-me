@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { createRequire } from "node:module";
 import { resolve } from "node:path";
-import type { Finding } from "../../../../config/report";
+import type { Finding } from "../../../../diagnostics/report";
 
 import { configure } from "./configure";
 

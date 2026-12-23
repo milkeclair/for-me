@@ -1,4 +1,4 @@
-import type { Finding } from "../../config/report";
+import type { Finding } from "../../diagnostics/report";
 import type { Graph } from "./engines/compiler/graph/inspect";
 import { groupedFunctions } from "./rules/exports/groupedFunctions";
 import { noCycle } from "./rules/modules/noCycle";

@@ -1,14 +1,19 @@
-import type { Finding } from "../../config/report";
+import type { Finding } from "../../diagnostics/report";
 import { evaluate } from "../../policies/evaluate";
+import type { Boundary } from "../../policies/explain";
 import { checks } from "./checks";
 import type { Settings } from "./config/load";
 import { diagnostics } from "./engines/compiler/diagnostics";
 import { collect } from "./engines/compiler/facts/collect";
+import { surface } from "./engines/compiler/facts/surface";
 import { inspect } from "./engines/compiler/graph/inspect";
 import { analyze } from "./engines/compiler/program";
 import { deprecated } from "./rules/deprecated/api";
 
-export function compiler(settings: Omit<Settings, "engines">, lint: Finding[]) {
+export function compiler(
+	settings: Omit<Settings, "engines">,
+	{ lint, record }: { lint: Finding[]; record?: (items: Boundary[]) => void },
+) {
 	return analyze(settings.project, (program) => {
 		const issues = diagnostics([
 			...program.getConfigFileParsingDiagnostics(),
@@ -26,7 +31,14 @@ export function compiler(settings: Omit<Settings, "engines">, lint: Finding[]) {
 			const graph = inspect(program, settings);
 			issues.push(
 				...lint,
-				...evaluate(collect(graph), settings.roots.generated),
+				...evaluate(collect(graph), {
+					outputs: settings.roots.generated,
+					review:
+						record && settings.levels.get("modules/abstractionLevel") !== "off"
+							? { ...settings.modules, surface: surface(graph) }
+							: undefined,
+					record,
+				}),
 				...enabled.flatMap(([, rule]) => rule(graph)),
 			);
 		} else {

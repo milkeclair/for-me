@@ -1,5 +1,5 @@
 import { existsSync, readFileSync } from "node:fs";
-import { checkPath } from "../../config/checkPath";
+import { checkPath } from "../../installation/checkPath";
 
 const preset = "@milkeclair/forme/biome";
 

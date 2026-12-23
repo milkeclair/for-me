@@ -8,5 +8,14 @@
 		"allowImportingTsExtensions": true,
 		"types": ["bun"]
 	},
-	"include": ["languages", "config", "policies", "runtime", "cli", "release"]
+	"include": [
+		"languages",
+		"config",
+		"policies",
+		"runtime",
+		"cli",
+		"release",
+		"diagnostics",
+		"installation"
+	]
 }

@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import type { Reporter } from "../../config/report";
+import type { Reporter } from "../../diagnostics/report";
 import { applyFixes } from "../../policies/applyFixes";
 import { type Engine, load } from "./config/load";
 import { analyze } from "./engines/analyze";
@@ -50,7 +50,25 @@ function checkProject(
 			}
 		}
 
-		return hasAnalyzer ? analyze(project, settings) : [];
+		if (!hasAnalyzer) {
+			return [];
+		}
+
+		const review =
+			mode === "check" &&
+			settings.levels.get("modules/abstractionLevel") !== "off"
+				? {
+						groups: settings.options.groups,
+						intents: settings.current.intents.get(project) ?? new Map(),
+					}
+				: undefined;
+
+		return analyze(project, {
+			options: settings.options,
+			levels: settings.levels,
+			review,
+			record: (items) => output.record({ language: "go", project }, items),
+		});
 	}
 
 	if (write) {
