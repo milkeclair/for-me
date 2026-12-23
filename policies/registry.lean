@@ -6,6 +6,7 @@ import rules.spacing.consecutiveDeclarations
 import rules.types.propertyCount
 import rules.functions.excessiveInput
 import rules.modules.singleConsumer
+import rules.modules.abstractionLevel
 import rules.naming.vagueName
 import rules.naming.wordCount
 import rules.functions.duplicateImplementation
@@ -27,6 +28,7 @@ def rules : List Rule := [
   propertyCount,
   excessiveInput,
   singleConsumer,
+  abstractionLevel,
   vagueName,
   wordCount,
   duplicateImplementation,
