@@ -15,4 +15,8 @@ def main (args : List String) : IO Unit := do
   let input ← (← IO.getStdin).readToEnd
   let facts ← IO.ofExcept (Json.parse input >>= fromJson? >>= decode)
 
-  IO.println (findings (rules ++ goRules) facts).compress
+  let diagnostics := findings (rules ++ goRules) facts
+  if args == ["--explain"] then
+    IO.println (Json.mkObj [("diagnostics", diagnostics), ("decisions", decisions facts)]).compress
+  else
+    IO.println diagnostics.compress
