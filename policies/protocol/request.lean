@@ -4,6 +4,8 @@ open Lean
 
 private def decodeSubject (item : Json) : Except String Subject := do
   match ← item.getObjValAs? String "kind" with
+  | "packageUsage" => return .packageUsage (← fromJson? item)
+  | "functionUsage" => return .functionUsage (← fromJson? item)
   | "file" => return .file (← fromJson? item)
   | "identifier" => return .identifier (← fromJson? item)
   | "function" => return .function (← fromJson? item)

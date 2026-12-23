@@ -41,7 +41,7 @@ export function analyze(
 
 	const outputs = settings.options.generated;
 	const diagnostics = (findings ?? []).filter(
-		({ rule, file }) => rule.startsWith("unused/") || !generated(file, outputs),
+		({ file }) => !generated(file, outputs),
 	);
 
 	return [...diagnostics, ...evaluate(located, outputs)].filter(

@@ -3,12 +3,11 @@ import { levels } from "../../../config/levels";
 import { paths } from "../../../config/paths";
 import { record } from "../../../config/record";
 import { sectionFor } from "../../../config/section";
+import { catalog } from "../../../policies/catalog";
 
 export type Engine = "analyzer" | "golangci-lint";
 const names = [
-	"unused/functions",
-	"unused/testOnly",
-	"unused/packages",
+	...catalog.go,
 	"deprecated/api",
 	"comments/noSuppression",
 	"functions/returnCount",

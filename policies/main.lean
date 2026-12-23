@@ -6,10 +6,13 @@ open Lean
 
 def main (args : List String) : IO Unit := do
   if args == ["--catalog"] then
-    IO.println (toJson (rules.map metadata)).compress
+    IO.println (Json.mkObj [
+      ("common", toJson (rules.map metadata)),
+      ("go", toJson (goRules.map metadata))
+    ]).compress
     return
 
   let input ← (← IO.getStdin).readToEnd
   let facts ← IO.ofExcept (Json.parse input >>= fromJson? >>= decode)
 
-  IO.println (findings rules facts).compress
+  IO.println (findings (rules ++ goRules) facts).compress

@@ -90,7 +90,7 @@ type Project struct {
 	Files  []facts.Source
 }
 
-func (project Project) CheckReachability(settings config.Settings) error {
+func (project Project) CollectReachability(settings config.Settings) error {
 	loaded, files := project.Loaded, project.Files
 	prog, pkgs := ssautil.AllPackages(loaded, ssa.InstantiateGenerics)
 	prog.Build()
@@ -108,7 +108,7 @@ func (project Project) CheckReachability(settings config.Settings) error {
 	}
 
 	roots.includeDependencies(loaded)
-	roots.reportUnused(files)
+	roots.collectUsage(files, testDependencies(files))
 
 	return nil
 }
@@ -125,39 +125,31 @@ func (roots entryPoints) includeDependencies(loaded []*packages.Package) {
 	}
 }
 
-func (roots entryPoints) reportUnused(files []facts.Source) {
-	// テストの入口を本番と分け、テスト専用の呼び出しを区別する。
+func (roots entryPoints) collectUsage(files []facts.Source, support map[string]bool) {
 	live := functionUsage{
 		production: reachableFunctions(roots.production),
 		tests:      reachableFunctions(roots.tests),
 	}
-	reportedPackages := map[string]bool{}
+	recorded := map[string]bool{}
 
 	for _, file := range files {
 		if file.IsTest() {
 			continue
 		}
 
-		if !roots.packages[file.PkgPath] {
-			if !reportedPackages[file.PkgPath] {
-				file.AddFinding(facts.Finding{
-					File:    file.Path,
-					Rule:    "unused/packages",
-					Message: file.PkgPath + " に到達する入口がありません。",
-				})
-			}
-
-			reportedPackages[file.PkgPath] = true
-			continue
+		owner := facts.Reachability{Production: roots.packages[file.PkgPath], Tests: support[file.PkgPath]}
+		if !recorded[file.PkgPath] {
+			file.AddFact(file.Path, &facts.PackageUsage{Name: file.PkgPath, Imports: owner})
+			recorded[file.PkgPath] = true
 		}
 
-		live.checkFunctions(file)
+		live.collectFunctions(file, owner)
 	}
 }
 
 type functionUsage struct{ production, tests map[token.Position]bool }
 
-func (live functionUsage) checkFunctions(file facts.Source) {
+func (live functionUsage) collectFunctions(file facts.Source, owner facts.Reachability) {
 	for _, decl := range file.File.Decls {
 		callable, ok := decl.(*ast.FuncDecl)
 		if !ok || callable.Body == nil {
@@ -165,22 +157,11 @@ func (live functionUsage) checkFunctions(file facts.Source) {
 		}
 
 		position := file.Fset.PositionFor(callable.Name.Pos(), false)
-		if live.production[position] {
-			continue
-		}
-
-		if live.tests[position] {
-			file.AddFinding(facts.Finding{
-				File:    file.Location(callable.Name.Pos()),
-				Rule:    "unused/testOnly",
-				Message: callable.Name.Name + " はテストからのみ使われています。",
-			})
-		} else if callable.Name.IsExported() {
-			file.AddFinding(facts.Finding{
-				File:    file.Location(callable.Name.Pos()),
-				Rule:    "unused/functions",
-				Message: callable.Name.Name + " に到達する呼び出しがありません。",
-			})
-		}
+		file.AddFact(file.Location(callable.Name.Pos()), &facts.FunctionUsage{
+			Name:     callable.Name.Name,
+			Owner:    owner,
+			Calls:    facts.Reachability{Production: live.production[position], Tests: live.tests[position]},
+			Exported: callable.Name.IsExported(),
+		})
 	}
 }
