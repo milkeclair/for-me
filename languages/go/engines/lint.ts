@@ -83,10 +83,14 @@ function run(
 	{ mode, config }: { mode: "check" | "fix"; config: string },
 ) {
 	const tool = executable("golangci-lint");
+	// 同じビルドタグで解析し、モジュールの書き換えだけは常に禁止する。
+	const flags = [process.env.GOFLAGS, "-mod=readonly"]
+		.filter(Boolean)
+		.join(" ");
 	const options = {
 		cwd,
 		maxBuffer,
-		env: { ...process.env, GOFLAGS: "-mod=readonly" },
+		env: { ...process.env, GOFLAGS: flags },
 	};
 	const args = ["-c", config, "./..."];
 
