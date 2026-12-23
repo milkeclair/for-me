@@ -1,11 +1,10 @@
-import { plugins } from "../../../biome-manifest.json";
 import { generated } from "../../../config/generated";
 import { type Intent, intents } from "../../../config/intent";
 import { type Level, levels } from "../../../config/levels";
 import { paths } from "../../../config/paths";
 import { record } from "../../../config/record";
-import { checks } from "../checks";
 import { type Engine, read } from "./read";
+import { typescriptRules } from "./rules";
 
 interface ProjectPaths {
 	entries: string[];
@@ -21,20 +20,6 @@ export interface Settings {
 	roots: ProjectPaths;
 	modules: { groups: string[]; intents: Map<string, Intent> };
 	levels: Map<string, Level>;
-}
-
-function names() {
-	const names = new Set(["deprecated/api", ...Object.keys(checks)]);
-
-	for (const group of plugins.rules) {
-		for (const file of Object.values(group)) {
-			names.add(
-				file.replace("./languages/typescript/rules/", "").replace(/\.ts$/, ""),
-			);
-		}
-	}
-
-	return names;
 }
 
 export function load(): Settings {
@@ -58,7 +43,7 @@ export function load(): Settings {
 	return {
 		engines,
 		project,
-		levels: levels(rules, names()),
+		levels: levels(rules, typescriptRules()),
 		roots: {
 			generated: generated(section.generated),
 			entries,

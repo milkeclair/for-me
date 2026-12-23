@@ -59,7 +59,12 @@ test("未設定の兄弟間参照を宣言元と実際の利用位置で示し�
 	const missing = check(sources);
 	expect(missing.code).toBe(1);
 	expect(missing.diagnostics).toContainEqual(
-		expect.objectContaining({ file: "ui", rule, level: "error" }),
+		expect.objectContaining({
+			file: "ui",
+			rule,
+			level: "error",
+			why: expect.stringContaining("公開契約"),
+		}),
 	);
 
 	const result = check(sources, { boundaries: { ui: { why } } });
