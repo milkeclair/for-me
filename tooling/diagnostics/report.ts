@@ -11,7 +11,7 @@ export interface Finding {
 }
 
 interface Origin {
-	language: "typescript" | "go" | "cli";
+	language: "typescript" | "go" | "lean" | "cli";
 	project: string;
 	levels?: Map<string, Level>;
 	isLinter?: boolean;

@@ -21,6 +21,18 @@ const biome = {
 };
 
 const reasonsByRule = new Map([
+	[
+		"lean/lint",
+		"標準リンターの警告を見逃すと、未使用の仮定や非推奨の記法が残り、証明が何に依存するかを追いづらくなります。",
+	],
+	[
+		"lean/sorry",
+		"未完成の証明に依存した定理まで成立したように見えるため、証明の穴を残した変更を防ぎます。",
+	],
+	[
+		"lean/build",
+		"モジュールの読み込みや型検査が失敗すると、定義と証明を検証できません。",
+	],
 	...Object.entries(forme),
 	...Object.entries(go),
 ]);
