@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-import { runChecks } from "./commands/check";
-import { setup } from "./commands/setup";
-import { why } from "./commands/why";
+import { runChecks } from "../commands/check";
+import { setup } from "../commands/setup";
+import { why } from "../commands/why";
 
 async function main() {
 	const [command, ...args] = process.argv.slice(2);

@@ -1,6 +1,6 @@
 import type { Identifier, Node, ParameterDeclaration } from "typescript/ast";
 import * as is from "typescript/ast/is";
-import type { Fact } from "../../../../../policies/subject";
+import type { Fact } from "../../../../../tooling/policies/subject";
 import { localFields } from "../types/localFields";
 import { functions } from "./functions";
 import type { FileIndex } from "./indexFile";

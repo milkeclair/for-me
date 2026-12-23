@@ -1,4 +1,4 @@
-import type { Finding } from "../../../../diagnostics/report";
+import type { Finding } from "../../../../tooling/diagnostics/report";
 import type { Graph } from "../../engines/compiler/graph/inspect";
 import { authored } from "../../engines/compiler/references/authored";
 import { location } from "../../engines/compiler/references/location";

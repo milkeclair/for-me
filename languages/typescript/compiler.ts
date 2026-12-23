@@ -1,6 +1,6 @@
-import type { Finding } from "../../diagnostics/report";
-import { evaluate } from "../../policies/evaluate";
-import type { Boundary } from "../../policies/explain";
+import type { Finding } from "../../tooling/diagnostics/report";
+import { evaluate } from "../../tooling/policies/evaluate";
+import type { Boundary } from "../../tooling/policies/explain";
 import type { Settings } from "./config/load";
 import { diagnostics } from "./engines/compiler/diagnostics";
 import { collect } from "./engines/compiler/facts/collect";

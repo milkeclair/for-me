@@ -1,5 +1,5 @@
 import { normalize, sep } from "node:path";
-import type { Fact } from "../../../../../policies/subject";
+import type { Fact } from "../../../../../tooling/policies/subject";
 import type { Graph } from "../graph/inspect";
 
 function path(input: string) {

@@ -1,9 +1,9 @@
-import type { Finding } from "../../../diagnostics/report";
-import { evaluate } from "../../../policies/evaluate";
-import type { Boundary } from "../../../policies/explain";
-import { generated } from "../../../policies/generated";
-import type { Fact } from "../../../policies/subject";
-import type { Review, Surface } from "../../../policies/surface";
+import type { Finding } from "../../../tooling/diagnostics/report";
+import { evaluate } from "../../../tooling/policies/evaluate";
+import type { Boundary } from "../../../tooling/policies/explain";
+import { generated } from "../../../tooling/policies/generated";
+import type { Fact } from "../../../tooling/policies/subject";
+import type { Review, Surface } from "../../../tooling/policies/surface";
 import type { load } from "../config/load";
 import { invoke } from "./invoke";
 

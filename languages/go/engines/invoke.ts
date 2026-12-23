@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { delimiter, join } from "node:path";
-import { executable } from "../../../runtime/executable";
+import { executable } from "../../../tooling/runtime/executable";
 
 const maxBuffer = 134_217_728;
 

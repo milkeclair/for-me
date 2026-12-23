@@ -1,7 +1,7 @@
 import type { Node } from "typescript/ast";
 import * as is from "typescript/ast/is";
 import type { Symbol as TsSymbol } from "typescript/sync";
-import type { SourceUnit } from "../../../../../policies/surface";
+import type { SourceUnit } from "../../../../../tooling/policies/surface";
 import type { FileIndex } from "../references/indexFile";
 import { location } from "../references/location";
 import { original } from "../references/original";

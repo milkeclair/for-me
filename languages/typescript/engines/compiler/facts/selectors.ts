@@ -1,6 +1,6 @@
 import type { Node, SwitchStatement } from "typescript/ast";
 import * as is from "typescript/ast/is";
-import type { Operation } from "../../../../../policies/surface";
+import type { Operation } from "../../../../../tooling/policies/surface";
 import type { FileIndex } from "../references/indexFile";
 import { original } from "../references/original";
 import { unwrap } from "../references/unwrap";

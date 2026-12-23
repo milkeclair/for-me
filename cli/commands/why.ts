@@ -1,4 +1,4 @@
-import { reasons } from "../../diagnostics/reasons";
+import { reasons } from "../../tooling/diagnostics/reasons";
 
 function resolveName(name: string) {
 	if (reasons.has(name)) {

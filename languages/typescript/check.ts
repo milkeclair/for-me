@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
-import type { Reporter } from "../../diagnostics/report";
-import { applyFixes } from "../../policies/applyFixes";
+import type { Reporter } from "../../tooling/diagnostics/report";
+import { applyFixes } from "../../tooling/policies/applyFixes";
 import { compiler } from "./compiler";
 import { load } from "./config/load";
 import type { Engine } from "./config/read";

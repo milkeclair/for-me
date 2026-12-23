@@ -17,7 +17,7 @@ type Tool = "analyzer" | "policies" | "golangci-lint";
 const directory =
 	basename(import.meta.dirname) === "dist"
 		? import.meta.dirname
-		: join(import.meta.dirname, "../dist");
+		: join(import.meta.dirname, "../../dist");
 const windows = process.platform === "win32";
 const suffix = windows ? ".exe" : "";
 const architecture = windows && process.arch === "arm64" ? "x64" : process.arch;

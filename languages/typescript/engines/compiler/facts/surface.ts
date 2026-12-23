@@ -1,6 +1,6 @@
 import * as is from "typescript/ast/is";
 import type { Symbol as TsSymbol } from "typescript/sync";
-import type { Operation, Surface } from "../../../../../policies/surface";
+import type { Operation, Surface } from "../../../../../tooling/policies/surface";
 import type { Graph } from "../graph/inspect";
 import type { FileIndex } from "../references/indexFile";
 import { location } from "../references/location";

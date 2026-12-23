@@ -1,7 +1,7 @@
 {
 	"typescript": {
 		"entries": [
-			"cli/main.ts",
+			"cli/bin/main.ts",
 			"release/version/select.ts",
 			"release/build/local.ts"
 		],
@@ -19,19 +19,19 @@
 				"release"
 			],
 			"boundaries": {
-				"config": {
+				"tooling/config": {
 					"why": "設定値の解釈と入力検証を両言語で揃え、一方だけが不正な設定を受理するのを防ぐ。"
 				},
-				"diagnostics": {
+				"tooling/diagnostics": {
 					"why": "検査エンジンごとに出力形式や終了コードが変わらないよう、結果の表示を一箇所に集める。"
 				},
-				"installation": {
+				"tooling/installation": {
 					"why": "テンプレートと各言語の設定を配置する際、書き込み先がリンクなら同じ基準で保護する。"
 				},
-				"runtime": {
+				"tooling/runtime": {
 					"why": "各検査器が個別にダウンロードや検証を実装せず、同じ検証済みバイナリを利用するため。"
 				},
-				"policies": {
+				"tooling/policies": {
 					"why": "GoとTypeScriptの解析結果を同じ規約で評価し、言語ごとの判定差を防ぐ。"
 				},
 				"languages/go": {

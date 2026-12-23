@@ -1,6 +1,6 @@
 import { relative } from "node:path";
 import type { Program } from "typescript/sync";
-import { generated } from "../../../../../policies/generated";
+import { generated } from "../../../../../tooling/policies/generated";
 import { type FileIndex, indexFile } from "../references/indexFile";
 import { imports } from "./imports";
 

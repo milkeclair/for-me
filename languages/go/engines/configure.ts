@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { basename, resolve } from "node:path";
-import { temporary } from "../../../config/temporary";
+import { temporary } from "../../../tooling/runtime/temporary";
 
 const root =
 	basename(import.meta.dirname) === "dist"

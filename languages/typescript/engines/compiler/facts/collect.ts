@@ -1,5 +1,5 @@
 import { relative } from "node:path";
-import type { Fact } from "../../../../../policies/subject";
+import type { Fact } from "../../../../../tooling/policies/subject";
 import type { Graph } from "../graph/inspect";
 import { authored } from "../references/authored";
 import { forwarding } from "../references/forwarding";
