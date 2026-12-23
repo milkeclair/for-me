@@ -1,5 +1,5 @@
 import { posix } from "node:path";
-import { type Intent, intents } from "../../../tooling/config/intent";
+import { type Intent, intents } from "./intent";
 
 export function projectIntents(projects: string[], value: unknown) {
 	const perProject = new Map(
@@ -28,7 +28,7 @@ export function projectIntents(projects: string[], value: unknown) {
 
 		if (!owner) {
 			throw Error(
-				`go.modules.boundaries の ${directory} に対応するプロジェクトがありません。`,
+				`modules.boundaries の ${directory} に対応するプロジェクトがありません。`,
 			);
 		}
 

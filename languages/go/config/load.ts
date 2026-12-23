@@ -1,9 +1,9 @@
 import { generated } from "../../../tooling/config/generated";
 import { levels } from "../../../tooling/config/levels";
 import { paths } from "../../../tooling/config/paths";
+import { projectIntents } from "../../../tooling/config/projects";
 import { record } from "../../../tooling/config/record";
 import { sectionFor } from "../../../tooling/config/section";
-import { projectIntents } from "./projects";
 import { goRules } from "./rules";
 
 export type Engine = "analyzer" | "golangci-lint";
