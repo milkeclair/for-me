@@ -10,7 +10,9 @@
 			"policies/*.ts",
 			"runtime/**",
 			"config/**",
-			"languages/go/**/*.ts"
+			"languages/go/**/*.ts",
+			"diagnostics/**",
+			"installation/**"
 		]
 	},
 	"plugins": [

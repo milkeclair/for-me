@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { checkPath } from "../../config/checkPath";
+import { checkPath } from "../../installation/checkPath";
 import { type Engine, read } from "./config/read";
 import { merge } from "./merge";
 

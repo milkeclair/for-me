@@ -6,6 +6,7 @@ import (
 )
 
 type Settings struct {
+	Generated     []string `json:"generated"`
 	PublicEntries []string `json:"publicEntries"`
 	ModuleExports []string `json:"moduleExports"`
 	Groups        []string `json:"groups"`
@@ -36,6 +37,16 @@ func matches(file string, entries []string) bool {
 			if matches, _ := path.Match(pattern, candidate); matches {
 				return true
 			}
+		}
+	}
+
+	return false
+}
+
+func (settings Settings) IsGenerated(file string) bool {
+	for _, output := range settings.Generated {
+		if output == file || (strings.HasSuffix(output, "/") && strings.HasPrefix(file, output)) {
+			return true
 		}
 	}
 

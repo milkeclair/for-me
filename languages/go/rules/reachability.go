@@ -90,7 +90,7 @@ type Project struct {
 	Files  []facts.Source
 }
 
-func (project Project) CollectReachability(settings config.Settings) error {
+func (project Project) CollectUsage(settings config.Settings) (facts.Surface, error) {
 	loaded, files := project.Loaded, project.Files
 	prog, pkgs := ssautil.AllPackages(loaded, ssa.InstantiateGenerics)
 	prog.Build()
@@ -104,13 +104,13 @@ func (project Project) CollectReachability(settings config.Settings) error {
 	}
 
 	if len(roots.production) == 0 {
-		return fmt.Errorf("main がない場合は go.publicEntries に公開パッケージを指定してください")
+		return facts.Surface{}, fmt.Errorf("main がない場合は go.publicEntries に公開パッケージを指定してください")
 	}
 
 	roots.includeDependencies(loaded)
 	roots.collectUsage(files, testDependencies(files))
 
-	return nil
+	return roots.surface(files, settings), nil
 }
 
 func (roots entryPoints) includeDependencies(loaded []*packages.Package) {

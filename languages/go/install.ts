@@ -1,5 +1,5 @@
 import { writeFileSync } from "node:fs";
-import { checkPath } from "../../config/checkPath";
+import { checkPath } from "../../installation/checkPath";
 import { executable } from "../../runtime/executable";
 import { type Engine, load } from "./config/load";
 

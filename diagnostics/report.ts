@@ -1,4 +1,5 @@
-import type { Level } from "./levels";
+import type { Level } from "../config/levels";
+import type { Boundary } from "../policies/explain";
 
 export interface Finding {
 	rule: string;
@@ -51,6 +52,22 @@ function printIssue(issue: Finding, origin: Origin) {
 
 export function createReport(isJson: boolean) {
 	const diagnostics: Diagnostic[] = [];
+	const boundaries: (Boundary & Pick<Origin, "language" | "project">)[] = [];
+
+	function record(
+		origin: Pick<Origin, "language" | "project">,
+		items: Boundary[],
+	) {
+		if (isJson) {
+			for (const item of items) {
+				boundaries.push({
+					...item,
+					language: origin.language,
+					project: origin.project,
+				});
+			}
+		}
+	}
 
 	function report(origin: Origin, findings: Finding[]) {
 		const { language, project } = origin;
@@ -86,11 +103,11 @@ export function createReport(isJson: boolean) {
 
 	function flush() {
 		if (isJson) {
-			console.log(JSON.stringify({ diagnostics }));
+			console.log(JSON.stringify({ diagnostics, boundaries }));
 		}
 	}
 
-	return { report, flush };
+	return { report, record, flush };
 }
 
 export type Reporter = ReturnType<typeof createReport>;

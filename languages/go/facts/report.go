@@ -6,7 +6,20 @@ type Finding struct {
 	Message string `json:"message"`
 }
 
+type Surface struct {
+	Functions []*PublicFunction `json:"functions"`
+	Selectors [][]string        `json:"selectors"`
+}
+
+type PublicFunction struct {
+	Name     string   `json:"name"`
+	Location string   `json:"location"`
+	Entry    bool     `json:"entry"`
+	Users    []string `json:"users"`
+}
+
 type Report struct {
+	Surface  Surface   `json:"surface"`
 	Facts    []Fact    `json:"facts"`
 	Findings []Finding `json:"findings"`
 }
