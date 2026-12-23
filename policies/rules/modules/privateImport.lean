@@ -1,6 +1,6 @@
 import facts.path
 
-private def hidden (dependency : Dependency) : Bool := Id.run do
+def hidden (dependency : Dependency) : Bool := Id.run do
   if dependency.sourceGenerated || dependency.visibility.entry || dependency.visibility.declared then
     return false
 

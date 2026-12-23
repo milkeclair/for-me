@@ -1,7 +1,7 @@
-import { sectionFor } from "../../config/section";
-import { createReport, type Reporter } from "../../diagnostics/report";
 import { checkGo } from "../../languages/go/check";
 import { check } from "../../languages/typescript/check";
+import { sectionFor } from "../../tooling/config/section";
+import { createReport, type Reporter } from "../../tooling/diagnostics/report";
 import { targets } from "./targets";
 
 export function runChecks(args: string[]) {

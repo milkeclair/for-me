@@ -1,5 +1,5 @@
 import * as is from "typescript/ast/is";
-import type { Fact } from "../../../../../policies/subject";
+import type { Fact } from "../../../../../tooling/policies/subject";
 import type { FileIndex } from "../references/indexFile";
 import { location } from "../references/location";
 

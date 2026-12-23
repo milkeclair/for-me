@@ -1,8 +1,8 @@
 import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import type { Reporter } from "../../diagnostics/report";
-import { applyFixes } from "../../policies/applyFixes";
+import type { Reporter } from "../../tooling/diagnostics/report";
+import { applyFixes } from "../../tooling/policies/applyFixes";
 import { type Engine, load } from "./config/load";
 import { analyze } from "./engines/analyze";
 import { lint } from "./engines/lint";
@@ -55,8 +55,7 @@ function checkProject(
 		}
 
 		const review =
-			mode === "check" &&
-			settings.levels.get("modules/operationBoundary") !== "off"
+			mode === "check"
 				? {
 						groups: settings.options.groups,
 						intents: settings.current.intents.get(project) ?? new Map(),

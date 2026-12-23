@@ -1,4 +1,4 @@
-import metadata from "../dist/catalog.json";
+import metadata from "../../dist/catalog.json";
 
 export const catalog = {
 	common: metadata.common.map(({ rule }) => rule),

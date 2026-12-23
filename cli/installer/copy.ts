@@ -1,6 +1,6 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
-import { checkPath } from "../../installation/checkPath";
+import { checkPath } from "../../tooling/installation/checkPath";
 
 const templates = [
 	{ group: "github/pr", file: "pull_request_template.md" },

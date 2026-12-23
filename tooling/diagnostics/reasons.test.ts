@@ -1,9 +1,9 @@
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
+import { goRules } from "../../languages/go/config/rules";
+import { typescriptRules } from "../../languages/typescript/config/rules";
+import biome from "../../languages/typescript/engines/biome/base.json";
 import { record } from "../config/record";
-import { goRules } from "../languages/go/config/rules";
-import { typescriptRules } from "../languages/typescript/config/rules";
-import biome from "../languages/typescript/engines/biome/base.json";
 import { catalog } from "../policies/catalog";
 import { reasons } from "./reasons";
 import forme from "./reasons/forme.json";

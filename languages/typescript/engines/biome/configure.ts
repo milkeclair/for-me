@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
-import { temporary } from "../../../../config/temporary";
+import { temporary } from "../../../../tooling/runtime/temporary";
 
 export function configure<T>(outputs: string[], run: (args: string[]) => T) {
 	if (!outputs.length) {

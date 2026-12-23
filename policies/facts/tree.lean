@@ -45,3 +45,13 @@ theorem commonParent_refl (directory : Directory) :
   have shared := diverge_common_prefix directory [] []
   simp [diverge] at shared
   simp [commonParent, shared]
+
+def sourcePath (location : String) : String :=
+  (location.splitOn ":").headD ""
+
+def bindingKey (item : Binding) : String :=
+  let file := (parts (sourcePath item.location)).getLast?.getD ""
+  s!"{file}#{item.name}"
+
+def matchesName (item : Binding) (name : String) :=
+  item.name == name || bindingKey item == name

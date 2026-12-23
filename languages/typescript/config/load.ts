@@ -1,8 +1,8 @@
-import { generated } from "../../../config/generated";
-import { type Intent, intents } from "../../../config/intent";
-import { type Level, levels } from "../../../config/levels";
-import { paths } from "../../../config/paths";
-import { record } from "../../../config/record";
+import { generated } from "../../../tooling/config/generated";
+import { type Intent, intents } from "../../../tooling/config/intent";
+import { type Level, levels } from "../../../tooling/config/levels";
+import { paths } from "../../../tooling/config/paths";
+import { record } from "../../../tooling/config/record";
 import { type Engine, read } from "./read";
 import { typescriptRules } from "./rules";
 

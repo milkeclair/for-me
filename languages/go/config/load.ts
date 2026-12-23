@@ -1,8 +1,8 @@
-import { generated } from "../../../config/generated";
-import { levels } from "../../../config/levels";
-import { paths } from "../../../config/paths";
-import { record } from "../../../config/record";
-import { sectionFor } from "../../../config/section";
+import { generated } from "../../../tooling/config/generated";
+import { levels } from "../../../tooling/config/levels";
+import { paths } from "../../../tooling/config/paths";
+import { record } from "../../../tooling/config/record";
+import { sectionFor } from "../../../tooling/config/section";
 import { projectIntents } from "./projects";
 import { goRules } from "./rules";
 

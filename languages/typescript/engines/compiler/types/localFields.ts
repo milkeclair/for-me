@@ -1,5 +1,5 @@
 import type { Symbol as Field, Type } from "typescript/sync";
-import { generated } from "../../../../../policies/generated";
+import { generated } from "../../../../../tooling/policies/generated";
 
 const cache = new WeakMap<Type, readonly Field[]>();
 

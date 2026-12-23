@@ -4,38 +4,50 @@ import { record } from "./record";
 export interface Intent {
 	why: string;
 	api?: string[];
+	kind?: "group" | "unit";
+	entry?: string[];
+}
+
+function names(value: unknown): value is string[] {
+	return (
+		Array.isArray(value) &&
+		value.every(
+			(name) =>
+				typeof name === "string" && name.trim() === name && name.length > 0,
+		) &&
+		new Set(value).size === value.length
+	);
 }
 
 function parseIntent(value: unknown): Intent | undefined {
 	if (
 		!record(value) ||
-		Object.keys(value).some((key) => key !== "api" && key !== "why")
+		Object.keys(value).some(
+			(key) => !["why", "api", "entry", "kind"].includes(key),
+		)
 	) {
 		return;
 	}
 
-	const { api, why } = value;
+	const { api, kind, why, entry } = value;
 
 	if (typeof why !== "string" || !why.trim()) {
 		return;
 	}
 
-	if (api === undefined) {
-		return { why: why.trim() };
-	}
-
-	if (
-		!Array.isArray(api) ||
-		!api.every(
-			(name) =>
-				typeof name === "string" && name.trim() === name && name.length > 0,
-		) ||
-		new Set(api).size !== api.length
-	) {
+	if (kind !== undefined && kind !== "unit" && kind !== "group") {
 		return;
 	}
 
-	return { why: why.trim(), api };
+	if (api !== undefined && !names(api)) {
+		return;
+	}
+
+	if (entry !== undefined && (!names(entry) || !entry.length)) {
+		return;
+	}
+
+	return { why: why.trim(), api, kind, entry };
 }
 
 export function intents(value: unknown) {
@@ -70,7 +82,7 @@ export function intents(value: unknown) {
 
 		if (!intent) {
 			throw Error(
-				`modules.boundaries の ${path} には空でない why と、必要な場合だけ重複のない関数名の配列 api を指定してください。`,
+				`modules.boundaries の ${path} には空でない why と、必要に応じて kind (group / unit)、重複のない宣言名の配列 api・entry を指定してください。`,
 			);
 		}
 

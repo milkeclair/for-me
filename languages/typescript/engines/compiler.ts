@@ -1,0 +1,62 @@
+import type { Finding } from "../../../tooling/diagnostics/report";
+import { evaluate } from "../../../tooling/policies/evaluate";
+import type { Boundary } from "../../../tooling/policies/explain";
+import type { Settings } from "../config/load";
+import type { deprecated } from "../rules/deprecated/api";
+import type { checks } from "../rules/registry";
+import { diagnostics } from "./compiler/diagnostics";
+import { collect } from "./compiler/facts/collect";
+import { surface } from "./compiler/facts/surface";
+import { inspect } from "./compiler/graph/inspect";
+import { analyze } from "./compiler/program";
+
+export interface Rules {
+	checks: typeof checks;
+	deprecated: typeof deprecated;
+}
+
+export function compiler(
+	settings: Omit<Settings, "engines">,
+	{
+		lint,
+		record,
+		rules,
+	}: { rules: Rules; lint: Finding[]; record?: (items: Boundary[]) => void },
+) {
+	return analyze(settings.project, (program) => {
+		const issues = diagnostics([
+			...program.getConfigFileParsingDiagnostics(),
+			...program.getProgramDiagnostics(),
+			...program.getGlobalDiagnostics(),
+			...program.getSyntacticDiagnostics(),
+			...program.getSemanticDiagnostics(),
+		]);
+
+		const enabled = Object.entries(rules.checks).filter(
+			([key]) => settings.levels.get(key) !== "off",
+		);
+
+		if (!issues.length) {
+			const graph = inspect(program, settings);
+			issues.push(
+				...lint,
+				...evaluate(collect(graph), {
+					outputs: settings.roots.generated,
+					review: record
+						? { ...settings.modules, surface: surface(graph) }
+						: undefined,
+					record,
+				}),
+				...enabled.flatMap(([, rule]) => rule(graph)),
+			);
+		} else {
+			issues.push(...lint);
+		}
+
+		if (settings.levels.get("deprecated/api") !== "off") {
+			issues.push(...rules.deprecated(program));
+		}
+
+		return issues;
+	});
+}

@@ -1,7 +1,7 @@
 import { createRequire } from "node:module";
 import { resolve } from "node:path";
 import type { Program } from "typescript/sync";
-import type { Finding } from "../../../../diagnostics/report";
+import type { Finding } from "../../../../tooling/diagnostics/report";
 import { diagnostics } from "./diagnostics";
 
 export function analyze(

@@ -1,6 +1,6 @@
 import { relative } from "node:path";
 import type { Diagnostic } from "typescript/sync";
-import type { Finding } from "../../../../diagnostics/report";
+import type { Finding } from "../../../../tooling/diagnostics/report";
 
 export function diagnostics(items: readonly Diagnostic[]): Finding[] {
 	return items.map(

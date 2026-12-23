@@ -14,6 +14,7 @@ type Binding struct {
 }
 
 type Link struct {
+	Flow   string `json:"flow"`
 	Owner  string `json:"owner"`
 	Target string `json:"target"`
 	Use    string `json:"use"`

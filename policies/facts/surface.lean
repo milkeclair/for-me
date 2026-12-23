@@ -12,11 +12,39 @@ structure Operation where
 structure Intent where
   directory : String
   api : Option (List String)
+  kind : Option String
+  entry : Option (List String)
+  deriving FromJson
+
+structure Binding where
+  name : String
+  location : String
+  deriving FromJson, BEq
+
+structure UseLink where
+  owner : String
+  target : String
+  use : String
+  flow : String
+  deriving FromJson
+
+structure SourceUnit where
+  path : String
+  root : Bool
+  body : Bool
+  exports : Array Binding
+  links : Array UseLink
+  deriving FromJson
+
+structure Declarations where
+  inactive : Array String
+  files : Array SourceUnit
+  functions : Array Operation
+  selectors : Array (List String)
   deriving FromJson
 
 structure Surface where
-  functions : Array Operation
-  selectors : Array (List String)
+  declarations : Declarations
   groups : List String
   intents : Array Intent
   deriving FromJson

@@ -4,15 +4,9 @@
 			"languages/typescript/**",
 			"*.json",
 			"cli/**",
-			"runtime/**",
-			"policies/*.ts",
 			"release/**",
-			"policies/*.ts",
-			"runtime/**",
-			"config/**",
 			"languages/go/**/*.ts",
-			"diagnostics/**",
-			"installation/**"
+			"tooling/**"
 		]
 	},
 	"plugins": [

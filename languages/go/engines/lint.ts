@@ -1,7 +1,7 @@
 import { execFileSync, spawnSync } from "node:child_process";
 import { relative } from "node:path";
-import { record } from "../../../config/record";
-import { executable } from "../../../runtime/executable";
+import { record } from "../../../tooling/config/record";
+import { executable } from "../../../tooling/runtime/executable";
 import { configure } from "./configure";
 import { invoke } from "./invoke";
 

@@ -1,6 +1,6 @@
 import { writeFileSync } from "node:fs";
-import { checkPath } from "../../installation/checkPath";
-import { executable } from "../../runtime/executable";
+import { checkPath } from "../../tooling/installation/checkPath";
+import { executable } from "../../tooling/runtime/executable";
 import { type Engine, load } from "./config/load";
 
 export function install(engines: Engine[], shouldUpdate: boolean) {

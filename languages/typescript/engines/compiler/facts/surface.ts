@@ -1,11 +1,15 @@
 import * as is from "typescript/ast/is";
 import type { Symbol as TsSymbol } from "typescript/sync";
-import type { Operation, Surface } from "../../../../../policies/surface";
+import type {
+	Operation,
+	Surface,
+} from "../../../../../tooling/policies/surface";
 import type { Graph } from "../graph/inspect";
 import type { FileIndex } from "../references/indexFile";
 import { location } from "../references/location";
 import { original } from "../references/original";
 import { unwrap } from "../references/unwrap";
+import { runtimeFiles } from "./runtimeFiles";
 import { selectors } from "./selectors";
 import { sourceUnit } from "./sourceUnit";
 
@@ -128,51 +132,47 @@ function recordUsers(
 	}
 }
 
-function runtimeFiles({ modules, roots }: Pick<Graph, "modules" | "roots">) {
-	// 未使用ファイル検査の到達集合は import type の先も含む。
-	const reachable = new Set(roots.production);
-
-	for (const file of reachable) {
-		for (const edge of modules.get(file)?.edges ?? []) {
-			if (
-				!edge.typeOnly &&
-				!roots.tests.has(edge.target) &&
-				!roots.helpers.has(edge.target)
-			) {
-				reachable.add(edge.target);
-			}
-		}
-	}
-
-	return [...modules].filter(
-		([file, item]) => reachable.has(file) && !item.isGenerated,
-	);
-}
-
 export function surface(graph: Pick<Graph, "modules" | "roots">): Surface {
 	const { roots } = graph;
-	const sources = runtimeFiles(graph);
+	const { sources, reachable } = runtimeFiles(graph);
 	const functions = new Map(
-		sources.flatMap(([file, item]) => [
-			...published(
-				item.index,
-				roots.published.has(file) || roots.visible.has(file),
-			),
-		]),
+		sources
+			.filter(([file]) => reachable.has(file))
+			.flatMap(([file, item]) => [
+				...published(
+					item.index,
+					roots.published.has(file) || roots.visible.has(file),
+				),
+			]),
 	);
 	const groups: string[][] = [];
 
 	const files = [];
+	const inactive: string[] = [];
 
 	for (const [path, item] of sources) {
 		const { file, connect } = sourceUnit(item.index, {
 			path,
 			root: roots.production.has(path),
 		});
+
+		if (!reachable.has(path)) {
+			if (file.body || file.exports.length) {
+				inactive.push(path);
+			}
+
+			continue;
+		}
+
 		files.push(file);
 		recordUsers(item.index, { functions, connect });
 		groups.push(...selectors(item.index, functions));
 	}
 
-	return { files, functions: [...functions.values()], selectors: groups };
+	return {
+		files,
+		inactive,
+		functions: [...functions.values()],
+		selectors: groups,
+	};
 }

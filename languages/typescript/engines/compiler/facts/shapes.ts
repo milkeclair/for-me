@@ -1,7 +1,7 @@
 import type { Node } from "typescript/ast";
 import * as is from "typescript/ast/is";
 import type { Type } from "typescript/sync";
-import type { Fact } from "../../../../../policies/subject";
+import type { Fact } from "../../../../../tooling/policies/subject";
 import type { Graph } from "../graph/inspect";
 import { authored } from "../references/authored";
 import { functions } from "../references/functions";

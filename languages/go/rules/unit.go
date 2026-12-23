@@ -31,6 +31,8 @@ func (names declarations) collect(file facts.Source, root bool) facts.SourceUnit
 		case *ast.FuncDecl:
 			unit.Body = true
 
+			names[file.TypesInfo.Defs[decl.Name]] = file.Location(decl.Name.Pos())
+
 			if decl.Recv == nil {
 				register(decl.Name)
 			}
@@ -88,6 +90,7 @@ func (names declarations) links(file facts.Source) []facts.Link {
 	for _, decl := range owners(file.File) {
 		owner := file.Location(decl.name.Pos())
 
+		flows := names.results(file, decl.body)
 		for item := range ast.Preorder(decl.body) {
 			ident, ok := item.(*ast.Ident)
 			if !ok {
@@ -96,7 +99,7 @@ func (names declarations) links(file facts.Source) []facts.Link {
 
 			target, found := names[file.TypesInfo.Uses[ident]]
 			if found {
-				links = append(links, facts.Link{Owner: owner, Target: target, Use: file.Location(ident.Pos())})
+				links = append(links, facts.Link{Owner: owner, Target: target, Use: file.Location(ident.Pos()), Flow: flows[ident]})
 			}
 		}
 	}

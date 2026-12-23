@@ -153,7 +153,12 @@ func (scan surfaceScanner) switchChoices(stmt *ast.SwitchStmt) []string {
 			return nil
 		}
 
-		values = append(values, result.Results[0])
+		choice := ast.Unparen(result.Results[0])
+		if call, ok := choice.(*ast.CallExpr); ok {
+			choice = call.Fun
+		}
+
+		values = append(values, choice)
 	}
 
 	return scan.choices(values)

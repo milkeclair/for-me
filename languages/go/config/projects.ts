@@ -1,5 +1,5 @@
 import { posix } from "node:path";
-import { type Intent, intents } from "../../../config/intent";
+import { type Intent, intents } from "../../../tooling/config/intent";
 
 export function projectIntents(projects: string[], value: unknown) {
 	const perProject = new Map(

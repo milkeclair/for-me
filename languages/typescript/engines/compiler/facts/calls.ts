@@ -1,6 +1,6 @@
 import type { SignatureDeclaration } from "typescript/ast";
 import * as is from "typescript/ast/is";
-import type { Fact } from "../../../../../policies/subject";
+import type { Fact } from "../../../../../tooling/policies/subject";
 import { callbacks } from "../references/callbacks";
 import type { FileIndex } from "../references/indexFile";
 import { location } from "../references/location";

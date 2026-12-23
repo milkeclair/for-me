@@ -1,4 +1,4 @@
-import { sectionFor } from "../../../config/section";
+import { sectionFor } from "../../../tooling/config/section";
 export type Engine = "biome" | "compiler";
 
 function validEngines(value: unknown): value is Engine[] {

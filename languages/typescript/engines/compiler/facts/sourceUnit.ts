@@ -1,10 +1,11 @@
 import type { Node } from "typescript/ast";
 import * as is from "typescript/ast/is";
 import type { Symbol as TsSymbol } from "typescript/sync";
-import type { SourceUnit } from "../../../../../policies/surface";
+import type { SourceUnit } from "../../../../../tooling/policies/surface";
 import type { FileIndex } from "../references/indexFile";
 import { location } from "../references/location";
 import { original } from "../references/original";
+import { flow } from "./flow";
 
 function valueName(symbol: TsSymbol | undefined) {
 	const node = symbol?.valueDeclaration?.resolve();
@@ -106,7 +107,12 @@ export function sourceUnit(
 			return;
 		}
 
-		file.links.push({ owner: location(owner), target, use: location(node) });
+		file.links.push({
+			owner: location(owner),
+			target,
+			use: location(node),
+			flow: flow(node),
+		});
 	}
 
 	return { file, connect };

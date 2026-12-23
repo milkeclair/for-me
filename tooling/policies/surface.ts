@@ -10,6 +10,7 @@ export interface Operation {
 
 export interface Surface {
 	files: SourceUnit[];
+	inactive: string[];
 	functions: Operation[];
 	selectors: string[][];
 }
@@ -22,7 +23,7 @@ export interface Review {
 
 export function encodeReview(review: Review) {
 	return {
-		...review.surface,
+		declarations: review.surface,
 		groups: review.groups.map((group) =>
 			posix.normalize(group.replaceAll("\\", "/")),
 		),
@@ -30,6 +31,8 @@ export function encodeReview(review: Review) {
 		intents: Array.from(review.intents, ([directory, intent]) => ({
 			directory,
 			api: intent.api ?? null,
+			kind: intent.kind ?? null,
+			entry: intent.entry ?? null,
 		})),
 	};
 }
@@ -39,5 +42,5 @@ export interface SourceUnit {
 	root: boolean;
 	body: boolean;
 	exports: { name: string; location: string }[];
-	links: { owner: string; target: string; use: string }[];
+	links: { owner: string; target: string; use: string; flow: string }[];
 }

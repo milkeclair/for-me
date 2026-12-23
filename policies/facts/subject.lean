@@ -97,6 +97,7 @@ structure FunctionUsage where
   deriving FromJson
 
 inductive Subject where
+  | directoryIssue (issue : BoundaryDecision)
   | moduleBoundary (decision : BoundaryDecision)
   | packageUsage (info : PackageUsage)
   | functionUsage (info : FunctionUsage)
