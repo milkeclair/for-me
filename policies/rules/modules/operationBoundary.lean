@@ -89,8 +89,8 @@ def reviewBoundaries (surface : Surface) : Array BoundaryDecision := Id.run do
     guard (intent.isSome || functions.any (fun fn => !fn.users.isEmpty))
     return ⟨directory, functions, problems intent functions⟩
 
-def abstractionLevel : Rule :=
-  ⟨"modules/abstractionLevel", "モジュールの境界を確認してください。",
+def operationBoundary : Rule :=
+  ⟨"modules/operationBoundary", "モジュールの境界を確認してください。",
    selectFacts fun
     | .moduleBoundary decision => !decision.errors.isEmpty
     | _ => false⟩

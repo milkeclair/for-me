@@ -56,7 +56,7 @@ function checkProject(
 
 		const review =
 			mode === "check" &&
-			settings.levels.get("modules/abstractionLevel") !== "off"
+			settings.levels.get("modules/operationBoundary") !== "off"
 				? {
 						groups: settings.options.groups,
 						intents: settings.current.intents.get(project) ?? new Map(),

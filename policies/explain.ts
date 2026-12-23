@@ -70,7 +70,7 @@ function describeBoundary(boundary: Boundary, errors: string[]) {
 	return [
 		{
 			file: boundary.directory,
-			rule: "modules/abstractionLevel",
+			rule: "modules/operationBoundary",
 			message: details.join("\n  "),
 		},
 	];

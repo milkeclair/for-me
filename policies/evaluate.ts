@@ -89,7 +89,7 @@ export function evaluate(facts: Fact[], { outputs, review, record }: Context) {
 				decisions,
 				failed: new Set(
 					diagnostics
-						.filter((item) => item.rule === "modules/abstractionLevel")
+						.filter((item) => item.rule === "modules/operationBoundary")
 						.map((item) => item.id - facts.length),
 				),
 			})

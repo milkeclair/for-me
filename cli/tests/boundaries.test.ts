@@ -10,7 +10,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 
 const folders: string[] = [];
-const rule = "modules/abstractionLevel";
+const rule = "modules/operationBoundary";
 const why = "検査と保存で同じ変換を使うため";
 const sources = {
 	"main.ts": 'import {run} from "./editor/entry";run();',
