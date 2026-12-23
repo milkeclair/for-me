@@ -1,0 +1,10 @@
+name = "inspect"
+defaultTargets = ["inspect"]
+
+[[lean_lib]]
+name = "Analysis"
+roots = ["model", "spacing", "proofs", "syntaxChecks", "shapes", "functions", "project"]
+
+[[lean_exe]]
+name = "inspect"
+root = "main"

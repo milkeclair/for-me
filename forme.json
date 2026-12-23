@@ -1,10 +1,11 @@
 {
-	"lean": { "projects": ["policies"] },
+	"lean": { "projects": ["policies", "languages/lean/analyzer"] },
 	"typescript": {
 		"entries": [
 			"cli/bin/main.ts",
 			"release/version/select.ts",
-			"release/build/local.ts"
+			"release/build/local.ts",
+			"release/build/inspect.ts"
 		],
 		"publicEntries": [
 			"languages/typescript/rules/{functions,naming,spacing,syntax,types,units,exports}/*.ts"

@@ -6,7 +6,7 @@
 			"cli/**",
 			"release/**",
 			"languages/go/**/*.ts",
-			"languages/lean/**",
+			"languages/lean/**/*.ts",
 			"tooling/**"
 		]
 	},
