@@ -139,6 +139,7 @@ test("JSON は info の診断を含め、通常表示と同じ終了コードを
 			language: "typescript",
 			rule: "syntax/noDynamicImport",
 			level: "info",
+			why: expect.stringContaining("依存"),
 		}),
 	);
 });

@@ -1,5 +1,6 @@
 import type { Level } from "../config/levels";
 import type { Boundary } from "../policies/explain";
+import { reasons } from "./reasons";
 
 export interface Finding {
 	rule: string;
@@ -22,6 +23,7 @@ interface Diagnostic {
 	rule: string;
 	file: string;
 	level: Exclude<Level, "off">;
+	why: string | null;
 	message: string;
 }
 
@@ -50,8 +52,19 @@ function printIssue(issue: Finding, origin: Origin) {
 	console.error(`${file}  ${severity(issue, origin)}  ${rule}\n  ${message}`);
 }
 
+function explain(rule: string, explained: Set<string>) {
+	const why = reasons.get(rule);
+
+	if (why && !explained.has(rule)) {
+		console.error(`  理由  ${why}`);
+		explained.add(rule);
+	}
+}
+
 export function createReport(isJson: boolean) {
 	const diagnostics: Diagnostic[] = [];
+	const explained = new Set<string>();
+
 	const boundaries: (Boundary & Pick<Origin, "language" | "project">)[] = [];
 
 	function record(
@@ -84,6 +97,7 @@ export function createReport(isJson: boolean) {
 				language,
 				project,
 				level,
+				why: reasons.get(rule) ?? null,
 				rule,
 				file,
 				message,
@@ -93,6 +107,7 @@ export function createReport(isJson: boolean) {
 				diagnostics.push(diagnostic);
 			} else {
 				printIssue(issue, origin);
+				explain(rule, explained);
 			}
 
 			if (level === "error") {
