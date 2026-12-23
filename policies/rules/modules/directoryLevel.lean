@@ -9,7 +9,8 @@ private def resolveRole (role : Role) (kind : Option String) : Except String Rol
     throw s!"kind は{issue}です。{role.kind.label}（{role.reason}）"
   return ⟨if value == "group" then .group else .unit, s!"設定による指定（{role.reason}）"⟩
 
-private def compareSiblings (ctx : Index) (dir : Directory) (current : Plan) : Array String := Id.run do
+private def compareSiblings (ctx : Index) (review : Directory × Plan) : Array String := Id.run do
+  let (dir, current) := review
   let folder := ctx.folders.getD dir {}
   let mut descriptions := current.siblings.map (fun name => s!"{name}: unit")
   let mut kinds := if descriptions.isEmpty then [] else [Kind.unit]
@@ -47,7 +48,7 @@ def reviewLayout (ctx : Index) : Array BoundaryDecision := Id.run do
     let mut errors := current.errors
     if dir.isEmpty && (ctx.intents["."]?.bind (·.kind)).isSome then
       errors := errors.push "ルートには兄弟がないため kind は不要です。"
-    if errors.isEmpty then errors := compareSiblings ctx dir current
+    if errors.isEmpty then errors := compareSiblings ctx (dir, current)
     if !errors.isEmpty then
       invalid := invalid.insert dir
       decisions := decisions.push (BoundaryDecision.mk (directoryName dir) #[] errors)

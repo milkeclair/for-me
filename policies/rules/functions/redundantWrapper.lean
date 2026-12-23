@@ -1,7 +1,7 @@
 import rules.functions.passThrough
 
 private def redundant (edges : Array Forwarding) (info : FunctionInfo) : Bool :=
-  info.wrapper && !edges.toList.any (fun edge => edge.source == info.key && startsChain edges edge)
+  info.implementation.wrapper && !edges.toList.any (fun edge => edge.source == info.key && startsChain edges edge)
 
 def redundantWrapper : Rule :=
   ⟨"functions/redundantWrapper", "引数をそのまま渡すだけの関数を省いてください。",

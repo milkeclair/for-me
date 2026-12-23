@@ -4,7 +4,7 @@ import Std.Data.HashSet
 private def minStatements := 3
 
 private def comparable (info : FunctionInfo) : Bool :=
-  info.signature != "" && info.statements >= minStatements
+  info.implementation.signature != "" && info.implementation.statements >= minStatements
 
 -- 最初の実装は残すため、既に見た署名の後続だけを報告する。
 private def duplicates (facts : Array Fact) : Array Nat := Id.run do
@@ -15,10 +15,10 @@ private def duplicates (facts : Array Fact) : Array Nat := Id.run do
     let .function info := fact.subject | continue
     if !comparable info then continue
 
-    if seen.contains info.signature then
+    if seen.contains info.implementation.signature then
       ids := ids.push fact.id
 
-    seen := seen.insert info.signature
+    seen := seen.insert info.implementation.signature
 
   return ids
 

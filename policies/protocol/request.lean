@@ -3,25 +3,34 @@ import facts.scope
 
 open Lean
 
+-- Go と TypeScript の既存の送信形式を保ち、判定には用途別に分けて渡す。
+private def dependency (item : Json) : Except String Dependency := do
+  return ⟨← fromJson? item, ← item.getObjValAs? Bool "sourceGenerated",
+    ← item.getObjValAs? Visibility "visibility", ← item.getObjValAs? Bool "test",
+    ← item.getObjValAs? Bool "typeOnly"⟩
+
 private def decodeSubject (item : Json) : Except String Subject := do
   match ← item.getObjValAs? String "kind" with
   | "packageUsage" => return .packageUsage (← fromJson? item)
   | "functionUsage" => return .functionUsage (← fromJson? item)
   | "file" => return .file (← fromJson? item)
   | "identifier" => return .identifier (← fromJson? item)
-  | "function" => return .function (← fromJson? item)
+  | "function" => return .function ⟨← item.getObjValAs? String "key",
+      ← item.getObjValAs? Nat "parameters", ← item.getObjValAs? Bool "hasFixedParameters",
+      ← fromJson? item⟩
   | "call" => return .call (← fromJson? item)
   | "spacing" => return .spacing (← fromJson? item)
   | "shape" => return .shape (← fromJson? item)
   | "forward" => return .forward (← fromJson? item)
-  | "import" => return .dependency (← fromJson? item)
+  | "import" => return .dependency (← dependency item)
   | "fileImport" =>
-    let edge : Dependency ← fromJson? item
-    let files : FileLink := ⟨edge.source, edge.target⟩
-    return .dependency { edge with
+    let edge ← dependency item
+    let files : FileLink := ⟨edge.path.source, edge.path.target⟩
+    let path := { edge.path with
       files := some files
       source := directoryName (directoryOf files.source)
       target := directoryName (directoryOf files.target) }
+    return .dependency {edge with path}
   | "helper" => return .helper (← fromJson? item)
   | kind => throw s!"未知の判定対象です: {kind}"
 

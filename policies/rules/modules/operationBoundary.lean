@@ -8,7 +8,8 @@ private structure Context where
   scopes : Scopes
   intents : Std.HashMap String Intent
 
-private def automatic (context : Context) (op : Operation) (caller : String) : Basis := Id.run do
+private def automatic (context : Context) (use : Operation × String) : Basis := Id.run do
+  let (op, caller) := use
   let source := directoryOf caller
   let target := directoryOf op.location
   if target.isPrefixOf source then return .localUse
@@ -17,8 +18,8 @@ private def automatic (context : Context) (op : Operation) (caller : String) : B
   if let some api := intent.bind (·.api) then
     if !api.any (matchesName ⟨op.name, op.location⟩) then return .restricted
 
-  if Visibility.includes context.view.aliases caller op.location then return .entry
-  if let some exposed := nearestScope context.scopes source target then
+  if Visibility.includes context.view.aliases (caller, op.location) then return .entry
+  if let some exposed := nearestScope context.scopes ⟨source, target⟩ then
     return if exposed.contains op.location then .selected else .internalUse
 
   if source.isPrefixOf target then return .localUse
@@ -39,8 +40,8 @@ private def exposure (context : Context) (op : Operation) : Exposure :=
   let hasReason := context.intents.contains (directoryName target)
   let users := op.users.filterMap fun caller => do
     guard (directoryOf caller != target)
-    guard (!Visibility.includes context.view.blocked caller op.location)
-    let basis := explain (automatic context op caller) hasReason
+    guard (!Visibility.includes context.view.blocked (caller, op.location))
+    let basis := explain (automatic context (op, caller)) hasReason
     return ⟨caller, basis⟩
 
   ⟨op.name, op.location, users⟩

@@ -11,7 +11,7 @@ private def analyze (input : Json) : Except String Json := do
   let surface ← input.getObjValAs? (Option Surface) "review"
   let view := (surface.map (Visibility.resolve · facts)).getD ⟨facts, {}, {}⟩
   let decisions := (surface.map (reviewBoundaries · view)).getD #[]
-  let layout := (surface.map fun data => reviewLayout (Layout.index data view decisions)).getD #[]
+  let layout := (surface.map fun data => reviewLayout (Layout.index data (view, decisions))).getD #[]
   let issues := layout.mapIdx fun index issue =>
     Fact.mk (items.size + decisions.size + index) (.directoryIssue issue)
   let checks := decisions.mapIdx fun index decision =>

@@ -33,7 +33,12 @@ def dispatchScopes (selectors : Array (List String)) : Scopes := Id.run do
   return scopes
 
 -- 参照元が親の外側でも、参照先に最も近い境界が公開範囲を決める。
-def nearestScope (scopes : Scopes) (source target : Directory) : Option (Std.HashSet String) :=
+structure Crossing where
+  source : Directory
+  target : Directory
+
+def nearestScope (scopes : Scopes) (route : Crossing) : Option (Std.HashSet String) :=
+  let ⟨source, target⟩ := route
   (List.range target.length).reverse.findSome? fun depth => do
     let exposed ← scopes[target.take depth]?
     let owner := target.take (depth + 1)

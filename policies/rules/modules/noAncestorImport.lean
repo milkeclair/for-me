@@ -8,7 +8,7 @@ def noAncestorImport : Rule :=
   ⟨"modules/noAncestorImport", "親・祖先ディレクトリへの依存です。",
     selectFacts fun
       | .dependency edge =>
-        !edge.sourceGenerated && importsAncestor (parts edge.source) (parts edge.target)
+        !edge.sourceGenerated && importsAncestor (parts edge.path.source) (parts edge.path.target)
       | _ => false⟩
 
 theorem ancestor_iff (source target : Directory) :
@@ -35,7 +35,7 @@ theorem ancestor_iff (source target : Directory) :
 
 theorem ancestor_report (edge : Dependency) (id : Nat) (authored : edge.sourceGenerated = false) :
     id ∈ noAncestorImport.run #[⟨id, .dependency edge⟩] ↔
-      ∃ suffix : Directory, suffix ≠ [] ∧ parts edge.source = parts edge.target ++ suffix := by
+      ∃ suffix : Directory, suffix ≠ [] ∧ parts edge.path.source = parts edge.path.target ++ suffix := by
   simp only [noAncestorImport, selected_iff, List.mem_toArray, List.mem_cons, List.not_mem_nil,
       or_false, exists_eq_left, authored, Bool.not_false, Bool.true_and, and_true, ne_eq]
   exact ancestor_iff _ _

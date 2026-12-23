@@ -11,19 +11,20 @@ structure View where
   aliases : Routes
 
 private def route (edge : Dependency) : String × String :=
-  match edge.files with
+  match edge.path.files with
   | some link => (link.source, link.target)
-  | none => (directoryName (parts edge.source), directoryName (parts edge.target))
+  | none => (directoryName (parts edge.path.source), directoryName (parts edge.path.target))
 
-def includes (routes : Routes) (caller target : String) : Bool :=
+def includes (routes : Routes) (reference : String × String) : Bool :=
+  let (caller, target) := reference
   routes.contains (sourcePath caller, sourcePath target) ||
   routes.contains (directoryName (directoryOf caller), directoryName (directoryOf target))
 
 -- 実装や再公開を持つ親を越えて内部ファイルを直接参照することはできない。
 private def transparent (walls : Std.HashSet Directory) (edge : Dependency) : Bool :=
-  let target := parts edge.target
-  let root := commonParent (parts edge.source) target
-  (boundary edge.groups target).isNone &&
+  let target := parts edge.path.target
+  let root := commonParent (parts edge.path.source) target
+  (boundary edge.path.groups target).isNone &&
     !(List.range target.length).any (fun depth => depth > root.length && walls.contains (target.take depth))
 
 private def forwarded (files : Array SourceUnit) : Std.HashMap String (Array String) := Id.run do
@@ -47,8 +48,8 @@ def resolve (surface : Surface) (facts : Array Fact) : View := Id.run do
     let .dependency edge := fact.subject |
       result := {result with facts := result.facts.push fact}
       continue
-    let up := importsAncestor (parts edge.source) (parts edge.target)
-    let exposed := edge.typeOnly || edge.files.all (fun link => publicFiles.contains link.target)
+    let up := importsAncestor (parts edge.path.source) (parts edge.path.target)
+    let exposed := edge.typeOnly || edge.path.files.all (fun link => publicFiles.contains link.target)
     let pass := up || (exposed && transparent walls edge)
     let visible := if pass then {edge.visibility with declared := true} else edge.visibility
     let resolved := {edge with visibility := visible}

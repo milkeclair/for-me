@@ -26,17 +26,18 @@ structure Plan where
   siblings : Array String := #[]
   errors : Array String := #[]
 
-private def classify (folder : Folder) (selected : Bool) (entries : Array Member) : Role := Id.run do
+private def classify (folder : Folder) (selection : Bool × Array Member) : Role := Id.run do
+  let (selected, entries) := selection
   if selected then return ⟨.unknown, "引数で複数の子を選択"⟩
   if !entries.isEmpty then
-    if entries.size > 1 || folder.forwarded then return ⟨.unknown, "子の集約と独自の入口が共存"⟩
+    if entries.size > 1 || folder.flags.forwarded then return ⟨.unknown, "子の集約と独自の入口が共存"⟩
     if let some entry := entries[0]? then
       if entry.children > 1 && !entry.composed then
         return ⟨.unknown, "複数の子を利用し、共通の結果を確認できない"⟩
     return ⟨.unit, "公開入口が子を利用"⟩
-  if folder.root && folder.body then return ⟨.unit, "本番の起動地点"⟩
+  if folder.flags.root && folder.flags.body then return ⟨.unit, "本番の起動地点"⟩
   if folder.children.isEmpty then return ⟨.unit, "独立した実装"⟩
-  if folder.body then return ⟨.unknown, "実装と子が併存し、集約方法が不明"⟩
+  if folder.flags.body then return ⟨.unknown, "実装と子が併存し、集約方法が不明"⟩
   if folder.children.size > 1 then return ⟨.group, "複数の子の公開範囲を集約"⟩
   return ⟨.unknown, "子が1件で集約の意図が不明"⟩
 
@@ -68,7 +69,7 @@ def plan (ctx : Index) (dir : Directory) : Plan := Id.run do
     let children := (childrenUsed ctx.calls item).size
     let composed := children > 1 && (ctx.results.getD item.location #[]).any (fun result =>
       (childrenUsed ctx.calls {item with location := result}).size == children)
-    Member.mk item children (folder.root || folder.external.contains item.location) composed
+    Member.mk item children (folder.flags.root || folder.external.contains item.location) composed
   let api := intent.bind (·.api)
   let visible := members.filter fun m =>
     (api.map (·.any (matchesName m.item))).getD m.external
@@ -86,7 +87,7 @@ def plan (ctx : Index) (dir : Directory) : Plan := Id.run do
   let entries := (if configured.isSome then members else visible).filter isEntry
   let siblings := visible.filterMap fun m =>
     if isEntry m then none else some (bindingKey m.item)
-  let role := classify folder (ctx.scopes.contains dir) entries
+  let role := classify folder (ctx.scopes.contains dir, entries)
   return ⟨role, siblings, errors⟩
 
 end Layout

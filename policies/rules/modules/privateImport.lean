@@ -4,9 +4,9 @@ def hidden (dependency : Dependency) : Bool := Id.run do
   if dependency.sourceGenerated || dependency.visibility.entry || dependency.visibility.declared then
     return false
 
-  let source := parts dependency.source
-  let target := parts dependency.target
-  let groups := dependency.groups
+  let source := parts dependency.path.source
+  let target := parts dependency.path.target
+  let groups := dependency.path.groups
 
   match boundary groups target with
   | none =>

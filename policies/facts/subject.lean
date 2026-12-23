@@ -11,14 +11,17 @@ structure IdentifierInfo where
   single : Bool
   deriving FromJson
 
+structure Implementation where
+  statements : Nat
+  signature : String
+  wrapper : Bool
+  deriving FromJson
+
 structure FunctionInfo where
   key : String
   parameters : Nat
   hasFixedParameters : Bool
-  statements : Nat
-  wrapper : Bool
-  signature : String
-  deriving FromJson
+  implementation : Implementation
 
 structure CallInfo where
   arguments : Nat
@@ -56,16 +59,19 @@ structure FileLink where
   target : String
   deriving FromJson
 
-structure Dependency where
+structure ImportPath where
   files : Option FileLink
   source : String
   target : String
   groups : List String
+  deriving FromJson
+
+structure Dependency where
+  path : ImportPath
   sourceGenerated : Bool
   visibility : Visibility
   test : Bool
   typeOnly : Bool
-  deriving FromJson
 
 structure HelperScope where
   file : String

@@ -16,8 +16,8 @@ private def siblingEdge (fact : Fact) : Option Edge := do
   let .dependency dependency := fact.subject | none
   guard (!dependency.typeOnly)
 
-  let source := parts dependency.source
-  let target := parts dependency.target
+  let source := parts dependency.path.source
+  let target := parts dependency.path.target
   let (sourceSuffix, targetSuffix) := diverge source target
   let parent := source.take (source.length - sourceSuffix.length)
 

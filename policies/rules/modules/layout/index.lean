@@ -2,12 +2,16 @@ import rules.modules.visibility
 
 namespace Layout
 
-structure Folder where
-  children : Array Directory := #[]
-  bindings : Array Binding := #[]
+structure Flags where
   root : Bool := false
   body : Bool := false
   forwarded : Bool := false
+  deriving Inhabited
+
+structure Folder where
+  children : Array Directory := #[]
+  bindings : Array Binding := #[]
+  flags : Flags := {}
   external : Std.HashSet String := {}
   deriving Inhabited
 
@@ -40,9 +44,11 @@ private def collect (files : Array SourceUnit) : Folders := Id.run do
     let folder := folders.getD dir {}
     let localDefs := file.exports.filter (fun item => directoryOf item.location == dir)
     folders := folders.insert dir {folder with
-      root := folder.root || file.root
-      body := folder.body || file.body
-      forwarded := folder.forwarded || localDefs.size < file.exports.size
+      flags := {
+        root := folder.flags.root || file.root
+        body := folder.flags.body || file.body
+        forwarded := folder.flags.forwarded || localDefs.size < file.exports.size
+      }
       bindings := (folder.bindings ++ localDefs).toList.eraseDups.toArray}
   return folders
 
@@ -55,7 +61,8 @@ private def invalidUses (decisions : Array BoundaryDecision) : Std.HashSet Strin
           invalid := invalid.insert user.location
   return invalid
 
-def index (surface : Surface) (view : Visibility.View) (decisions : Array BoundaryDecision) : Index := Id.run do
+def index (surface : Surface) (review : Visibility.View × Array BoundaryDecision) : Index := Id.run do
+  let (view, decisions) := review
   let files := Visibility.reachable surface.declarations.files view
   let mut folders := collect files
   let invalid := invalidUses decisions
@@ -63,7 +70,7 @@ def index (surface : Surface) (view : Visibility.View) (decisions : Array Bounda
   let mut results : Calls := {}
   for file in files do
     for link in file.links do
-      if invalid.contains link.use || Visibility.includes view.blocked link.use link.target then continue
+      if invalid.contains link.use || Visibility.includes view.blocked (link.use, link.target) then continue
       calls := calls.insert link.owner ((calls.getD link.owner #[]).push link.target)
       if !link.flow.isEmpty then
         let outputs := results.getD link.owner #[]
