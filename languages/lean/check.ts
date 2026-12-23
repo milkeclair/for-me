@@ -3,7 +3,7 @@ import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { paths } from "../../tooling/config/paths";
 import { sectionFor } from "../../tooling/config/section";
-import type { Reporter } from "../../tooling/diagnostics/report";
+import type { Finding, Reporter } from "../../tooling/diagnostics/report";
 import { findings } from "./findings";
 
 function packageRoot(path: string) {
@@ -56,12 +56,25 @@ function lint(project: string) {
 		throw Error(`${project} に検査対象の Lean モジュールがありません。`);
 	}
 
+	// Lake は各モジュールの環境を読み込むため、プロセスを分けて使用メモリを抑える。
+	const issues = new Map<string, Finding>();
+
+	for (const name of names) {
+		for (const issue of inspect(project, name)) {
+			issues.set(JSON.stringify(issue), issue);
+		}
+	}
+
+	return [...issues.values()];
+}
+
+function inspect(project: string, name: string) {
 	const args = [
 		"--wfail",
 		"lint",
 		"--builtin-only",
 		"--linters=.all,-.missingDocs",
-		...names,
+		name,
 	];
 	const result = spawnSync("lake", args, {
 		cwd: project,
