@@ -1,4 +1,4 @@
-import facts.subject
+import facts.scope
 
 open Lean
 
@@ -16,7 +16,9 @@ private def decodeSubject (item : Json) : Except String Subject := do
   | kind => throw s!"未知の判定対象です: {kind}"
 
 def decode (items : Array Json) : Except String (Array Fact) :=
-  items.mapM fun item => do
+  items.filterMapM fun item => do
     let id ← item.getObjValAs? Nat "id"
     let subject ← (decodeSubject item).mapError fun reason => s!"fact {id}: {reason}"
-    return ⟨id, subject⟩
+    let generated ← item.getObjValAs? Bool "sourceGenerated"
+
+    return if inScope generated subject then some ⟨id, subject⟩ else none

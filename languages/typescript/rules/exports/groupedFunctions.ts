@@ -1,6 +1,5 @@
 import type { ObjectLiteralExpression } from "typescript/ast";
 import type { Checker, Type } from "typescript/sync";
-import { generated } from "../../engines/compiler/generated";
 import type { Graph } from "../../engines/compiler/graph/inspect";
 import { location } from "../../engines/compiler/references/location";
 import { objects } from "../../engines/compiler/references/objects";
@@ -67,14 +66,10 @@ export function groupedFunctions(
 ) {
 	const imports = consumers(graph);
 
-	return [...graph.modules].flatMap(([file, { index }]) => {
+	return [...graph.modules].flatMap(([file, { index, isGenerated }]) => {
 		const users = [...(imports.get(file)?.values() ?? [])];
 
-		if (
-			users.length < 2 ||
-			generated(file) ||
-			graph.roots.published.has(file)
-		) {
+		if (users.length < 2 || isGenerated || graph.roots.published.has(file)) {
 			return [];
 		}
 

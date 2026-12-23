@@ -26,7 +26,7 @@ export function compiler(settings: Omit<Settings, "engines">, lint: Finding[]) {
 			const graph = inspect(program, settings);
 			issues.push(
 				...lint,
-				...evaluate(collect(graph)),
+				...evaluate(collect(graph), settings.roots.generated),
 				...enabled.flatMap(([, rule]) => rule(graph)),
 			);
 		} else {

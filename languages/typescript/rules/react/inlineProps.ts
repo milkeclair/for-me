@@ -1,6 +1,5 @@
 import type { Node, TypeElement } from "typescript/ast";
 import * as is from "typescript/ast/is";
-import { generated } from "../../engines/compiler/generated";
 import type { Graph } from "../../engines/compiler/graph/inspect";
 import { functions } from "../../engines/compiler/references/functions";
 import type { FileIndex } from "../../engines/compiler/references/indexFile";
@@ -116,8 +115,8 @@ function inspect(index: FileIndex, used: Set<string>) {
 }
 
 export function inlineProps(graph: Omit<Graph, "project">) {
-	return [...graph.modules].flatMap(([file, { index }]) => {
-		if (!file.endsWith("tsx") || generated(file)) {
+	return [...graph.modules].flatMap(([file, { index, isGenerated }]) => {
+		if (!file.endsWith("tsx") || isGenerated) {
 			return [];
 		}
 

@@ -2,7 +2,10 @@ import type { Identifier, Node, SourceFile } from "typescript/ast";
 import * as is from "typescript/ast/is";
 import type { Checker } from "typescript/sync";
 
-export function indexFile(source: SourceFile, checker: Checker) {
+export function indexFile(
+	source: SourceFile,
+	{ checker, outputs }: { checker: Checker; outputs: string[] },
+) {
 	const nodes: Node[] = [];
 	const identifiers = new Map<string, Identifier[]>();
 
@@ -47,7 +50,7 @@ export function indexFile(source: SourceFile, checker: Checker) {
 		);
 	}
 
-	return { source, checker, nodes, uses };
+	return { source, checker, nodes, uses, outputs };
 }
 
 export type FileIndex = ReturnType<typeof indexFile>;

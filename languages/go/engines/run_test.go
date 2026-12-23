@@ -81,7 +81,7 @@ func Generated(){}
 
 	expected := map[string]int{
 		"unused/packages":  1,
-		"unused/functions": 1,
+		"unused/functions": 2,
 		"unused/testOnly":  1,
 	}
 	if !maps.Equal(counts, expected) {

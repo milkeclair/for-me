@@ -2,7 +2,9 @@ import { expect, test } from "bun:test";
 import type { Module } from "../engines/compiler/graph/build";
 import { traverse } from "../engines/compiler/graph/traverse";
 
-function dependency(target: string): Omit<Module, "index"> {
+function dependency(
+	target: string,
+): Pick<Module, "edges" | "exports" | "packages"> {
 	return {
 		edges: [{ target, names: ["read"] }],
 		exports: ["read", "write"],

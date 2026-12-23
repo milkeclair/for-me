@@ -1,6 +1,6 @@
 import { relative } from "node:path";
 import type { Program } from "typescript/sync";
-import { generated } from "../generated";
+import { generated } from "../../../../../policies/generated";
 import { type FileIndex, indexFile } from "../references/indexFile";
 import { imports } from "./imports";
 
@@ -12,18 +12,24 @@ interface Edge {
 
 export interface Module {
 	index: FileIndex;
+	isGenerated: boolean;
 	exports: string[];
 	edges: Edge[];
 	packages: Set<string>;
 }
 
-function inspect(program: Program, file: string): Module {
+function inspect(
+	program: Program,
+	input: { file: string; outputs: string[] },
+): Module {
+	const { file, outputs } = input;
 	const source = program.getSourceFile(file);
 
 	if (!source) {
 		throw Error(`ソースを取得できません。 ${file}`);
 	}
 
+	const isGenerated = generated(file, outputs);
 	const checker = program.getProject().checker;
 	const symbol = checker.getSymbolOfSourceFile(file);
 	const exported = symbol
@@ -31,16 +37,17 @@ function inspect(program: Program, file: string): Module {
 				.getExportsOfModule(symbol)
 				.filter(
 					(item) =>
-						!generated(file) ||
+						!isGenerated ||
 						(!!item.valueDeclaration &&
 							checker.getTypeOfSymbol(item).getCallSignatures().length > 0),
 				)
 				.map((item) => item.name)
 		: [];
+
 	const edges: Edge[] = [];
 	const packages = new Set<string>();
 
-	const index = indexFile(source, checker);
+	const index = indexFile(source, { checker, outputs });
 
 	for (const link of imports(index)) {
 		const resolved = program.getResolvedModuleFromModuleSpecifier(
@@ -59,10 +66,10 @@ function inspect(program: Program, file: string): Module {
 		}
 	}
 
-	return { index, exports: exported, edges, packages };
+	return { index, isGenerated, exports: exported, edges, packages };
 }
 
-export function build(program: Program) {
+export function build(program: Program, outputs: string[]) {
 	const modules = new Map<string, Module>();
 
 	for (const file of program.getSourceFileNames()) {
@@ -77,7 +84,7 @@ export function build(program: Program) {
 			continue;
 		}
 
-		modules.set(name, inspect(program, file));
+		modules.set(name, inspect(program, { file, outputs }));
 	}
 
 	return modules;

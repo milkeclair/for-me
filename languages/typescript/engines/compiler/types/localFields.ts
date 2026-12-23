@@ -1,9 +1,9 @@
 import type { Symbol as Field, Type } from "typescript/sync";
-import { generated } from "../generated";
+import { generated } from "../../../../../policies/generated";
 
 const cache = new WeakMap<Type, readonly Field[]>();
 
-export function localFields(type: Type) {
+export function localFields(type: Type, outputs: string[]) {
 	const saved = cache.get(type);
 
 	if (saved) {
@@ -25,7 +25,7 @@ export function localFields(type: Type) {
 			return (
 				!/[\\/]node_modules[\\/]/.test(file) &&
 				!/\.d\.[cm]?ts$/.test(file) &&
-				!generated(file)
+				!generated(file, outputs)
 			);
 		}),
 	);

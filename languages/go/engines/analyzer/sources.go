@@ -1,7 +1,6 @@
 package analyzer
 
 import (
-	"go/ast"
 	"os"
 	"slices"
 	"strings"
@@ -20,7 +19,7 @@ func ProjectSources(loaded []*packages.Package, report *facts.Report) ([]facts.S
 			relative := facts.ProjectPath(filename)
 			// テスト用パッケージは本番ファイルも含むため、重複を除く。
 			isTestFile := strings.HasSuffix(relative, "_test.go")
-			if relative == "" || ast.IsGenerated(file) || (pkg.ForTest != "") != isTestFile {
+			if relative == "" || (pkg.ForTest != "") != isTestFile {
 				continue
 			}
 
