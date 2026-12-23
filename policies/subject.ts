@@ -27,7 +27,19 @@ type Helper = {
 
 type ShapeRole = "model" | "input" | "output" | "usage";
 
+type Reachability = { production: boolean; tests: boolean };
+
+type FunctionUsage = {
+	kind: "functionUsage";
+	name: string;
+	owner: Reachability;
+	calls: Reachability;
+	exported: boolean;
+};
+
 type Subject =
+	| { kind: "packageUsage"; name: string; imports: Reachability }
+	| FunctionUsage
 	| { kind: "identifier"; name: string; single: boolean }
 	| { kind: "file"; lines: number }
 	| FunctionInfo

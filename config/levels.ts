@@ -8,7 +8,7 @@ export function levels(rules: unknown, keys: Iterable<string>) {
 		throw Error("rules はオブジェクトで指定してください。");
 	}
 
-	const names = new Set([...catalog, ...keys]);
+	const names = new Set([...catalog.common, ...keys]);
 	const result = new Map<string, Level>();
 
 	for (const [group, items] of Object.entries(rules)) {

@@ -36,7 +36,7 @@ func Run(settings config.Settings) (*facts.Report, error) {
 	}
 
 	project := rules.Project{Loaded: loaded, Files: files}
-	if err := project.CheckReachability(settings); err != nil {
+	if err := project.CollectReachability(settings); err != nil {
 		return nil, err
 	}
 

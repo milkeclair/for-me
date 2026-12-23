@@ -1,3 +1,6 @@
 import metadata from "../dist/catalog.json";
 
-export const catalog = metadata.map(({ rule }) => rule);
+export const catalog = {
+	common: metadata.common.map(({ rule }) => rule),
+	go: metadata.go.map(({ rule }) => rule),
+};

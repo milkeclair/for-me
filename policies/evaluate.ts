@@ -30,8 +30,12 @@ export function evaluate(facts: Fact[], outputs: string[]) {
 	const results: Result[] = JSON.parse(output);
 
 	return results.map(({ id, rule, message }) => {
-		const { file, insert } = facts[id];
+		const { file, insert, subject } = facts[id];
+		const label =
+			subject.kind === "packageUsage" || subject.kind === "functionUsage"
+				? `${subject.name} `
+				: "";
 
-		return { file, insert, rule, message };
+		return { file, insert, rule, message: `${label}${message}` };
 	});
 }
