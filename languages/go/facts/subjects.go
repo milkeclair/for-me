@@ -17,11 +17,12 @@ func (Identifier) kind() string { return "identifier" }
 
 type Function struct {
 	Origin
-	Key        string `json:"key"`
-	Parameters int    `json:"parameters"`
-	Statements int    `json:"statements"`
-	Signature  string `json:"signature"`
-	Wrapper    bool   `json:"wrapper"`
+	HasFixedParameters bool   `json:"hasFixedParameters"`
+	Key                string `json:"key"`
+	Parameters         int    `json:"parameters"`
+	Statements         int    `json:"statements"`
+	Signature          string `json:"signature"`
+	Wrapper            bool   `json:"wrapper"`
 }
 
 func (Function) kind() string { return "function" }

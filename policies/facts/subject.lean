@@ -14,6 +14,7 @@ structure IdentifierInfo where
 structure FunctionInfo where
   key : String
   parameters : Nat
+  hasFixedParameters : Bool
   statements : Nat
   wrapper : Bool
   signature : String
