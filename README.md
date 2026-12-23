@@ -93,14 +93,3 @@ Lean 4.37.1 で確認済みです。`linter.missingDocs` を除く標準リン�
   }
 }
 ```
-
-`api` は外部から使える関数を絞る場合だけ指定します。`why` で内部実装への直接参照は許可されません。
-
-`modules/directoryLevel` は、兄弟に機能の集合（`group`）と個別の機能（`unit`）が混在すると報告します。ファイル内の独立した公開宣言も比較対象です。
-
-判定できない場合は `modules.boundaries` の該当ディレクトリに `why` と必要な項目だけを追加します。
-
-- `kind` で `group` または `unit` を指定します。
-- `entry` で子を取りまとめる宣言を指定します。例は `["execute"]`、同名なら `["commands.ts#execute"]` です。
-
-操作の公開範囲を検査する `modules/abstractionLevel` は `modules/operationBoundary` に改名しました。
