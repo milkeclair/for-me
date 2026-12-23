@@ -23,7 +23,8 @@ function alternatives(node: SwitchStatement) {
 			return [];
 		}
 
-		results.push(statement.expression);
+		const choice = unwrap(statement.expression);
+		results.push(is.isCallExpression(choice) ? choice.expression : choice);
 	}
 
 	return results;

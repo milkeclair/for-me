@@ -10,17 +10,44 @@ import (
 
 type publicFunctions map[types.Object]*facts.PublicFunction
 
-func (roots entryPoints) surface(files []facts.Source, settings config.Settings) facts.Surface {
+func (roots entryPoints) sources(files []facts.Source, settings config.Settings) ([]facts.Source, []string) {
 	var production []facts.Source
+	inactive := []string{}
 
 	for _, file := range files {
-		if roots.packages[file.PkgPath] && !file.IsTest() && !settings.IsGenerated(file.Path) {
+		if file.IsTest() || settings.IsGenerated(file.Path) {
+			continue
+		}
+
+		if roots.packages[file.PkgPath] {
 			production = append(production, file)
+		} else if hasBody(file.File) {
+			inactive = append(inactive, file.Path)
 		}
 	}
 
+	return production, inactive
+}
+
+func hasBody(file *ast.File) bool {
+	for _, decl := range file.Decls {
+		switch item := decl.(type) {
+		case *ast.FuncDecl:
+			return true
+		case *ast.GenDecl:
+			if len(values(item)) > 0 {
+				return true
+			}
+		}
+	}
+
+	return false
+}
+
+func (roots entryPoints) surface(files []facts.Source, settings config.Settings) facts.Surface {
+	production, inactive := roots.sources(files, settings)
 	names := declarations{}
-	surface := facts.Surface{Files: []facts.SourceUnit{}, Functions: []*facts.PublicFunction{}, Selectors: [][]string{}}
+	surface := facts.Surface{Inactive: inactive, Files: []facts.SourceUnit{}, Functions: []*facts.PublicFunction{}, Selectors: [][]string{}}
 	functions := publicFunctions{}
 	tables := dispatchTables{}
 
@@ -35,7 +62,7 @@ func (roots entryPoints) surface(files []facts.Source, settings config.Settings)
 	for index, file := range production {
 		surface.Files[index].Links = names.links(file)
 		scanner := surfaceScanner{file, functions, tables}
-		scanner.collectUses(&surface)
+		surface.Selectors = append(surface.Selectors, scanner.collectUses()...)
 	}
 
 	return surface
@@ -70,7 +97,9 @@ type surfaceScanner struct {
 	tables    dispatchTables
 }
 
-func (scan surfaceScanner) collectUses(surface *facts.Surface) {
+func (scan surfaceScanner) collectUses() [][]string {
+	var groups [][]string
+
 	for node := range ast.Preorder(scan.file.File) {
 		var options []string
 
@@ -87,7 +116,9 @@ func (scan surfaceScanner) collectUses(surface *facts.Surface) {
 		}
 
 		if len(options) > 1 {
-			surface.Selectors = append(surface.Selectors, options)
+			groups = append(groups, options)
 		}
 	}
+
+	return groups
 }
