@@ -36,7 +36,9 @@ func Run(settings config.Settings) (*facts.Report, error) {
 	}
 
 	project := rules.Project{Loaded: loaded, Files: files}
-	if err := project.CollectReachability(settings); err != nil {
+
+	report.Surface, err = project.CollectUsage(settings)
+	if err != nil {
 		return nil, err
 	}
 
