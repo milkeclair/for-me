@@ -27,6 +27,7 @@ forme add github typescript go
 ### forme update
 
 `forme update` で導入済みの項目を更新します。`forme update typescript` のように対象を絞れます。
+
 既存のテンプレートを上書きする場合は `forme update github --force` を使います。
 
 ### forme check
@@ -42,19 +43,15 @@ forme add github typescript go
 | `forme check go/analyzer` | 型、到達可能性、依存関係、共通規約を検査 |
 | `forme check lean` | Lean の標準検査・共通規約・証明の検査 |
 
-Lean は既存の Lake プロジェクトで `forme add lean` を実行します。サブディレクトリの場合は `forme.json` に `"lean": { "projects": ["policies"] }` のように指定します。プロジェクト直下を起点としてモジュール名を解決します。
-
-Lean 4.37.1 で確認済みです。`--write` は Lean の空行だけを修正します。
-
 ### forme why
 
-`forme check` は規約ごとに最初の指摘で採用理由を表示します。`forme why naming/wordCount` または `forme why wordCount` で、プロジェクトの外でも同じ理由を確認できます。
+`forme check` は規約ごとに最初の指摘で採用理由を表示します。`forme why naming/wordCount` または `forme why wordCount`。
 
-`--json` では各診断の `why` が規約の理由、`boundaries[].intent.why` がそのプロジェクトで分離した理由です。コンパイラ固有のエラーなど、規約に対応しない診断の `why` は `null` です。
+`--json` では各診断の `why` が規約の理由、`boundaries[].intent.why` がそのプロジェクトで分離した理由です。
+
+コンパイラ固有のエラーなど、規約に対応しない診断の `why` は `null` です。
 
 ## Configuration
-
-`forme add` は選択したエンジンを `forme.json` に記録します。必要に応じて設定を追加してください。
 
 ```json
 {
