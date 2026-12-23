@@ -73,10 +73,6 @@ forme add github typescript go
 
 ### モジュール境界
 
-`forme check --json` の `diagnostics` に診断、`boundaries` に公開関数の宣言位置・利用位置・判定根拠と設定された設計意図が入ります。TypeScript Compiler と Go 解析器が、テストや生成物を除く本番の参照を調べます。
-
-兄弟間の参照は、既存の公開指定や引数で選択する操作から判断します。分離の根拠が不足した場合は配置を見直し、独立させる理由がある場合だけ各言語の `modules.boundaries` に記録します。
-
 ```json
 {
   "typescript": {
@@ -92,4 +88,4 @@ forme add github typescript go
 }
 ```
 
-`api` は外部から使える関数を絞る場合だけ指定します。`why` で内部実装への直接参照は許可されません。Go のキーは単一プロジェクトでは go.mod、複数の場合は forme.json のディレクトリを起点にします。
+`api` は外部から使える関数を絞る場合だけ指定します。`why` で内部実装への直接参照は許可されません。
