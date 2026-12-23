@@ -27,7 +27,7 @@ function binding(fn: Callable) {
 	}
 }
 
-function delegates(fn: Callable, index: FileIndex) {
+function delegates(fn: Callable, index: Pick<FileIndex, "checker" | "uses">) {
 	const call = fn.body && returned(fn.body);
 
 	if (

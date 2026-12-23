@@ -1,5 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { executable } from "../runtime/executable";
+import { generated } from "./generated";
 import type { Fact } from "./subject";
 
 interface Result {
@@ -10,11 +11,15 @@ interface Result {
 
 const maxBuffer = 67_108_864;
 
-export function evaluate(facts: Fact[]) {
+export function evaluate(facts: Fact[], outputs: string[]) {
 	const input = [];
 
-	for (const [id, { subject }] of facts.entries()) {
-		input.push({ ...subject, id });
+	for (const [id, { subject, file }] of facts.entries()) {
+		input.push({
+			...subject,
+			id,
+			sourceGenerated: outputs.length > 0 && generated(file, outputs),
+		});
 	}
 
 	const output = execFileSync(executable("policies"), [], {
@@ -25,8 +30,12 @@ export function evaluate(facts: Fact[]) {
 	const results: Result[] = JSON.parse(output);
 
 	return results.map(({ id, rule, message }) => {
-		const { file, insert } = facts[id];
+		const { file, insert, subject } = facts[id];
+		const label =
+			subject.kind === "packageUsage" || subject.kind === "functionUsage"
+				? `${subject.name} `
+				: "";
 
-		return { file, insert, rule, message };
+		return { file, insert, rule, message: `${label}${message}` };
 	});
 }

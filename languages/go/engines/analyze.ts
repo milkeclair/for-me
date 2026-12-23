@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process";
 import { delimiter, join } from "node:path";
 import type { Finding } from "../../../config/report";
 import { evaluate } from "../../../policies/evaluate";
+import { generated } from "../../../policies/generated";
 import type { Fact } from "../../../policies/subject";
 import { executable } from "../../../runtime/executable";
 import type { load } from "../config/load";
@@ -38,7 +39,12 @@ export function analyze(
 		subject,
 	}));
 
-	return [...(findings ?? []), ...evaluate(located)].filter(
+	const outputs = settings.options.generated;
+	const diagnostics = (findings ?? []).filter(
+		({ file }) => !generated(file, outputs),
+	);
+
+	return [...diagnostics, ...evaluate(located, outputs)].filter(
 		({ rule }) => settings.levels.get(rule) !== "off",
 	);
 }

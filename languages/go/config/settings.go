@@ -15,8 +15,8 @@ func (settings Settings) IsPublic(file string) bool {
 	return matches(file, settings.PublicEntries)
 }
 
-func (settings Settings) IsVisible(file string) bool {
-	return settings.IsPublic(file) || matches(file, settings.ModuleExports)
+func (settings Settings) IsModuleExport(file string) bool {
+	return matches(file, settings.ModuleExports)
 }
 
 func matches(file string, entries []string) bool {
