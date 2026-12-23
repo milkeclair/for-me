@@ -147,3 +147,52 @@ test(
 	},
 	timeout,
 );
+
+test(
+	"Goでも異なるパッケージの選択と兄弟の分類を検証する",
+	() => {
+		writeFileSync(project, manifest);
+
+		for (const path of ["actions/build", "actions/deploy", "client"]) {
+			mkdirSync(join(cwd, path), { recursive: true });
+			const name = path.split("/").at(-1);
+			writeFileSync(
+				join(cwd, path, "run.go"),
+				`package ${name}\nfunc Run()int{return 1}`,
+			);
+		}
+
+		writeFileSync(
+			join(cwd, "actions", "run.go"),
+			`package actions
+import ("example.com/cli/actions/build";"example.com/cli/actions/deploy")
+func Run(key string)int{
+ switch key{case "a":return build.Run();case "b":return deploy.Run()}
+ return 0
+}`,
+		);
+		writeFileSync(
+			source,
+			`package main
+import ("example.com/cli/actions";"example.com/cli/client")
+func main(){println(actions.Run("a"),client.Run())}`,
+		);
+
+		function inspect(actions: object) {
+			const go = {
+				engines: ["analyzer"],
+				modules: {
+					boundaries: { actions: { why: "操作を切り替えるため", ...actions } },
+				},
+			};
+			writeFileSync(config, JSON.stringify({ go }));
+
+			return run("check", "--json").stdout.toString();
+		}
+
+		expect(inspect({})).toContain("kind と why");
+		expect(inspect({ kind: "group" })).toContain("兄弟の抽象度");
+		expect(inspect({ kind: "unit" })).not.toContain("modules/directoryLevel");
+	},
+	timeout,
+);
