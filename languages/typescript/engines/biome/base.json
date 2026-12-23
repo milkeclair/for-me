@@ -1,18 +1,4 @@
 {
-	"overrides": [
-		{
-			"includes": ["**/generated/**"],
-			"formatter": {
-				"enabled": false
-			},
-			"linter": {
-				"enabled": false
-			},
-			"assist": {
-				"enabled": false
-			}
-		}
-	],
 	"formatter": {
 		"enabled": true
 	},

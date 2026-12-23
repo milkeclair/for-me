@@ -1,7 +1,7 @@
 import facts.path
 
 private def hidden (dependency : Dependency) : Bool := Id.run do
-  if dependency.external then return false
+  if dependency.sourceGenerated || dependency.targetEntry then return false
 
   let source := parts dependency.source
   let target := parts dependency.target
@@ -24,6 +24,11 @@ def privateImport : Rule :=
       | .dependency dependency => hidden dependency
       | _ => false⟩
 
-theorem public_entry_exempt (dependency : Dependency) (entry : dependency.external = true)
+theorem public_entry_exempt (dependency : Dependency) (entry : dependency.targetEntry = true)
     (id : Nat) : privateImport.run #[⟨id, .dependency dependency⟩] = #[] := by
   simp [privateImport, selectFacts, hidden, entry]
+
+theorem generated_import_exempt (dependency : Dependency)
+    (generated : dependency.sourceGenerated = true) (id : Nat) :
+    privateImport.run #[⟨id, .dependency dependency⟩] = #[] := by
+  simp [privateImport, selectFacts, hidden, generated]
