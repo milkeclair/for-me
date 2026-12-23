@@ -86,6 +86,7 @@ private theorem reachable_sound (edges : List Edge) (start : String) (fuel : Nat
     ∀ x ∈ reachable edges seen fuel, Path edges start x := by
   induction fuel generalizing seen with
   | zero => exact valid
+
   | succ _ ih =>
     simp only [reachable]
     split

@@ -1,5 +1,25 @@
 {
-	"lean": { "projects": ["policies", "languages/lean/analyzer"] },
+	"lean": {
+		"projects": ["policies", "languages/lean/analyzer"],
+		"modules": {
+			"groups": ["rules", "rules/modules"],
+			"boundaries": {
+				"policies/facts": {
+					"why": "入力形式とパスの解釈を、言語や検査の種類に関係なく統一するため。"
+				},
+				"policies/rules": {
+					"why": "共通規約と Go 固有の規約を登録し、同じカタログから評価と診断を行うため。",
+					"kind": "unit",
+					"entry": ["rules", "goRules"]
+				},
+				"policies/rules/modules": {
+					"why": "参照の公開範囲と兄弟の役割を同じモジュール境界に基づいて評価するため。",
+					"kind": "unit",
+					"entry": ["reviewLayout", "reviewBoundaries"]
+				}
+			}
+		}
+	},
 	"typescript": {
 		"entries": [
 			"cli/bin/main.ts",

@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { goRules } from "../../languages/go/config/rules";
+import { leanRules } from "../../languages/lean/rules";
 import { typescriptRules } from "../../languages/typescript/config/rules";
 import biome from "../../languages/typescript/engines/biome/base.json";
 import { record } from "../config/record";
@@ -10,7 +11,12 @@ import forme from "./reasons/forme.json";
 import golangci from "./reasons/go.json";
 
 test("共通規約と各言語の登録名に採用理由が過不足なく対応する", () => {
-	const active = new Set([...catalog.common, ...goRules, ...typescriptRules()]);
+	const active = new Set([
+		...catalog.common,
+		...goRules,
+		...leanRules.keys(),
+		...typescriptRules(),
+	]);
 
 	expect(new Set(Object.keys(forme))).toEqual(active);
 });

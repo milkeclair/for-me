@@ -56,6 +56,6 @@ function inspect(args: string[], output: Reporter) {
 	}
 
 	if (lean || (useDefaults && config.lean)) {
-		checkLean(output);
+		checkLean(output, write);
 	}
 }
