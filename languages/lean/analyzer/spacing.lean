@@ -60,19 +60,22 @@ def between (before after : Syntax) : Scan Unit := do
   if last.line < position.line && !gap.any (·.trimAscii.isEmpty) then
     fact ⟨last.line+1, 0⟩ <| json% {"kind":"spacing","declarations":0,"adjacent":true}
 
+def checkGap (previous first : Nat) : Scan Unit := do
+  let lines := (← read).lines
+
+  if first > previous + 2 then
+    let gap := lines.extract previous (first - 1)
+
+    if gap.all (·.trimAscii.isEmpty) then
+      for line in [previous+2:first] do
+        report ⟨line,0⟩ "spacing/excessiveBlankLines"
+
 -- トークン間の空白だけを見る。文字列・コメント内の空行は値の一部として保つ。
 partial def blankLines (node : Syntax) (previous : Nat) : Scan Nat := do
   if node.isAtom || node.isIdent then
     let first := (← startOf node).line
     let last := (← endOf node).line
-    let lines := (← read).lines
-
-    if first > previous + 2 then
-      let gap := lines.extract previous (first - 1)
-
-      if gap.all (·.trimAscii.isEmpty) then
-        for line in [previous+2:first] do
-          report ⟨line,0⟩ "spacing/excessiveBlankLines"
+    checkGap previous first
 
     return last
 

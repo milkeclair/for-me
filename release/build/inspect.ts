@@ -15,7 +15,7 @@ const files = [
 const sources = files.map((name) => {
 	const file = `languages/lean/analyzer/${name}.lean`;
 
-	return readFileSync(file, "utf8").replace(/^import .+$/gm, "");
+	return readFileSync(file, "utf8").replace(/^import (?!Lean\.).+$/gm, "");
 });
 
-writeFileSync("dist/inspect.lean", ["import Lean", ...sources].join("\n"));
+writeFileSync("dist/inspect.lean", sources.join("\n"));

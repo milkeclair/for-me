@@ -22,6 +22,27 @@ private def explicitNames (cmd : Syntax) : Array Syntax := Id.run do
 
   return result
 
+-- 引数で選択する全ての分岐を一意に解決できた場合だけ、公開操作の根拠にする。
+def selections (cmd : Syntax) (targets : Array String) : Array String := Id.run do
+  let some choice := cmd.find? (·.isOfKind `Lean.Parser.Term.match) | return #[]
+  let some discr := choice.find? (·.isOfKind `Lean.Parser.Term.matchDiscr) | return #[]
+  let name := discr[1]
+  if !name.isIdent || !(explicitNames cmd).any (·.getId == name.getId) then return #[]
+
+  let mut result := #[]
+
+  for branch in choice[5][0].getArgs do
+    let rhs := branch[3]
+    let head := if rhs.isOfKind ``Parser.Term.app then rhs[0] else rhs
+    if !head.isIdent then return #[]
+
+    let candidates := targets.toList.filter fun target =>
+      target == head.getId.toString || target.endsWith ("." ++ head.getId.toString)
+    let [target] := candidates | return #[]
+    result := result.push target
+
+  return result.toList.eraseDups.toArray
+
 private partial def statements (node : Syntax) : Nat :=
   let children := node.getArgs.foldl (fun count child => count + statements child) 0
   if [`Lean.Parser.Term.doSeqItem, `Lean.Parser.Term.let].contains node.getKind then children + 1
@@ -79,7 +100,9 @@ def inspectFunction (decl : Declaration) (scope : FunctionScope) : Scan Nat := d
 
   lambdaTelescope value fun args expression => do
     let inputs ← parameters args decl
-    let target := delegated expression.consumeMData args
+    let env ← getEnv
+    let target := (delegated expression.consumeMData args).filter fun name =>
+      !env.isProjectionFn name && !(env.find? name).any (·.isCtor)
 
     for input in inputs do
       let size ← measureInput input (scope.modules, expression)
