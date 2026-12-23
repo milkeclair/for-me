@@ -1,6 +1,7 @@
 import type { Node } from "typescript/ast";
 import * as is from "typescript/ast/is";
 import type { FileIndex } from "./indexFile";
+import { unwrap } from "./unwrap";
 
 function literal({
 	index,
@@ -31,12 +32,10 @@ function literal({
 		}
 	}
 
-	if (
-		is.isAsExpression(node) ||
-		is.isSatisfiesExpression(node) ||
-		is.isParenthesizedExpression(node)
-	) {
-		return literal({ index, node: node.expression, seen });
+	const value = unwrap(node);
+
+	if (value !== node) {
+		return literal({ index, node: value, seen });
 	}
 
 	return node;
