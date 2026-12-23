@@ -21,9 +21,12 @@ function matches(patterns: unknown) {
 export function entries(files: Iterable<string>, settings: Settings["roots"]) {
 	const pkg = manifest();
 	const published = matches([pkg.exports, settings.publicEntries]);
+	const visible = matches(settings.moduleExports);
 	const executable = matches([pkg.main, pkg.bin, settings.entries]);
 	const test = matches(settings.testEntries);
+
 	const roots = {
+		visible: new Set<string>(),
 		production: new Set<string>(),
 		tests: new Set<string>(),
 		helpers: new Set<string>(),
@@ -33,6 +36,10 @@ export function entries(files: Iterable<string>, settings: Settings["roots"]) {
 	for (const file of files) {
 		if (published(file)) {
 			roots.published.add(file);
+		}
+
+		if (visible(file)) {
+			roots.visible.add(file);
 		}
 
 		if (roots.published.has(file) || executable(file)) {

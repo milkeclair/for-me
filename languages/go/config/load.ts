@@ -53,6 +53,7 @@ export function load() {
 			generated: generated(section.generated),
 			publicEntries: paths(section.publicEntries),
 			groups: paths(modules.groups),
+			moduleExports: paths(modules.public),
 		},
 	};
 }

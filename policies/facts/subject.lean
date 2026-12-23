@@ -45,12 +45,17 @@ structure Transfer where
   properties : Nat
   deriving FromJson
 
+structure Visibility where
+  entry : Bool
+  declared : Bool
+  deriving FromJson
+
 structure Dependency where
   source : String
   target : String
   groups : List String
   sourceGenerated : Bool
-  targetEntry : Bool
+  visibility : Visibility
   test : Bool
   typeOnly : Bool
   deriving FromJson

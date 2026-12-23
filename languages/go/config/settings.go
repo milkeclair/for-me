@@ -7,11 +7,20 @@ import (
 
 type Settings struct {
 	PublicEntries []string `json:"publicEntries"`
+	ModuleExports []string `json:"moduleExports"`
 	Groups        []string `json:"groups"`
 }
 
 func (settings Settings) IsPublic(file string) bool {
-	for _, entry := range settings.PublicEntries {
+	return matches(file, settings.PublicEntries)
+}
+
+func (settings Settings) IsModuleExport(file string) bool {
+	return matches(file, settings.ModuleExports)
+}
+
+func matches(file string, entries []string) bool {
+	for _, entry := range entries {
 		pattern := path.Clean(entry)
 
 		base, recursive := strings.CutSuffix(pattern, "/...")

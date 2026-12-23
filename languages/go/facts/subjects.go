@@ -52,14 +52,19 @@ type Forward struct {
 
 func (Forward) kind() string { return "forward" }
 
+type Visibility struct {
+	Entry    bool `json:"entry"`
+	Declared bool `json:"declared"`
+}
+
 type Import struct {
 	Origin
-	Source      string   `json:"source"`
-	Target      string   `json:"target"`
-	Groups      []string `json:"groups"`
-	TargetEntry bool     `json:"targetEntry"`
-	Test        bool     `json:"test"`
-	TypeOnly    bool     `json:"typeOnly"`
+	Source     string     `json:"source"`
+	Target     string     `json:"target"`
+	Groups     []string   `json:"groups"`
+	Visibility Visibility `json:"visibility"`
+	Test       bool       `json:"test"`
+	TypeOnly   bool       `json:"typeOnly"`
 }
 
 func (Import) kind() string { return "import" }

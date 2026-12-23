@@ -23,15 +23,18 @@ func moduleDirectory(file string) string {
 func CollectImports(files []facts.Source, settings config.Settings) {
 	groups := append([]string{}, settings.Groups...)
 	packageDirs := map[string]string{}
-	publicPackages := map[string]bool{}
+	visibility := map[string]facts.Visibility{}
 
 	for _, file := range files {
-		if !file.IsTest() {
-			packageDirs[file.PkgPath] = moduleDirectory(file.Path)
-			if settings.IsPublic(file.Path) {
-				publicPackages[file.PkgPath] = true
-			}
+		if file.IsTest() {
+			continue
 		}
+
+		packageDirs[file.PkgPath] = moduleDirectory(file.Path)
+		access := visibility[file.PkgPath]
+		access.Entry = access.Entry || settings.IsPublic(file.Path)
+		access.Declared = access.Declared || settings.IsModuleExport(file.Path)
+		visibility[file.PkgPath] = access
 	}
 
 	for _, file := range files {
@@ -44,11 +47,11 @@ func CollectImports(files []facts.Source, settings config.Settings) {
 			}
 
 			file.AddFact(file.Location(imp.Pos()), &facts.Import{
-				Source:      moduleDirectory(file.Path),
-				Target:      target,
-				Groups:      groups,
-				TargetEntry: publicPackages[name],
-				Test:        file.IsTest(),
+				Source:     moduleDirectory(file.Path),
+				Target:     target,
+				Groups:     groups,
+				Visibility: visibility[name],
+				Test:       file.IsTest(),
 			})
 		}
 	}

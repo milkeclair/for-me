@@ -2,7 +2,12 @@ import type { Graph } from "../../engines/compiler/graph/inspect";
 import { cycles } from "../../engines/compiler/modules/cycles";
 
 function scan(
-	{ modules, roots }: Pick<Graph, "modules" | "roots">,
+	{
+		modules,
+		roots,
+	}: Pick<Graph, "modules"> & {
+		roots: Pick<Graph["roots"], "tests" | "helpers">;
+	},
 	scope: "test" | "app",
 ) {
 	const links = new Map<string, Map<string, string>>();

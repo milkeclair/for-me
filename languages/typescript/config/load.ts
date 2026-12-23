@@ -6,15 +6,18 @@ import { record } from "../../../config/record";
 import { checks } from "../checks";
 import { type Engine, read } from "./read";
 
+interface ProjectPaths {
+	entries: string[];
+	testEntries: string[];
+	publicEntries: string[];
+	moduleExports: string[];
+	generated: string[];
+}
+
 export interface Settings {
 	engines?: Engine[];
 	project: string;
-	roots: {
-		generated: string[];
-		entries: string[];
-		testEntries: string[];
-		publicEntries: string[];
-	};
+	roots: ProjectPaths;
 	groups: string[];
 	levels: Map<string, Level>;
 }
@@ -60,6 +63,7 @@ export function load(): Settings {
 			entries,
 			testEntries: paths(testEntries),
 			publicEntries: paths(publicEntries),
+			moduleExports: paths(modules.public),
 		},
 		groups: paths(modules.groups),
 	};
