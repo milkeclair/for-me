@@ -10,6 +10,20 @@ import (
 )
 
 func run() error {
+	if len(os.Args) == 2 && os.Args[1] == "--verify-bodies" {
+		var positions []string
+		if err := json.NewDecoder(os.Stdin).Decode(&positions); err != nil {
+			return err
+		}
+
+		verified, err := engines.VerifiedBodies(positions)
+		if err != nil {
+			return err
+		}
+
+		return json.NewEncoder(os.Stdout).Encode(verified)
+	}
+
 	var settings config.Settings
 	if err := json.NewDecoder(os.Stdin).Decode(&settings); err != nil {
 		return err
