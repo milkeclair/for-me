@@ -13,21 +13,26 @@ private def isSequence (node : Syntax) : Bool :=
     item.isOfKind `Lean.Parser.Term.doSeqItem || item.isOfKind `Lean.cdot ||
     item.isOfKind `Lean.Parser.Term.matchAlt || item.getKind.toString.startsWith "Lean.Parser.Tactic.")
 
-partial def visitSyntax (node : Syntax) (names : NameSet) : Scan Unit := do
+structure Context where
+  names : NameSet
+  runtime : Bool
+
+partial def visitSyntax (node : Syntax) (ctx : Context) : Scan Unit := do
   if node.isAtom || node.isIdent || node.isMissing then return
 
   if node.getKind.toString.startsWith "Lean.Parser.Term.quot" then return
 
-  checkProof node names
+  checkProof node ctx.names
+  let runtime := ctx.runtime && !node.isOfKind ``Parser.Term.byTactic
 
   if isSequence node then sequence node.getArgs
 
-  if node.isOfKind ``Parser.Term.app && node[1].getArgs.any booleanArgument then
+  if runtime && node.isOfKind ``Parser.Term.app && node[1].getArgs.any booleanArgument then
     let size := node[1].getNumArgs
     fact (← startOf node) <| json% {"kind":"call","arguments":$size,"boolean":true}
 
   for child in node.getArgs do
-    visitSyntax child names
+    visitSyntax child {ctx with runtime}
 
 def parse (source : Source) (env : Environment) : IO (Array Syntax × Array Name) := do
   let input := Parser.mkInputContext source.text.source source.path
@@ -47,6 +52,6 @@ def parse (source : Source) (env : Environment) : IO (Array Syntax × Array Name
     commands := commands.push cmd
     parser := next
 
-  return (commands, (Elab.headerToImports header false).map (·.module))
+  return (commands, (Elab.headerToImports header (includeInit := false)).map (·.module))
 
 end Inspect

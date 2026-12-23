@@ -20,12 +20,13 @@ structure FileReport where
   imports : Array String
   bindings : Array Link
   facts : Array Json
+  helper : Bool
   findings : Array Json
   deriving ToJson
 
-private def declarations (source : Source) : MetaM (Std.HashMap (Nat × Nat × String) ConstantInfo) := do
+private def declarations (moduleName : Name) : MetaM (Std.HashMap (Nat × Nat × String) ConstantInfo) := do
   let env ← getEnv
-  let some idx := env.getModuleIdx? source.moduleName | throwError "module missing: {source.moduleName}"
+  let some idx := env.getModuleIdx? moduleName | throwError "module missing: {moduleName}"
   let mut found : Std.HashMap (Nat × Nat × String) ConstantInfo := {}
 
   for name in env.header.moduleData[idx.toNat]!.constNames do
@@ -85,7 +86,7 @@ private def signature (project : Project) (info : ConstantInfo) : IO String := d
 
 private def inspectCommands (commands : Array Syntax) (project : Project) : Scan (Array Link) := do
   let source ← read
-  let table ← declarations source
+  let table ← declarations source.moduleName
   let mut previous := Syntax.missing
   let mut cursor := 0
   let mut links := #[]
@@ -109,7 +110,7 @@ private def inspectCommands (commands : Array Syntax) (project : Project) : Scan
         if let some item ← inspectDecl ⟨info, cmd, pos⟩ scope then
           links := links.push item
 
-    visitSyntax cmd names
+    visitSyntax cmd ⟨names, !cmd[1].isOfKind ``Parser.Command.theorem⟩
 
   return links
 
@@ -119,6 +120,8 @@ def inspectFile (source : Source) (project : Project) : MetaM FileReport := do
   let deps := imports.filterMap fun name =>
     if project.modules.contains name then some (name.toString.replace "." "/" ++ ".lean") else none
 
-  return ⟨source.path, source.lines.size, deps, bindings, out.facts, out.findings⟩
+  let helper := (commands.filter declaration).size == 1 && bindings.size == 1
+
+  return ⟨source.path, source.lines.size, deps, bindings, out.facts, helper, out.findings⟩
 
 end Inspect
