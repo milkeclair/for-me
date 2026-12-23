@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import { report } from "../../config/report";
+import type { Reporter } from "../../config/report";
 import { applyFixes } from "../../policies/applyFixes";
 import { type Engine, load } from "./config/load";
 import { analyze } from "./engines/analyze";
@@ -31,15 +31,23 @@ function checkProject(
 		settings: ReturnType<typeof load>;
 		write: boolean;
 		selected: Engine[];
+		output: Reporter;
 	},
 ) {
-	const { settings, write, selected } = options;
+	const { settings, write, selected, output } = options;
 	const hasLint = selected.includes("golangci-lint");
 	const hasAnalyzer = selected.includes("analyzer");
 
 	function run(mode: "fix" | "check") {
 		if (hasLint) {
-			lint(project, { mode, outputs: settings.options.generated });
+			const findings = lint(project, {
+				mode,
+				outputs: settings.options.generated,
+			});
+
+			if (mode === "check") {
+				output.report({ language: "go", project, isLinter: true }, findings);
+			}
 		}
 
 		return hasAnalyzer ? analyze(project, settings) : [];
@@ -63,13 +71,17 @@ function checkProject(
 		issues.push(...tidy(project));
 	}
 
-	report(
-		settings,
+	output.report(
+		{ language: "go", project, levels: settings.levels },
 		issues.map((issue) => ({ ...issue, file: join(project, issue.file) })),
 	);
 }
 
-export function checkGo(options: { write: boolean; engines: Engine[] }) {
+export function checkGo(options: {
+	output: Reporter;
+	write: boolean;
+	engines: Engine[];
+}) {
 	const settings = load();
 	const selected = options.engines.length ? options.engines : settings.engines;
 
@@ -84,6 +96,11 @@ export function checkGo(options: { write: boolean; engines: Engine[] }) {
 			throw Error(`${project} に go.mod がありません。`);
 		}
 
-		checkProject(project, { settings, write: options.write, selected });
+		checkProject(project, {
+			settings,
+			write: options.write,
+			selected,
+			output: options.output,
+		});
 	}
 }

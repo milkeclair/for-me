@@ -15,7 +15,7 @@ const engineNames = [
 const templateNames = "github|github/pr|github/issue";
 const usage = [
 	`forme [add|update] [${templateNames}|${engineNames} ...] [--force]`,
-	`forme check [${engineNames} ...] [--write]`,
+	`forme check [${engineNames} ...] [--write] [--json]`,
 ].join("\n");
 
 export async function setup(command: string | undefined, args: string[]) {

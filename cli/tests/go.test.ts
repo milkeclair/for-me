@@ -72,6 +72,16 @@ test(
 		);
 		const result = run("check", "go/analyzer");
 		expect(result.stderr.toString()).toContain("info  naming/wordCount");
+		const json = run("check", "go/analyzer", "--json");
+		expect(json.exitCode).toBe(result.exitCode);
+		expect(JSON.parse(json.stdout.toString()).diagnostics).toContainEqual(
+			expect.objectContaining({
+				language: "go",
+				project: ".",
+				level: "info",
+				rule: "naming/wordCount",
+			}),
+		);
 		expect(result.exitCode, result.stderr.toString()).toBe(0);
 	},
 	timeout,

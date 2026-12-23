@@ -1,9 +1,28 @@
+import { createReport, type Reporter } from "../../config/report";
 import { sectionFor } from "../../config/section";
 import { checkGo } from "../../languages/go/check";
 import { check } from "../../languages/typescript/check";
 import { targets } from "../targets";
 
 export function runChecks(args: string[]) {
+	const output = createReport(args.includes("--json"));
+
+	try {
+		inspect(
+			args.filter((arg) => arg !== "--json"),
+			output,
+		);
+	} catch (error) {
+		const message = error instanceof Error ? error.message : String(error);
+		output.report({ language: "cli", project: "." }, [
+			{ rule: "forme/check", file: "forme", message },
+		]);
+	} finally {
+		output.flush();
+	}
+}
+
+function inspect(args: string[], output: Reporter) {
 	const write = args.includes("--write");
 	const names = args.filter((arg) => arg !== "--write");
 	const { typescript, templates, go } = targets(names);
@@ -19,10 +38,14 @@ export function runChecks(args: string[]) {
 		useDefaults && (config.typescript !== undefined || config.go === undefined);
 
 	if (typescript.length || defaultTypescript) {
-		check({ write, engines: names.includes("typescript") ? [] : typescript });
+		check({
+			output,
+			write,
+			engines: names.includes("typescript") ? [] : typescript,
+		});
 	}
 
 	if (go.length || (useDefaults && config.go)) {
-		checkGo({ write, engines: names.includes("go") ? [] : go });
+		checkGo({ output, write, engines: names.includes("go") ? [] : go });
 	}
 }

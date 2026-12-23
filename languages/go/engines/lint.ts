@@ -53,20 +53,18 @@ function verified(cwd: string, issues: Issue[]) {
 	}
 }
 
-function report(issues: Issue[], cwd: string) {
+function findings(issues: Issue[], cwd: string) {
 	const closed = verified(cwd, issues);
 
-	for (const issue of issues) {
-		if (issue.rule === "bodyclose" && closed.has(position(issue))) {
-			continue;
-		}
-
-		const { file, line, column } = issue;
-		console.error(
-			`${relative(process.cwd(), file)}:${line}:${column}: ${issue.message} (${issue.rule})`,
-		);
-		process.exitCode = 1;
-	}
+	return issues
+		.filter(
+			(issue) => issue.rule !== "bodyclose" || !closed.has(position(issue)),
+		)
+		.map((issue) => ({
+			file: `${relative(process.cwd(), issue.file)}:${issue.line}:${issue.column}`,
+			message: issue.message,
+			rule: issue.rule,
+		}));
 }
 
 export function lint(
@@ -103,7 +101,7 @@ function run(
 
 		execFileSync(tool, ["fmt", ...args], options);
 
-		return;
+		return [];
 	}
 
 	const output = [
@@ -118,7 +116,7 @@ function run(
 	});
 
 	if (result.status === 0) {
-		return;
+		return [];
 	}
 
 	if (result.status !== 1) {
@@ -131,5 +129,5 @@ function run(
 		throw Error("golangci-lint の診断を取得できません。");
 	}
 
-	report(issues.map(diagnostic), cwd);
+	return findings(issues.map(diagnostic), cwd);
 }
