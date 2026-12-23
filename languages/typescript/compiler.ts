@@ -34,7 +34,7 @@ export function compiler(
 				...evaluate(collect(graph), {
 					outputs: settings.roots.generated,
 					review:
-						record && settings.levels.get("modules/abstractionLevel") !== "off"
+						record && settings.levels.get("modules/operationBoundary") !== "off"
 							? { ...settings.modules, surface: surface(graph) }
 							: undefined,
 					record,
