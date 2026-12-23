@@ -8,21 +8,89 @@ export interface Finding {
 	insert?: number;
 }
 
-export function report(
-	settings: { levels: Map<string, Level> },
-	findings: Finding[],
+interface Origin {
+	language: "typescript" | "go" | "cli";
+	project: string;
+	levels?: Map<string, Level>;
+	isLinter?: boolean;
+}
+
+interface Diagnostic {
+	language: Origin["language"];
+	project: string;
+	rule: string;
+	file: string;
+	level: Exclude<Level, "off">;
+	message: string;
+}
+
+function severity(
+	issue: Pick<Finding, "info" | "rule">,
+	origin: Pick<Origin, "levels">,
 ) {
-	for (const { rule, file, message, info } of findings) {
-		const level = settings.levels.get(rule) ?? (info ? "info" : "error");
+	return origin.levels?.get(issue.rule) ?? (issue.info ? "info" : "error");
+}
 
-		if (level === "off") {
-			continue;
-		}
+function printIssue(issue: Finding, origin: Origin) {
+	const { file, rule, message } = issue;
 
-		console.error(`${file}  ${level}  ${rule}\n  ${message}`);
+	if (origin.isLinter) {
+		console.error(`${file}: ${message} (${rule})`);
 
-		if (level === "error") {
-			process.exitCode = 1;
+		return;
+	}
+
+	if (origin.language === "cli") {
+		console.error(message);
+
+		return;
+	}
+
+	console.error(`${file}  ${severity(issue, origin)}  ${rule}\n  ${message}`);
+}
+
+export function createReport(isJson: boolean) {
+	const diagnostics: Diagnostic[] = [];
+
+	function report(origin: Origin, findings: Finding[]) {
+		const { language, project } = origin;
+
+		for (const issue of findings) {
+			const { rule, file, message } = issue;
+			const level = severity(issue, origin);
+
+			if (level === "off") {
+				continue;
+			}
+
+			const diagnostic: Diagnostic = {
+				language,
+				project,
+				level,
+				rule,
+				file,
+				message,
+			};
+
+			if (isJson) {
+				diagnostics.push(diagnostic);
+			} else {
+				printIssue(issue, origin);
+			}
+
+			if (level === "error") {
+				process.exitCode = 1;
+			}
 		}
 	}
+
+	function flush() {
+		if (isJson) {
+			console.log(JSON.stringify({ diagnostics }));
+		}
+	}
+
+	return { report, flush };
 }
+
+export type Reporter = ReturnType<typeof createReport>;

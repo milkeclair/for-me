@@ -1,5 +1,5 @@
 import { existsSync } from "node:fs";
-import { report } from "../../config/report";
+import type { Reporter } from "../../config/report";
 import { applyFixes } from "../../policies/applyFixes";
 import { compiler } from "./compiler";
 import { load } from "./config/load";
@@ -30,12 +30,21 @@ function select(options: { write: boolean; engines: Engine[] }) {
 	return { settings, selected };
 }
 
-export function check(options: { write: boolean; engines: Engine[] }) {
+export function check(options: {
+	output: Reporter;
+	write: boolean;
+	engines: Engine[];
+}) {
 	const { settings, selected } = select(options);
+	const { report } = options.output;
+	const origin = { project: settings.project, levels: settings.levels };
 	const hasBiome = selected.includes("biome");
 
 	if (!selected.includes("compiler")) {
-		report(settings, biome(options, settings.roots.generated));
+		report(
+			{ ...origin, language: "typescript" },
+			biome(options, settings.roots.generated),
+		);
 
 		return;
 	}
@@ -58,5 +67,5 @@ export function check(options: { write: boolean; engines: Engine[] }) {
 		});
 	}
 
-	report(settings, inspect(false));
+	report({ ...origin, language: "typescript" }, inspect(false));
 }
