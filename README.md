@@ -63,7 +63,3 @@ forme add github typescript go
 `modules.groups` 直下の各ディレクトリをモジュールとし、他のモジュールからはその直下のファイルを参照できます。
 
 共通規約と解析器固有の規約は `rules` で `error`、`info`、`off` を指定できます。
-
-生成コードは `typescript.generated`（プロジェクト基準）と `go.generated`（各 go.mod 基準）に明示します。ファイルは `"src/api.ts"`、配下全体は `"src/models/"` と指定します。コメントやディレクトリ名だけでは除外しません。
-
-`forme check` は指定した生成物の設計・整形を省き、型・依存関係・未使用APIの検査を続けます。`--write` も生成物を変更しません。
