@@ -7,6 +7,7 @@ import { location } from "../references/location";
 import { original } from "../references/original";
 import { unwrap } from "../references/unwrap";
 import { selectors } from "./selectors";
+import { sourceUnit } from "./sourceUnit";
 
 function definition(symbol: TsSymbol) {
 	const declaration = symbol.valueDeclaration?.resolve();
@@ -75,7 +76,13 @@ function published(
 
 function recordUsers(
 	index: Pick<FileIndex, "checker" | "nodes">,
-	functions: Map<number, Operation>,
+	{
+		functions,
+		connect,
+	}: {
+		functions: Map<number, Operation>;
+		connect: ReturnType<typeof sourceUnit>["connect"];
+	},
 ) {
 	const { checker, nodes } = index;
 	const references = nodes.filter((node) => {
@@ -108,6 +115,7 @@ function recordUsers(
 			? checker.getShorthandAssignmentValueSymbol(parent)
 			: symbols[offset];
 		const symbol = original(checker, binding);
+		connect(node, symbol);
 		const target = symbol && functions.get(symbol.id);
 
 		if (target) {
@@ -154,10 +162,17 @@ export function surface(graph: Pick<Graph, "modules" | "roots">): Surface {
 	);
 	const groups: string[][] = [];
 
-	for (const [, item] of sources) {
-		recordUsers(item.index, functions);
+	const files = [];
+
+	for (const [path, item] of sources) {
+		const { file, connect } = sourceUnit(item.index, {
+			path,
+			root: roots.production.has(path),
+		});
+		files.push(file);
+		recordUsers(item.index, { functions, connect });
 		groups.push(...selectors(item.index, functions));
 	}
 
-	return { functions: [...functions.values()], selectors: groups };
+	return { files, functions: [...functions.values()], selectors: groups };
 }

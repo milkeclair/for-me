@@ -19,7 +19,8 @@ func (roots entryPoints) surface(files []facts.Source, settings config.Settings)
 		}
 	}
 
-	surface := facts.Surface{Functions: []*facts.PublicFunction{}, Selectors: [][]string{}}
+	names := declarations{}
+	surface := facts.Surface{Files: []facts.SourceUnit{}, Functions: []*facts.PublicFunction{}, Selectors: [][]string{}}
 	functions := publicFunctions{}
 	tables := dispatchTables{}
 
@@ -27,10 +28,12 @@ func (roots entryPoints) surface(files []facts.Source, settings config.Settings)
 	for _, file := range production {
 		entry := settings.IsPublic(file.Path) || settings.IsModuleExport(file.Path)
 		surface.Functions = append(surface.Functions, functions.collect(file, entry)...)
+		surface.Files = append(surface.Files, names.collect(file, settings.IsPublic(file.Path)))
 		tables.collect(file.File, file.TypesInfo)
 	}
 
-	for _, file := range production {
+	for index, file := range production {
+		surface.Files[index].Links = names.links(file)
 		scanner := surfaceScanner{file, functions, tables}
 		scanner.collectUses(&surface)
 	}

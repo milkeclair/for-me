@@ -7,6 +7,7 @@ type Finding struct {
 }
 
 type Surface struct {
+	Files     []SourceUnit      `json:"files"`
 	Functions []*PublicFunction `json:"functions"`
 	Selectors [][]string        `json:"selectors"`
 }
