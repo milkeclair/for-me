@@ -6,7 +6,7 @@ import { traverse } from "./traverse";
 
 export function inspect(
 	program: Program,
-	settings: Pick<Settings, "roots" | "groups">,
+	settings: Pick<Settings, "roots" | "modules">,
 ) {
 	const modules = build(program, settings.roots.generated);
 	const roots = entries(modules.keys(), settings.roots);
@@ -14,7 +14,7 @@ export function inspect(
 	const types = program.getCompilerOptions().types ?? [];
 
 	return {
-		project: { types, groups: settings.groups },
+		project: { types, groups: settings.modules.groups },
 		modules,
 		roots,
 		production: traverse(modules, roots.production),

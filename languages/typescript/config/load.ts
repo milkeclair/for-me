@@ -1,5 +1,6 @@
 import { plugins } from "../../../biome-manifest.json";
 import { generated } from "../../../config/generated";
+import { type Intent, intents } from "../../../config/intent";
 import { type Level, levels } from "../../../config/levels";
 import { paths } from "../../../config/paths";
 import { record } from "../../../config/record";
@@ -18,7 +19,7 @@ export interface Settings {
 	engines?: Engine[];
 	project: string;
 	roots: ProjectPaths;
-	groups: string[];
+	modules: { groups: string[]; intents: Map<string, Intent> };
 	levels: Map<string, Level>;
 }
 
@@ -65,6 +66,9 @@ export function load(): Settings {
 			publicEntries: paths(publicEntries),
 			moduleExports: paths(modules.public),
 		},
-		groups: paths(modules.groups),
+		modules: {
+			groups: paths(modules.groups),
+			intents: intents(modules.boundaries),
+		},
 	};
 }
