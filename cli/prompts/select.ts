@@ -13,6 +13,7 @@ const rows = [
 	{ title: "Go", items: ["go/golangci-lint", "go/analyzer"] },
 	{ title: "golangci-lint", items: ["go/golangci-lint"] },
 	{ title: "Analyzer", items: ["go/analyzer"] },
+	{ title: "Lean", items: ["lean"] },
 ];
 
 function toggle(items: string[], selected: Set<string>) {
@@ -47,7 +48,7 @@ function draw(cursor: number, selected: Set<string>) {
 	const lines: string[] = [];
 
 	for (const [index, { title, items }] of rows.entries()) {
-		const isGroup = items.length > 1;
+		const isGroup = items.length > 1 || !items[0].includes("/");
 		const focused = cursor === index;
 		const pointer = focused ? styleText("cyan", "❯") : " ";
 		const indent = isGroup ? "" : "    ";

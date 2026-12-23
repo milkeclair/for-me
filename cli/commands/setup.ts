@@ -1,4 +1,5 @@
 import { install as installGo } from "../../languages/go/install";
+import { installLean } from "../../languages/lean/install";
 import { install } from "../../languages/typescript/install";
 import { copy } from "../installer/copy";
 import { select } from "../prompts/select";
@@ -11,6 +12,8 @@ const engineNames = [
 	"go",
 	"go/golangci-lint",
 	"go/analyzer",
+	"lean",
+	"lean/lake",
 ].join("|");
 const templateNames = "github|github/pr|github/issue";
 const usage = [
@@ -44,7 +47,7 @@ export async function setup(command: string | undefined, args: string[]) {
 		throw Error(usage);
 	}
 
-	const { typescript, templates, go } = targets(names);
+	const { typescript, templates, go, lean } = targets(names);
 
 	if (typescript.length) {
 		install({ update, engines: typescript });
@@ -52,6 +55,10 @@ export async function setup(command: string | undefined, args: string[]) {
 
 	if (go.length) {
 		installGo(go, update);
+	}
+
+	if (lean && !update) {
+		installLean();
 	}
 
 	copy({ targets: templates, force, update });
