@@ -41,6 +41,9 @@ test("グループ未指定でも実行時のファイル循環を検出する",
 		"other.ts": 'import "./main";',
 	});
 	expect(logs).toContain("modules/noCycle");
+	expect(logs).toMatch(
+		/(main.ts → other.ts → main.ts|other.ts → main.ts → other.ts)/,
+	);
 });
 
 test("公開範囲を指定しても未使用のファイルとexportを検査する", () => {
@@ -58,4 +61,23 @@ test("公開範囲を指定しても未使用のファイルとexportを検査�
 	expect(logs.match(/modules\/privateImport/g)).toHaveLength(1);
 	expect(logs).toContain("spare は");
 	expect(logs).toContain("lib/deep/orphan.ts  error  unused/files");
+});
+
+test("同じ所有者の補助処理だけを統合し、公開入口や別のグループを維持する", () => {
+	const { logs } = project(
+		{
+			"main.ts": 'import "./features/a/start";',
+			"features/a/start.ts":
+				'import {local} from "./parts/local";import {open} from "./open";import {other} from "../b/parts/other";local();open();other();',
+			"features/a/parts/local.ts": "export function local(){return 1}",
+			"features/a/open.ts": "export function open(){return 2}",
+			"features/b/parts/other.ts": "export function other(){return 3}",
+		},
+		{ modules },
+	);
+	const findings = logs
+		.split("\n")
+		.filter((line) => line.includes("modules/singleConsumer"));
+	expect(findings).toHaveLength(1);
+	expect(findings[0]).toContain("features/a/parts/local.ts");
 });
