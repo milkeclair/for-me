@@ -1,4 +1,6 @@
-import Lean
+import Lean.Elab.Frontend
+import Lean.Meta.ForEachExpr
+import Lean.DeclarationRange
 
 open Lean Meta
 
@@ -35,19 +37,10 @@ def report (pos : Position) (rule : String) : Scan Unit := do
   modify fun out => {out with findings := out.findings.push (Json.mkObj [
     ("file", toJson file), ("rule", toJson rule), ("line", toJson pos.line)])}
 
-def nodes (node : Syntax) (kind : Name) :=
-  node.getArgs.filter (·.isOfKind kind)
-
 def containsNode (node : Syntax) (kind : Name) :=
   (node.find? (·.isOfKind kind)).isSome
 
 def declaration (node : Syntax) :=
   node.isOfKind ``Parser.Command.declaration
-
-def identifier (node : Syntax) : Scan Unit := do
-  if !node.isIdent then return
-
-  let name := node.getId.getString!
-  fact (← startOf node) <| json% {"kind":"identifier","name":$name,"single":false}
 
 end Inspect

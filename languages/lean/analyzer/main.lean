@@ -13,7 +13,7 @@ unsafe def main (args : List String) : IO Unit := do
 
   for name in targets do
     let path := name.toString.replace "." "/" ++ ".lean"
-    let text ← IO.FS.readFile path
+    let text := (← IO.FS.readFile path).crlfToLf
     let fileMap := FileMap.ofString text
     let lines := (text.dropSuffix "\n").toString.splitOn "\n"
     let source := Source.mk path fileMap lines.toArray name

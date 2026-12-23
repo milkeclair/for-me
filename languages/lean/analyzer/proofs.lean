@@ -26,7 +26,7 @@ private partial def depth (node : Syntax) : Nat :=
 
 private def needsType (node : Syntax) (names : NameSet) : Bool := Id.run do
   let some decl := node.find? (·.isOfKind ``Parser.Term.letIdDecl) | return false
-  let name := decl[0][0].getId
+  let name := if decl[0][0].isIdent then decl[0][0].getId else `this
   let annotation := decl[2]
 
   return names.contains name && (annotation.getNumArgs == 0 ||

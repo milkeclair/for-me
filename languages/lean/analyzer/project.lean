@@ -11,6 +11,7 @@ structure Link where
   location : String
   visible : Bool
   targets : Array String
+  selections : Array String
   statements : Nat
   deriving ToJson
 
@@ -68,9 +69,10 @@ private def inspectDecl (decl : Declaration) (scope : FunctionScope) : Scan (Opt
   if info.isTheorem || (← isProp info.type) || info.type.isSort then return none
 
   let count ← inspectFunction decl scope
+  let targets ← references info scope.modules
 
   return some ⟨label, name.toString, ← location pos, !isPrivateName name,
-    ← references info scope.modules, count⟩
+    targets, selections decl.syntaxNode targets, count⟩
 
 structure Project where
   modules : NameSet
@@ -111,6 +113,8 @@ private def inspectCommands (commands : Array Syntax) (project : Project) : Scan
           links := links.push item
 
     visitSyntax cmd ⟨names, !cmd[1].isOfKind ``Parser.Command.theorem⟩
+
+  checkGap cursor (source.lines.size + 1)
 
   return links
 

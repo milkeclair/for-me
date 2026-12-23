@@ -1,10 +1,18 @@
 import { spawnSync } from "node:child_process";
-import { existsSync, readdirSync } from "node:fs";
+import { existsSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { levels } from "../../tooling/config/levels";
 import { paths } from "../../tooling/config/paths";
+import { projectIntents } from "../../tooling/config/projects";
+import { record } from "../../tooling/config/record";
 import { sectionFor } from "../../tooling/config/section";
 import type { Finding, Reporter } from "../../tooling/diagnostics/report";
+import type { Boundary } from "../../tooling/policies/explain";
+import { analyze } from "./analyze";
 import { findings } from "./findings";
+import { inspect as custom } from "./inspect";
+import { leanRules } from "./rules";
+import { writeSpacing } from "./write";
 
 function packageRoot(path: string) {
 	return ["lakefile.toml", "lakefile.lean"].some((file) =>
@@ -39,7 +47,7 @@ function modules(path: string, parents: string[] = []): string[] {
 
 const maxBuffer = 16_777_216;
 
-function lint(project: string) {
+function sources(project: string) {
 	if (!packageRoot(project)) {
 		throw Error(
 			`${project} に lakefile.toml または lakefile.lean がありません。`,
@@ -56,6 +64,10 @@ function lint(project: string) {
 		throw Error(`${project} に検査対象の Lean モジュールがありません。`);
 	}
 
+	return names;
+}
+
+function lint(project: string, names: string[]) {
 	// Lake は各モジュールの環境を読み込むため、プロセスを分けて使用メモリを抑える。
 	const issues = new Map<string, Finding>();
 
@@ -93,7 +105,7 @@ function inspect(project: string, name: string) {
 	return findings(project, `${result.stderr}\n${result.stdout}`);
 }
 
-export function checkLean(output: Reporter) {
+function settings() {
 	const { config, section } = sectionFor("lean");
 
 	if (config.lean === undefined) {
@@ -106,7 +118,72 @@ export function checkLean(output: Reporter) {
 		throw Error("lean.projects に Lake プロジェクトを指定してください。");
 	}
 
-	for (const project of new Set(projects)) {
-		output.report({ language: "lean", project }, lint(project));
+	const options = section.modules ?? {};
+
+	if (!record(options)) {
+		throw Error("lean.modules はオブジェクトで指定してください。");
+	}
+
+	return {
+		projects: new Set(projects),
+		levels: levels(section.rules ?? {}, leanRules.keys()),
+		intents: projectIntents(projects, options.boundaries),
+		groups: paths(options.groups),
+		published: new Set(paths(options.public)),
+	};
+}
+
+export function checkLean(output: Reporter, shouldWrite: boolean) {
+	const { projects, levels, intents, groups, published } = settings();
+
+	for (const project of projects) {
+		const names = sources(project);
+		const origin: { language: "lean"; project: string; levels: typeof levels } =
+			{ language: "lean", project, levels };
+		const records: Boundary[] = [];
+
+		function run() {
+			records.length = 0;
+			const errors = lint(project, names);
+
+			if (errors.length) {
+				return errors;
+			}
+
+			return custom(analyze(project, names), {
+				groups,
+				published,
+				intents: intents.get(project) ?? new Map(),
+				record: (items) => records.push(...items),
+			});
+		}
+
+		const initial = run();
+		const edits = shouldWrite
+			? writeSpacing(
+					{ project, names },
+					initial.filter((item) => levels.get(item.rule) !== "off"),
+				)
+			: new Map<string, string>();
+
+		try {
+			const issues = edits.size ? run() : initial;
+
+			if (edits.size && issues.some((item) => item.rule.startsWith("lean/"))) {
+				throw Error("空行の修正後に Lean の検証に失敗しました。");
+			}
+
+			output.record(origin, records);
+			output.report(
+				origin,
+				issues.map((issue) => ({ ...issue, file: join(project, issue.file) })),
+			);
+		} catch (error) {
+			for (const [file, source] of edits) {
+				writeFileSync(file, source);
+			}
+
+			throw error;
+		}
 	}
 }
