@@ -2,6 +2,7 @@ package aggregation
 
 import (
 	"go/ast"
+	"go/token"
 	"go/types"
 
 	"github.com/milkeclair/forme/languages/go/facts"
@@ -11,7 +12,7 @@ type block struct {
 	aliases   map[types.Object]string
 	file      facts.Source
 	locals    map[types.Object]facts.GenerationPath
-	functions map[types.Object]string
+	functions map[token.Position]string
 }
 
 func Collect(files []facts.Source, scope facts.Scope) []facts.Aggregation {
@@ -19,7 +20,7 @@ func Collect(files []facts.Source, scope facts.Scope) []facts.Aggregation {
 
 	functions := producers(files, scope)
 	for _, file := range files {
-		if file.IsTest() || scope[file.Path].Generated {
+		if scope[file.Path].Generated {
 			continue
 		}
 
@@ -125,17 +126,18 @@ func (scan block) record(expr ast.Expr) bool {
 	return ok
 }
 
-func producers(files []facts.Source, scope facts.Scope) map[types.Object]string {
-	functions := map[types.Object]string{}
+// テスト用パッケージと本番で同じ宣言の型オブジェクトが異なるため、ソース位置を照合する。
+func producers(files []facts.Source, scope facts.Scope) map[token.Position]string {
+	functions := map[token.Position]string{}
 
 	for _, file := range files {
-		if file.IsTest() || scope[file.Path].Generated {
+		if scope[file.Path].Generated {
 			continue
 		}
 
 		for _, decl := range file.File.Decls {
 			if fn, ok := decl.(*ast.FuncDecl); ok {
-				functions[file.TypesInfo.Defs[fn.Name]] = file.Location(fn.Name.Pos())
+				functions[file.Fset.PositionFor(fn.Name.Pos(), false)] = file.Location(fn.Name.Pos())
 			}
 		}
 	}

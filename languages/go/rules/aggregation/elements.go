@@ -13,7 +13,11 @@ func (scan block) producer(name *ast.Ident) string {
 		return alias
 	}
 
-	return scan.functions[object]
+	if fn, ok := object.(*types.Func); ok {
+		return scan.functions[scan.file.Fset.PositionFor(fn.Pos(), false)]
+	}
+
+	return ""
 }
 
 func (scan block) computed(record *ast.CompositeLit) bool {
