@@ -2,13 +2,34 @@ import rules.organization.graph
 
 namespace Organization
 
-private def mixed (path : GenerationPath) : Bool :=
-  path.reason.isNone && path.constructed > 0 && path.sources.eraseDups.length >= 2 &&
-    path.types.eraseDups.length == 1
+inductive Judgment where
+  | satisfied
+  | unsatisfied
+  | unknown
+  deriving BEq
+
+open Judgment
+
+private def decideCondition (known holds : Bool) : Judgment :=
+  if !known then unknown else if holds then satisfied else unsatisfied
+
+private def conjunction (conditions : List Judgment) : Judgment :=
+  if conditions.contains unsatisfied then unsatisfied
+  else if conditions.contains unknown then unknown
+  else satisfied
+
+private def assess (path : GenerationPath) : Judgment :=
+  let complete := path.reason.isNone
+  let known := path.known.getD ⟨complete, complete, complete⟩
+  conjunction [
+    decideCondition known.construction (path.constructed > 0),
+    decideCondition known.sources (path.sources.eraseDups.length >= 2),
+    decideCondition known.types (path.types.eraseDups.length == 1)
+  ]
 
 -- 分岐をまたいで生成元を足すと、同時に実行されない処理を混在と誤認する。
 private def witness (item : Aggregation) : Option GenerationPath :=
-  if item.excluded.isSome then none else item.paths.find? mixed
+  if item.excluded.isSome then none else item.paths.find? (assess · == satisfied)
 
 private def outcome (item : Aggregation) : Lean.Json := Id.run do
   let file := item.location
@@ -18,7 +39,9 @@ private def outcome (item : Aggregation) : Lean.Json := Id.run do
 
   if (witness item).isSome then return json% {"location":$file,"status":"violation"}
 
-  if let some reason := item.paths.findSome? (·.reason) then
+  if let some path := item.paths.find? (assess · == unknown) then
+    let reason := path.reason.getD "条件の判定に必要な情報が不足しています。"
+
     return json% {"location":$file,"status":"unknown","reason":$reason}
 
   if item.paths.isEmpty then
@@ -38,14 +61,15 @@ def mixedAggregation : Policy :=
       return ⟨item.location, s!"{count}つの関数の結果を集約しながら、{path.constructed}件の要素を直接計算しています。",
         json% {"producers":$(path.sources.eraseDups),"constructed":$(path.constructed)}⟩⟩
 
-theorem incomplete_skipped (path : GenerationPath) (unknown : path.reason.isSome) :
-    mixed path = false := by
-  have absent : path.reason.isNone = false := by
-    cases h : path.reason with
-    | none => simp only [h, Option.isSome_none, Bool.false_eq_true] at unknown
+theorem refuted_condition (conditions : List Judgment) (refuted : conditions.contains unsatisfied) :
+    conjunction conditions = unsatisfied := by
+  simp only [conjunction, refuted, ite_true]
 
-    | some => rfl
+theorem missing_evidence (conditions : List Judgment) (openCase : conditions.contains unknown)
+    (possible : conditions.contains unsatisfied = false) : conjunction conditions = unknown := by
+  simp only [conjunction, possible, openCase, Bool.false_eq_true, ite_false, ite_true]
 
-  simp only [mixed, absent, Bool.false_and]
+theorem incomplete_condition (holds : Bool) : decideCondition false holds = unknown := by
+  rfl
 
 end Organization
