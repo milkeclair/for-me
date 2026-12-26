@@ -1,3 +1,4 @@
+import rules.organization.review
 import rules.modules.directoryLevel
 import rules.files.lineCount
 import rules.functions.parameterObject

@@ -1,0 +1,86 @@
+import rules.organization.graph
+
+namespace Organization
+
+private structure Use where
+  file : String
+  common : String
+  slot : String
+  shape : String
+  deriving BEq, Hashable
+
+private abbrev Pairs := Std.HashMap Separation (Array (String × Names))
+
+private def eligible (graph : Graph) (item : Slot) : Bool :=
+  let target := item.target
+  let dir := directoryOf target
+  !item.shape.isEmpty && !item.slot.isEmpty &&
+    !graph.roots.contains target && !(dir.isPrefixOf (directoryOf item.file)) &&
+    (members graph.runtime item.file).contains target &&
+    (members graph.outgoing target).isEmpty &&
+    !(members graph.incoming target).toList.any (directoryOf · == dir)
+
+private def collect (ctx : Context) : Std.HashMap Use Names := Id.run do
+  let mut groups : Std.HashMap Use Names := {}
+
+  for item in ctx.input.slots do
+    if !eligible ctx.graph item then continue
+
+    let key : Use := ⟨item.file, folder (folder item.target), item.slot, item.shape⟩
+    groups := groups.insert key ((groups.getD key {}).insert item.target)
+
+  return groups
+
+private def pairs (ctx : Context) : Pairs := Id.run do
+  let mut split : Pairs := {}
+
+  for (key, files) in collect ctx do
+    let mut dirs : Index := {}
+
+    for file in files do
+      dirs := add dirs (folder file, file)
+
+    for left in dirs.keys do
+      for right in dirs.keys do
+        if left >= right then continue
+
+        let pair : Separation := ⟨left, right⟩
+        let targets := (members dirs left).union (members dirs right)
+        split := split.insert pair ((split.getD pair #[]).push (key.file, targets))
+
+  return split
+
+-- 同じ部品の組を何度参照しても、独立した分散の証拠にはならない。
+private def repeated (uses : Array (String × Names)) : Bool :=
+  uses.any fun (a, xs) =>
+    uses.any fun (b, ys) => a != b && !xs.toList.any ys.contains
+
+private def inspect (ctx : Context) : Array Problem := Id.run do
+  let splits := pairs ctx
+  let mut issues := #[]
+  let active := splits.keys.filter (fun key => repeated (splits.getD key #[]))
+
+  for pair in active.mergeSort (fun a b => a.left < b.left || (a.left == b.left && a.right < b.right)) do
+    if ctx.separations.contains pair then continue
+
+    let uses := (splits.getD pair #[]).map fun (caller, targets) =>
+      (caller, ordered targets)
+    let evidence := uses.toList.mergeSort fun a b => a.1 < b.1 || (a.1 == b.1 && String.intercalate "\n" a.2 < String.intercalate "\n" b.2)
+
+    issues := issues.push (Problem.mk (folder pair.left)
+      s!"{pair.left} と {pair.right} に異なる部品の組が繰り返し分散しています。配置を見直すか modules.separations に分離の理由を指定してください。"
+      (json% {"directories":[$(pair.left),$(pair.right)],"uses":$evidence}))
+
+  for pair in ctx.separations do
+    if active.contains pair then continue
+
+    issues := issues.push (Problem.mk "forme.json"
+      s!"{pair.left} と {pair.right} の分散がないため modules.separations の指定は不要です。"
+      (json% {"unused":$pair}))
+
+  return issues
+
+def scatteredUse : Policy :=
+  ⟨"modules/scatteredUse", "複数の利用元で部品の分散が繰り返されています。", inspect⟩
+
+end Organization

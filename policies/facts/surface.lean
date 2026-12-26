@@ -1,3 +1,4 @@
+import facts.inventory
 import Lean.Data.Json
 
 open Lean
@@ -37,6 +38,7 @@ structure SourceUnit where
   deriving FromJson
 
 structure Declarations where
+  inventory : Option Inventory
   inactive : Array String
   files : Array SourceUnit
   functions : Array Operation
@@ -44,6 +46,7 @@ structure Declarations where
   deriving FromJson
 
 structure Surface where
+  separations : Option (Array Separation)
   declarations : Declarations
   groups : List String
   intents : Array Intent
