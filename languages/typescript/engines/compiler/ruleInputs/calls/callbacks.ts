@@ -1,7 +1,7 @@
 import * as is from "typescript/ast/is";
-import { functions } from "./functions";
-import type { FileIndex } from "./indexFile";
-import { location } from "./location";
+import { functions } from "../../references/functions";
+import type { FileIndex } from "../../references/indexFile";
+import { location } from "../../references/location";
 
 export const callbacks = (index: FileIndex) => {
 	const positions: string[] = [];

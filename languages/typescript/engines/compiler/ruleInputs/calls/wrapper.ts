@@ -2,6 +2,7 @@ import type { Node } from "typescript/ast";
 import * as is from "typescript/ast/is";
 import type { functions } from "../../references/functions";
 import type { FileIndex } from "../../references/indexFile";
+import { namedFunction } from "../../references/namedFunction";
 
 type Callable = ReturnType<typeof functions>[number];
 
@@ -51,7 +52,9 @@ const delegates = (
 		.getSymbolAtLocation(call.expression)
 		?.valueDeclaration?.resolve();
 
-	if (!target || !is.isFunctionDeclaration(target) || target === fn) {
+	const resolved = namedFunction(target);
+
+	if (!resolved || resolved.fn === fn) {
 		return false;
 	}
 
