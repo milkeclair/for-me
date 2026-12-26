@@ -1,161 +1,134 @@
 import type { CallExpression, Node } from "typescript/ast";
 import * as is from "typescript/ast/is";
-import type { Checker } from "typescript/sync";
-import type {
-	Aggregation,
-	GenerationPath,
-} from "../../../../../tooling/policies/inventory";
+import type { Checker, Type } from "typescript/sync";
+import type { Aggregation } from "../../../../../tooling/policies/inventory";
 import type { FileIndex } from "../references/indexFile";
 import { location } from "../references/location";
 import { unwrap } from "../references/unwrap";
+import { alternatives } from "./alternatives";
 import { constructed } from "./construction";
 import { elements } from "./elements";
+import { empty } from "./empty";
 import { local } from "./locals";
-import { type Mode, producer } from "./producer";
+import { methodCall } from "./methods";
+import { type Paths, sequence, type Visit } from "./paths";
+import { source } from "./producer";
+import { unknown } from "./unknown";
 
 type Context = Pick<FileIndex, "checker" | "uses">;
 
-function identity(call: CallExpression, checker: Checker) {
-	const [callback] = call.arguments;
+function excluded(type: Type, checker: Checker): boolean {
+	if (type.isUnionType()) {
+		return type.getTypes().every((part) => excluded(part, checker));
+	}
 
-	if (
-		call.arguments.length !== 1 ||
-		!is.isArrowFunction(callback) ||
-		callback.parameters.length !== 1 ||
-		!is.isIdentifier(callback.body)
-	) {
+	if (type === checker.getAnyType() || type === checker.getNeverType()) {
 		return false;
 	}
 
 	return (
-		checker.getSymbolAtLocation(callback.body) ===
-		checker.getSymbolAtLocation(callback.parameters[0].name)
+		type.isTupleType() ||
+		checker.isArrayType(type) ||
+		[
+			checker.getStringType(),
+			checker.getNumberType(),
+			checker.getBooleanType(),
+			checker.getBigIntType(),
+		].some((base) => checker.isTypeAssignableTo(type, base))
 	);
 }
 
-type Visit = (node: Node, mode: Mode) => boolean;
-
-function methodCall(
-	call: CallExpression,
-	{ checker, visit }: { checker: Checker; visit: Visit },
-) {
-	const method = call.expression;
-
-	if (
-		!is.isPropertyAccessExpression(method) ||
-		!checker.isArrayType(checker.getTypeAtLocation(method.expression))
-	) {
-		return;
-	}
-
-	if (method.name.text === "map") {
-		return identity(call, checker) && visit(method.expression, "array");
-	}
-
-	if (method.name.text === "concat") {
-		return (
-			visit(method.expression, "array") &&
-			call.arguments.every((item) =>
-				visit(
-					item,
-					checker.isArrayType(checker.getTypeAtLocation(item))
-						? "array"
-						: "item",
-				),
-			)
-		);
-	}
-}
-
-interface Traversal {
-	checker: Checker;
-	visit: Visit;
-	report: GenerationPath;
-	add: ReturnType<typeof producer>;
-}
-
-function resolveItem(node: Node, ctx: Traversal) {
-	if (is.isSpreadElement(node)) {
-		return ctx.visit(node.expression, "array");
-	}
-
-	if (is.isObjectLiteralExpression(node)) {
-		if (constructed(node, ctx.checker)) {
-			ctx.report.constructed++;
-		}
-
-		return true;
-	}
-
-	return is.isCallExpression(node) && ctx.add(node, "item");
-}
-
-function resolveArray(node: Node, ctx: Traversal) {
-	if (is.isArrayLiteralExpression(node)) {
-		return node.elements.every((item) => ctx.visit(item, "item"));
-	}
-
-	if (!is.isCallExpression(node)) {
-		return false;
-	}
-
-	return methodCall(node, ctx) ?? ctx.add(node, "array");
-}
-
-function trace(expression: Node, { checker, uses }: Context): Aggregation {
-	const report: GenerationPath = {
-		types: [],
-		sources: [],
-		constructed: 0,
-	};
-	const visiting = new Set<Node>();
-	const context = {
-		block: expression.parent.parent,
-		end: expression.parent.getStart(),
-		uses,
-	};
-	const ctx: Traversal = {
+function callPaths(
+	node: CallExpression,
+	{
 		checker,
 		visit,
-		report,
-		add: producer(checker, report),
-	};
+		mode,
+	}: { checker: Checker; visit: Visit; mode: Parameters<Visit>[1] },
+) {
+	const type = checker.getTypeAtLocation(node);
 
-	function visit(input: Node, mode: Mode): boolean {
+	return (
+		methodCall(node, { checker, visit }) ??
+		source(node.expression, {
+			checker,
+			value: mode === "array" ? type.getNumberIndexType() : type,
+		})
+	);
+}
+
+function trace(expression: Node, { checker, uses }: Context): Paths {
+	const visiting = new Set<Node>();
+	const context = { uses, end: expression.getStart(), visit };
+	const visitArray = (node: Node) => visit(node, "array");
+
+	const visitItem = (node: Node) => visit(node, "item");
+
+	function visit(input: Node, mode: Parameters<Visit>[1]): Paths {
 		const node = unwrap(input);
 
 		if (visiting.has(node)) {
-			return false;
+			return unknown("循環する配列参照です。");
 		}
 
 		visiting.add(node);
-		const known = walk(node, mode);
+		const result = walk(node, mode);
 		visiting.delete(node);
 
-		return known;
+		return result;
 	}
 
-	function walk(node: Node, mode: Mode): boolean {
+	function walk(node: Node, mode: Parameters<Visit>[1]): Paths {
+		if (is.isConditionalExpression(node)) {
+			return alternatives([
+				...visit(node.whenTrue, mode),
+				...visit(node.whenFalse, mode),
+			]);
+		}
+
+		if (is.isSpreadElement(node)) {
+			return visitArray(node.expression);
+		}
+
 		const decl = local(node, checker);
 
 		if (decl?.initializer) {
-			const appended = elements(decl, context);
-
-			return (
-				!!appended &&
-				visit(decl.initializer, mode) &&
-				appended.every((item) => visit(item, "item"))
-			);
+			return mode === "array"
+				? elements(decl, context)
+				: visitItem(decl.initializer);
 		}
 
-		return mode === "array" ? resolveArray(node, ctx) : resolveItem(node, ctx);
+		if (is.isArrayLiteralExpression(node)) {
+			return sequence(node.elements.map(visitItem));
+		}
+
+		if (is.isObjectLiteralExpression(node)) {
+			return [{ ...empty(), constructed: Number(constructed(node, checker)) }];
+		}
+
+		if (is.isCallExpression(node)) {
+			return callPaths(node, { checker, visit, mode });
+		}
+
+		return existing(node, mode);
 	}
 
-	if (!visit(expression, "array")) {
-		report.reason = "生成元を追跡できません。";
+	return visitArray(expression);
+}
+
+function existing(node: Node, mode: Parameters<Visit>[1]) {
+	if (
+		is.isPropertyAccessExpression(node) ||
+		is.isElementAccessExpression(node)
+	) {
+		return [empty()];
 	}
 
-	return { location: location(expression), paths: [report] };
+	if (mode === "item" && is.isIdentifier(node)) {
+		return unknown("要素の生成元が不明です。");
+	}
+
+	return unknown("配列の更新元を特定できません。");
 }
 
 function returned(node: Node) {
@@ -172,16 +145,32 @@ export function aggregations(
 	index: Pick<FileIndex, "nodes" | "checker" | "uses">,
 ) {
 	const results: Aggregation[] = [];
+	const { checker } = index;
 
 	for (const node of index.nodes) {
 		const expression = returned(node);
 
-		if (
-			expression &&
-			!is.isBlock(expression) &&
-			index.checker.isArrayType(index.checker.getTypeAtLocation(expression))
-		) {
-			results.push(trace(expression, index));
+		if (!expression || is.isBlock(expression)) {
+			continue;
+		}
+
+		const type = checker.getTypeAtLocation(expression);
+
+		if (!checker.isArrayType(type)) {
+			continue;
+		}
+
+		const element = type.getNumberIndexType();
+		const file = location(expression);
+
+		if (element && excluded(element, checker)) {
+			results.push({
+				location: file,
+				paths: [],
+				excluded: "要素型がレコードではありません。",
+			});
+		} else {
+			results.push({ location: file, paths: trace(expression, index) });
 		}
 	}
 

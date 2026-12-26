@@ -1,55 +1,126 @@
 import type { Node, VariableDeclaration } from "typescript/ast";
 import * as is from "typescript/ast/is";
 import type { FileIndex } from "../references/indexFile";
+import { alternatives } from "./alternatives";
+import { empty } from "./empty";
+import { type Paths, sequence, type Visit } from "./paths";
+import { unknown } from "./unknown";
 
 interface Context {
-	block?: Node;
-	end: number;
 	uses: FileIndex["uses"];
+	end: number;
+	visit: Visit;
 }
 
-// 同じブロックに直書きされた push だけをたどる。別名や条件付き更新は確定しない。
-export function elements(decl: VariableDeclaration, ctx: Context) {
-	const { block, uses, end } = ctx;
+function addition(use: Node, visit: Visit) {
+	const access = use.parent;
 
-	if (
-		!block ||
-		!is.isBlock(block) ||
-		decl.parent.parent.parent !== block ||
-		!is.isIdentifier(decl.name)
-	) {
+	if (!is.isPropertyAccessExpression(access) || access.expression !== use) {
 		return;
 	}
 
-	const values: Node[] = [];
+	const call = access.parent;
 
-	for (const use of uses(decl.name)) {
-		if (use.getStart() >= end) {
+	if (!is.isCallExpression(call) || !is.isExpressionStatement(call.parent)) {
+		return;
+	}
+
+	if (access.name.text === "sort") {
+		return [empty()];
+	}
+
+	if (access.name.text === "push") {
+		return sequence(call.arguments.map((item) => visit(item, "item")));
+	}
+}
+
+function branches(block: Node, writes: Map<Node, Paths>): Paths {
+	const relevant = (node: Node) =>
+		[...writes.keys()].some(
+			(use) => use.getStart() >= node.getStart() && use.end <= node.end,
+		);
+
+	function inspect(node: Node): Paths {
+		if (!relevant(node)) {
+			return [empty()];
+		}
+
+		if (is.isBlock(node)) {
+			return sequence(node.statements.filter(relevant).map(inspect));
+		}
+
+		if (is.isIfStatement(node)) {
+			return alternatives([
+				...inspect(node.thenStatement),
+				...(node.elseStatement ? inspect(node.elseStatement) : [empty()]),
+			]);
+		}
+
+		if (
+			is.isForOfStatement(node) ||
+			is.isForStatement(node) ||
+			is.isForInStatement(node) ||
+			is.isWhileStatement(node)
+		) {
+			return inspect(node.statement);
+		}
+
+		if (is.isSwitchStatement(node)) {
+			return alternatives(
+				node.caseBlock.clauses.flatMap((clause) => {
+					const last = clause.statements.at(-1);
+
+					if (!last || !is.isBreakStatement(last)) {
+						return unknown("switch の分岐が次の節に続きます。");
+					}
+
+					return sequence(clause.statements.map(inspect));
+				}),
+			);
+		}
+
+		return (
+			writes.get(node) ??
+			unknown("追加処理が別の関数または未対応の制御構造にあります。")
+		);
+	}
+
+	return inspect(block);
+}
+
+export function elements(decl: VariableDeclaration, ctx: Context): Paths {
+	const block = decl.parent.parent.parent;
+
+	if (!decl.initializer || !is.isIdentifier(decl.name)) {
+		return unknown("初期値が不明です。");
+	}
+
+	const initial = ctx.visit(decl.initializer, "array");
+	const writes = new Map<Node, Paths>();
+
+	for (const use of ctx.uses(decl.name)) {
+		if (use.getStart() >= ctx.end) {
 			continue;
 		}
 
 		const access = use.parent;
 
 		if (
-			!is.isPropertyAccessExpression(access) ||
-			access.expression !== use ||
-			access.name.text !== "push"
+			is.isPropertyAccessExpression(access) &&
+			access.name.text === "length" &&
+			is.isIfStatement(access.parent)
 		) {
-			return;
+			continue;
 		}
 
-		const call = access.parent;
+		const added = addition(use, ctx.visit);
 
-		if (
-			!is.isCallExpression(call) ||
-			!is.isExpressionStatement(call.parent) ||
-			call.parent.parent !== block
-		) {
-			return;
+		if (!added) {
+			return unknown("配列が外部に渡されたか、追記以外の変更があります。");
 		}
 
-		values.push(...call.arguments);
+		writes.set(access.parent.parent, added);
 	}
 
-	return values;
+	return writes.size ? sequence([initial, branches(block, writes)]) : initial;
 }

@@ -1,9 +1,10 @@
-import type { CallExpression, Node } from "typescript/ast";
+import type { Node } from "typescript/ast";
 import * as is from "typescript/ast/is";
-import type { Checker } from "typescript/sync";
-import type { GenerationPath } from "../../../../../tooling/policies/inventory";
+import type { Checker, Type } from "typescript/sync";
 import { original } from "../references/original";
 import { unwrap } from "../references/unwrap";
+import { empty } from "./empty";
+import { unknown } from "./unknown";
 
 function origin(checker: Checker, expression: Node) {
 	const seen = new Set<Node>();
@@ -36,29 +37,22 @@ function origin(checker: Checker, expression: Node) {
 	return follow(unwrap(expression));
 }
 
-export function producer(
-	checker: Checker,
-	report: Pick<GenerationPath, "sources" | "types">,
+export function source(
+	node: Node,
+	{ checker, value }: { checker: Checker; value: Type | undefined },
 ) {
-	return (call: CallExpression, mode: Mode) => {
-		const symbol = origin(checker, call.expression);
-		const type = checker.getTypeAtLocation(call);
-		const value = mode === "array" ? type.getNumberIndexType() : type;
+	const symbol = origin(checker, node);
 
-		if (
-			!symbol ||
-			!value?.isObjectType() ||
-			value.isTupleType() ||
-			!value.getProperties().length
-		) {
-			return false;
-		}
+	if (
+		!symbol ||
+		!value?.isObjectType() ||
+		value.isTupleType() ||
+		!value.getProperties().length
+	) {
+		return unknown("生成関数の宣言または要素型が不明です。");
+	}
 
-		report.sources.push(String(symbol.id));
-		report.types.push(String(value.id));
-
-		return true;
-	};
+	return [
+		{ ...empty(), sources: [String(symbol.id)], types: [String(value.id)] },
+	];
 }
-
-export type Mode = "array" | "item";
