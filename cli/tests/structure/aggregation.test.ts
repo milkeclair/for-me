@@ -17,3 +17,56 @@ all()`,
 		expect.objectContaining({ rule: "functions/mixedAggregation" }),
 	);
 });
+
+const rule = "functions/mixedAggregation";
+const sample = `interface Item {size:number}
+function calc(){return 1}
+function first():Item{return {size:1}}
+function second():Item{return {size:2}}
+function list():Item[]{return [first()]}
+function other():Item[]{return [second()]}
+function inspect(values:Item[]):Item[]{`;
+
+test.each([
+	["return [...values.flatMap(()=>list()),...list(),{size:calc()}]", "valid"],
+	[
+		"return [...values.flatMap(()=>list()),...values.flatMap(()=>other()),{size:calc()}]",
+		"violation",
+	],
+	[
+		"return [first(),second(), ...values.map(()=>({size:calc()}))]",
+		"violation",
+	],
+	["return values.length?[first(),{size:calc()}]:[second()]", "valid"],
+	[
+		"const out:Item[]=[];for(const x of values){out.push(first(),second(),{size:calc()})}return out",
+		"violation",
+	],
+	[
+		"const out:Item[]=[];if(values.length){out.push(first())}else{out.push(second())}out.push({size:calc()});return out",
+		"valid",
+	],
+	["const out:Item[]=[];values.push(...out);return out", "unknown"],
+	[
+		"return list().filter(x=>x.size).sort().concat(other(),{size:calc()})",
+		"violation",
+	],
+	[
+		"return values.reduce<Item[]>((acc,x)=>[...acc,first(),second(),{size:calc()}],[])",
+		"violation",
+	],
+])("集約経路 %s", (body, status) => {
+	const result = run({ "main.ts": `${sample}${body}}\ninspect([])` });
+	const summary = result.coverage.find(
+		(item: { rule: string }) => item.rule === rule,
+	);
+	expect(summary.outcomes).toContainEqual(
+		expect.objectContaining({
+			location: expect.stringMatching(/^main.ts:7:/),
+			status,
+		}),
+	);
+	expect(
+		result.diagnostics.some((issue: { rule: string }) => issue.rule === rule),
+	).toBe(status === "violation");
+});
