@@ -39,7 +39,7 @@ type FunctionUsage = {
 	exported: boolean;
 };
 
-type TestPhase = "arrange" | "act" | "verify" | "testCase";
+type TestPhase = "arrange" | "act" | "consume" | "testCase";
 
 interface TestGap {
 	kind: "testGap";

@@ -12,8 +12,8 @@ import { join, resolve } from "node:path";
 const api = `import {execute} from "./main";
 declare function scenario(title:string,body:()=>void):void;
 declare function verify(value:number):void;
-declare function createPath():string;
-declare function write(path:string):void;
+declare function createPath():number;
+declare function write(path:number):void;
 declare function close():void;
 declare function prepare(input:number):{save():void};
 `;
@@ -31,7 +31,8 @@ const suite = `scenario("suite",()=>{
  scenario("setup",()=>{
   const path=createPath();
   write(path);
-  const result=execute(1);
+  prepare(path).save();
+  const result=execute(path);
   verify(result);
  });
  scenario("compare",()=>{

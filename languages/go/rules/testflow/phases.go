@@ -101,7 +101,7 @@ func consumption(confirmed bool) facts.Boundary {
 		reason = "準備と結果の利用を区別できません。"
 	}
 
-	return facts.Boundary{After: "verify", Confirmed: confirmed, Reason: reason}
+	return facts.Boundary{After: "consume", Confirmed: confirmed, Reason: reason}
 }
 
 func execution(origins []int) facts.Boundary {

@@ -103,7 +103,7 @@ structure FunctionUsage where
   deriving FromJson
 
 inductive TestPhase where
-  | arrange | act | verify | testCase
+  | arrange | act | consume | testCase
   deriving FromJson, BEq
 
 structure TestGap where
