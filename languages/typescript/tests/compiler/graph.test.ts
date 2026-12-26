@@ -2,15 +2,15 @@ import { expect, test } from "bun:test";
 import type { Module } from "../../engines/compiler/graph/build";
 import { traverse } from "../../engines/compiler/graph/traverse";
 
-function dependency(
+const dependency = (
 	target: string,
-): Pick<Module, "edges" | "exports" | "packages"> {
+): Pick<Module, "edges" | "exports" | "packages"> => {
 	return {
 		edges: [{ target, names: ["read"] }],
 		exports: ["read", "write"],
 		packages: new Set(),
 	};
-}
+};
 
 test("入口から到達する循環だけをたどり、参照された名前を残す", () => {
 	const modules = new Map([

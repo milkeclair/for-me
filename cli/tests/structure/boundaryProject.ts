@@ -16,7 +16,7 @@ afterEach(() => {
 	}
 });
 
-export function check(files: Record<string, string>, modules: object = {}) {
+export const check = (files: Record<string, string>, modules: object = {}) => {
 	const cwd = mkdtempSync(join(tmpdir(), "forme-level-"));
 	folders.push(cwd);
 	symlinkSync(resolve("node_modules"), join(cwd, "node_modules"), "dir");
@@ -43,4 +43,4 @@ export function check(files: Record<string, string>, modules: object = {}) {
 	const { diagnostics, boundaries } = JSON.parse(result.stdout.toString());
 
 	return { diagnostics, boundaries, code: result.exitCode };
-}
+};

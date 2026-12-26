@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
-function check(files: Record<string, string>) {
+const check = (files: Record<string, string>) => {
 	const cwd = mkdtempSync(join(tmpdir(), "forme-unused-"));
 
 	try {
@@ -36,7 +36,7 @@ function check(files: Record<string, string>) {
 	} finally {
 		rmSync(cwd, { force: true, recursive: true });
 	}
-}
+};
 
 test("パスエイリアス・別名・型・副作用importと公開入口をたどる", () => {
 	const result = check({

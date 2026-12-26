@@ -13,11 +13,11 @@ import { join, resolve } from "node:path";
 const root = mkdtempSync(join(tmpdir(), "forme-generated-"));
 afterAll(() => rmSync(root, { recursive: true, force: true }));
 
-function check(cwd: string) {
+const check = (cwd: string) => {
 	return Bun.spawnSync(["node", resolve("dist/forme.js"), "check", "--write"], {
 		cwd,
 	});
-}
+};
 
 test("TypeScriptの出力先を除外し手書き側は整形する", () => {
 	const cwd = join(root, "ts");

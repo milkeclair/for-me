@@ -77,7 +77,7 @@ import ("example.com/cli/actions";"example.com/cli/client")
 func main(){println(actions.Run("a"),client.Run())}`,
 		);
 
-		function inspect(actions: object) {
+		const inspect = (actions: object) => {
 			const go = {
 				engines: ["analyzer"],
 				modules: {
@@ -87,7 +87,7 @@ func main(){println(actions.Run("a"),client.Run())}`,
 			writeFileSync(config, JSON.stringify({ go }));
 
 			return run("check", "--json").stdout.toString();
-		}
+		};
 
 		expect(inspect({})).toContain("kind と why");
 		expect(inspect({ kind: "group" })).toContain("兄弟の抽象度");

@@ -18,11 +18,11 @@ writeFileSync(
 	JSON.stringify({ plugins: [plugin], files: { includes: ["*.ts"] } }),
 );
 
-function run(...args: string[]) {
+const run = (...args: string[]) => {
 	return Bun.spawnSync(["node", resolve("dist/forme.js"), "check", ...args], {
 		cwd,
 	});
-}
+};
 
 beforeEach(() => {
 	for (const file of [

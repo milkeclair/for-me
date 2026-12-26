@@ -2,7 +2,7 @@ import { copyFileSync, mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
-export function project() {
+export const project = () => {
 	const cwd = mkdtempSync(join(tmpdir(), "forme-lean-"));
 	const run = (...args: string[]) =>
 		Bun.spawnSync(["node", resolve("dist/forme.js"), ...args], { cwd });
@@ -19,4 +19,4 @@ export function project() {
 	write("Demo.lean", "def answer := 42\n");
 
 	return { cwd, run, write };
-}
+};
