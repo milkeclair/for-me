@@ -1,6 +1,6 @@
 import type { Finding } from "../../../tooling/diagnostics/report";
+import type { ReviewReport } from "../../../tooling/policies/evaluate";
 import { evaluate } from "../../../tooling/policies/evaluate";
-import type { Boundary } from "../../../tooling/policies/explain";
 import type { Settings } from "../config/load";
 import type { deprecated } from "../rules/deprecated/api";
 import type { checks } from "../rules/registry";
@@ -21,7 +21,7 @@ export function compiler(
 		lint,
 		record,
 		rules,
-	}: { rules: Rules; lint: Finding[]; record?: (items: Boundary[]) => void },
+	}: { rules: Rules; lint: Finding[]; record?: (items: ReviewReport) => void },
 ) {
 	return analyze(settings.project, (program) => {
 		const issues = diagnostics([

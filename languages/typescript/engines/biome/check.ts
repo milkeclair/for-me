@@ -28,8 +28,12 @@ function finding(diagnostic: Diagnostic): Finding {
 		file: (location?.path ?? "biome") + position,
 		rule: match?.[1] ?? category ?? "biome",
 		message: message.slice(match?.[0].length ?? 0),
-		info:
-			severity === "info" || severity === "information" || severity === "hint",
+		details: {
+			info:
+				severity === "info" ||
+				severity === "information" ||
+				severity === "hint",
+		},
 	};
 }
 

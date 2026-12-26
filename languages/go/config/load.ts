@@ -4,6 +4,7 @@ import { paths } from "../../../tooling/config/paths";
 import { projectIntents } from "../../../tooling/config/projects";
 import { record } from "../../../tooling/config/record";
 import { sectionFor } from "../../../tooling/config/section";
+import { separations } from "../../../tooling/config/separations";
 import { goRules } from "./rules";
 
 export type Engine = "analyzer" | "golangci-lint";
@@ -40,6 +41,7 @@ export function load() {
 			section,
 			config,
 			intents: projectIntents(paths(projects), modules.boundaries),
+			separations: separations(paths(projects), modules.separations),
 		},
 		engines: selected(engines),
 		projects: paths(projects),

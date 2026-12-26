@@ -58,6 +58,7 @@ function checkProject(
 			mode === "check"
 				? {
 						groups: settings.options.groups,
+						separations: settings.current.separations.get(project) ?? [],
 						intents: settings.current.intents.get(project) ?? new Map(),
 					}
 				: undefined;
