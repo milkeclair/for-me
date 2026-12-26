@@ -20,9 +20,8 @@ structure FileReport where
   lines : Nat
   imports : Array String
   bindings : Array Link
-  facts : Array Json
+  output : Output
   helper : Bool
-  findings : Array Json
   deriving ToJson
 
 private def declarations (moduleName : Name) : MetaM (Std.HashMap (Nat × Nat × String) ConstantInfo) := do
@@ -126,6 +125,6 @@ def inspectFile (source : Source) (project : Project) : MetaM FileReport := do
 
   let helper := (commands.filter declaration).size == 1 && bindings.size == 1
 
-  return ⟨source.path, source.lines.size, deps, bindings, out.facts, helper, out.findings⟩
+  return ⟨source.path, source.lines.size, deps, bindings, out, helper⟩
 
 end Inspect

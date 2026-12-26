@@ -1,5 +1,6 @@
 import { spawnSync } from "node:child_process";
 import { join } from "node:path";
+import type { Aggregation, Slot } from "../../tooling/policies/inventory";
 import type { Fact } from "../../tooling/policies/subject";
 
 interface Binding {
@@ -18,8 +19,12 @@ export interface FileReport {
 	imports: string[];
 	helper: boolean;
 	bindings: Binding[];
-	facts: Fact[];
-	findings: { file: string; rule: string; line: number }[];
+	output: {
+		slots: Slot[];
+		aggregates: Aggregation[];
+		facts: Fact[];
+		findings: { file: string; rule: string; line: number }[];
+	};
 }
 
 const maxBuffer = 67_108_864;

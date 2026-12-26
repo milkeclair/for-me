@@ -1,6 +1,7 @@
 import type { Fact } from "../../tooling/policies/subject";
 import type { Operation, SourceUnit } from "../../tooling/policies/surface";
 import type { FileReport } from "./analyze";
+import { inventory } from "./inventory";
 
 interface Options {
 	groups: string[];
@@ -123,7 +124,7 @@ export function graph(files: FileReport[], { groups, published }: Options) {
 		});
 		facts.push(
 			{ file: file.path, subject: { kind: "file", lines: file.lines } },
-			...file.facts,
+			...file.output.facts,
 		);
 
 		functions.push(...exposed.flatMap(({ key }) => symbols.get(key) ?? []));
@@ -152,6 +153,7 @@ export function graph(files: FileReport[], { groups, published }: Options) {
 	return {
 		facts,
 		surface: {
+			inventory: inventory(files, units),
 			inactive: [],
 			files: units,
 			functions,

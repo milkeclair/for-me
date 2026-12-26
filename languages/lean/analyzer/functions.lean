@@ -1,4 +1,5 @@
 import shapes
+import collections
 open Lean Meta
 
 namespace Inspect
@@ -101,6 +102,7 @@ def inspectFunction (decl : Declaration) (scope : FunctionScope) : Scan Nat := d
     emitShape decl.pos ⟨"output", fields.size, 0⟩
 
   lambdaTelescope value fun args expression => do
+    inspectCollections expression (decl.pos, scope.modules)
     let inputs ← parameters args decl
     let env ← getEnv
     let target := (delegated expression.consumeMData args).filter fun name =>
