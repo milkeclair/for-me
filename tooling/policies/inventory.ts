@@ -1,11 +1,11 @@
-interface Slot {
+export interface Slot {
 	file: string;
 	target: string;
 	shape: string;
 	slot: string;
 }
 
-interface Aggregation {
+export interface Aggregation {
 	location: string;
 	closed: boolean;
 	types: string[];
