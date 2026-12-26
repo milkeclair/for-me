@@ -10,7 +10,7 @@ import (
 type block struct {
 	aliases   map[types.Object]string
 	file      facts.Source
-	locals    map[types.Object]facts.Aggregation
+	locals    map[types.Object]facts.GenerationPath
 	functions map[types.Object]string
 }
 
@@ -36,7 +36,7 @@ func Collect(files []facts.Source, scope facts.Scope) []facts.Aggregation {
 
 func (scan block) returns(body *ast.BlockStmt) []facts.Aggregation {
 	scan.aliases = map[types.Object]string{}
-	scan.locals = map[types.Object]facts.Aggregation{}
+	scan.locals = map[types.Object]facts.GenerationPath{}
 	var results []facts.Aggregation
 
 	for _, statement := range body.List {
@@ -46,8 +46,7 @@ func (scan block) returns(body *ast.BlockStmt) []facts.Aggregation {
 		case *ast.ReturnStmt:
 			for _, expr := range item.Results {
 				if _, ok := scan.file.TypesInfo.TypeOf(expr).Underlying().(*types.Slice); ok && scan.record(expr) {
-					result := scan.trace(expr)
-					result.Location = scan.file.Location(expr.Pos())
+					result := facts.Aggregation{Location: scan.file.Location(expr.Pos()), Paths: []facts.GenerationPath{scan.trace(expr)}}
 					results = append(results, result)
 				}
 			}

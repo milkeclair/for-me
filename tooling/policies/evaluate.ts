@@ -2,13 +2,14 @@ import { execFileSync } from "node:child_process";
 import { closeSync, openSync, unlinkSync } from "node:fs";
 import { executable } from "../runtime/executable";
 import { temporary } from "../runtime/temporary";
-import { coverage } from "./coverage";
+import { coverage, type Outcome } from "./coverage";
 import { type Boundary, type Decision, explain } from "./explain";
 import { generated } from "./generated";
 import type { Fact } from "./subject";
 import { encodeReview, type Review } from "./surface";
 
 interface Analysis {
+	outcomes: Outcome[];
 	organization: {
 		file: string;
 		message: string;
@@ -45,11 +46,14 @@ export interface ReviewReport {
 	coverage: ReturnType<typeof coverage>;
 }
 
-function summary(review: Review, items: Boundary[]): ReviewReport {
+function summary(
+	review: Review,
+	result: { items: Boundary[]; outcomes: Outcome[] },
+): ReviewReport {
 	return {
-		items,
+		items: result.items,
 		separations: review.separations,
-		coverage: coverage(review.surface),
+		coverage: coverage(review.surface, result.outcomes),
 	};
 }
 
@@ -128,8 +132,14 @@ export function evaluate(facts: Fact[], { outputs, review, record }: Context) {
 		review: review ? encodeReview(review) : null,
 	};
 	const output = invoke(JSON.stringify(input));
-	const { organization, diagnostics, decisions, layout, fileCycles }: Analysis =
-		JSON.parse(output);
+	const {
+		outcomes,
+		organization,
+		diagnostics,
+		decisions,
+		layout,
+		fileCycles,
+	}: Analysis = JSON.parse(output);
 	const results = diagnostics.filter((issue) => issue.id < facts.length);
 
 	const analysis = review
@@ -144,7 +154,7 @@ export function evaluate(facts: Fact[], { outputs, review, record }: Context) {
 		: undefined;
 
 	if (analysis && review) {
-		record?.(summary(review, analysis.boundaries));
+		record?.(summary(review, { items: analysis.boundaries, outcomes }));
 	}
 
 	const findings = results.map((result) => finding(facts[result.id], result));

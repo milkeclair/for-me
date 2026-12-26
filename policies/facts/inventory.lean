@@ -15,12 +15,17 @@ structure Slot where
   slot : String
   deriving FromJson
 
-structure Aggregation where
-  location : String
-  closed : Bool
+structure GenerationPath where
+  reason : Option String
   types : List String
   sources : List String
   constructed : Nat
+  deriving FromJson
+
+structure Aggregation where
+  location : String
+  paths : Array GenerationPath
+  excluded : Option String
   deriving FromJson
 
 structure Inventory where

@@ -1,7 +1,10 @@
 import type { CallExpression, Node } from "typescript/ast";
 import * as is from "typescript/ast/is";
 import type { Checker } from "typescript/sync";
-import type { Aggregation } from "../../../../../tooling/policies/inventory";
+import type {
+	Aggregation,
+	GenerationPath,
+} from "../../../../../tooling/policies/inventory";
 import type { FileIndex } from "../references/indexFile";
 import { location } from "../references/location";
 import { unwrap } from "../references/unwrap";
@@ -67,7 +70,7 @@ function methodCall(
 interface Traversal {
 	checker: Checker;
 	visit: Visit;
-	report: Aggregation;
+	report: GenerationPath;
 	add: ReturnType<typeof producer>;
 }
 
@@ -100,12 +103,10 @@ function resolveArray(node: Node, ctx: Traversal) {
 }
 
 function trace(expression: Node, { checker, uses }: Context): Aggregation {
-	const report: Aggregation = {
-		location: location(expression),
+	const report: GenerationPath = {
 		types: [],
 		sources: [],
 		constructed: 0,
-		closed: false,
 	};
 	const visiting = new Set<Node>();
 	const context = {
@@ -150,9 +151,11 @@ function trace(expression: Node, { checker, uses }: Context): Aggregation {
 		return mode === "array" ? resolveArray(node, ctx) : resolveItem(node, ctx);
 	}
 
-	report.closed = visit(expression, "array");
+	if (!visit(expression, "array")) {
+		report.reason = "生成元を追跡できません。";
+	}
 
-	return report;
+	return { location: location(expression), paths: [report] };
 }
 
 function returned(node: Node) {

@@ -32,8 +32,8 @@ func (scan block) computed(record *ast.CompositeLit) bool {
 	return computed
 }
 
-func (scan block) trace(expr ast.Expr) facts.Aggregation {
-	result := facts.Aggregation{Sources: []string{}, Types: []string{}, Closed: false}
+func (scan block) trace(expr ast.Expr) facts.GenerationPath {
+	result := facts.GenerationPath{Sources: []string{}, Types: []string{}, Reason: "生成元を追跡できません。"}
 
 	switch item := ast.Unparen(expr).(type) {
 	case *ast.Ident:
@@ -46,7 +46,7 @@ func (scan block) trace(expr ast.Expr) facts.Aggregation {
 			return scan.combine(item.Elts)
 		}
 
-		result.Closed = true
+		result.Reason = ""
 
 		result.Types = []string{types.Unalias(typ).String()}
 		if scan.computed(item) {
@@ -59,7 +59,7 @@ func (scan block) trace(expr ast.Expr) facts.Aggregation {
 	return result
 }
 
-func (scan block) call(item *ast.CallExpr, result facts.Aggregation) facts.Aggregation {
+func (scan block) call(item *ast.CallExpr, result facts.GenerationPath) facts.GenerationPath {
 	name := facts.IdentifierOf(item.Fun)
 
 	builtin, ok := scan.file.TypesInfo.Uses[name].(*types.Builtin)
@@ -75,21 +75,24 @@ func (scan block) call(item *ast.CallExpr, result facts.Aggregation) facts.Aggre
 
 		result.Sources = []string{source}
 		result.Types = []string{types.Unalias(typ).String()}
-		result.Closed = true
+		result.Reason = ""
 	}
 
 	return result
 }
 
-func (scan block) combine(items []ast.Expr) facts.Aggregation {
-	result := facts.Aggregation{Sources: []string{}, Types: []string{}, Closed: true}
+func (scan block) combine(items []ast.Expr) facts.GenerationPath {
+	result := facts.GenerationPath{Sources: []string{}, Types: []string{}}
 
 	for _, item := range items {
 		part := scan.trace(item)
 		result.Sources = append(result.Sources, part.Sources...)
 		result.Types = append(result.Types, part.Types...)
 		result.Constructed += part.Constructed
-		result.Closed = result.Closed && part.Closed
+
+		if part.Reason != "" {
+			result.Reason = part.Reason
+		}
 	}
 
 	return result
