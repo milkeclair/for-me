@@ -27,8 +27,8 @@ func (decl definition) fingerprint(file facts.Source, item *ast.FuncDecl) string
 	}
 
 	for _, tuple := range []*types.Tuple{sig.Params(), sig.Results()} {
-		for v := range tuple.Variables() {
-			result.WriteString(v.Type().String() + ";")
+		for variable := range tuple.Variables() {
+			result.WriteString(variable.Type().String() + ";")
 		}
 
 		result.WriteString("|")

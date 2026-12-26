@@ -45,7 +45,6 @@ linters:
 
     - funlen
     - gocognit
-    - varnamelen
     - mnd
     - goconst
     - gocritic
@@ -93,12 +92,6 @@ linters:
       ignore-comments: false
     gocognit:
       min-complexity: 15
-    varnamelen:
-      max-distance: 5
-      ignore-names:
-        - t
-        - b
-        - f
     goconst:
       min-len: 3
       min-occurrences: 3

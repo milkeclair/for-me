@@ -9,7 +9,7 @@ private def vague (identifier : IdentifierInfo) : Bool :=
   let name := identifier.name
   let shortName := identifier.single && name.length == 1
 
-  vagueNames.contains name || (shortName && name != "x" && name != "y")
+  vagueNames.contains name || (shortName && name != "x" && name != "y" && name != "_")
 
 def vagueName : Rule :=
   ⟨"naming/vagueName", "役割を表す具体的な名前を付けてください。",

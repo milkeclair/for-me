@@ -61,6 +61,48 @@ func collectIdentifier(file facts.Source, item *ast.Ident) {
 	}
 
 	if name != "" {
-		file.AddFact(file.Location(item.Pos()), &facts.Identifier{Name: name})
+		file.AddFact(file.Location(item.Pos()), &facts.Identifier{Name: name, Single: singleLetter(symbol, file.IsTest())})
 	}
+}
+
+func singleLetter(symbol types.Object, isTest bool) bool {
+	switch binding := symbol.(type) {
+	case *types.Const:
+		return true
+	case *types.Var:
+		if binding.IsField() {
+			return false
+		}
+
+		if isTest && binding.Kind() == types.ParamVar {
+			return !testParameter(binding)
+		}
+
+		return true
+	}
+
+	return false
+}
+
+func testParameter(binding *types.Var) bool {
+	pointer, ok := types.Unalias(binding.Type()).(*types.Pointer)
+	if !ok {
+		return false
+	}
+
+	named, ok := types.Unalias(pointer.Elem()).(*types.Named)
+	if !ok || named.Obj().Pkg() == nil || named.Obj().Pkg().Path() != "testing" {
+		return false
+	}
+
+	switch named.Obj().Name() {
+	case "T":
+		return binding.Name() == "t"
+	case "B":
+		return binding.Name() == "b"
+	case "F":
+		return binding.Name() == "f"
+	}
+
+	return false
 }

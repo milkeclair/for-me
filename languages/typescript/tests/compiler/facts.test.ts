@@ -48,3 +48,12 @@ test("グループ指定がない場合も深い参照を検出する", () => {
 
 	expect(logs).toContain("modules/privateImport");
 });
+
+test("無名引数と型パラメータ、座標を除いて1文字変数を指摘する", () => {
+	const { logs } = project({
+		"main.ts":
+			"const pair=<T>(_:T,x:T,y:T)=>[x,y];const q=pair(0,1,2);console.log(q);",
+	});
+
+	expect(logs.match(/naming\/vagueName/g)).toHaveLength(1);
+});
