@@ -7,9 +7,7 @@ import (
 	"github.com/milkeclair/forme/languages/go/facts"
 )
 
-func (scan block) producer(call *ast.CallExpr) string {
-	name := facts.IdentifierOf(call.Fun)
-
+func (scan block) producer(name *ast.Ident) string {
 	object := scan.file.TypesInfo.Uses[name]
 	if alias := scan.aliases[object]; alias != "" {
 		return alias
@@ -19,13 +17,19 @@ func (scan block) producer(call *ast.CallExpr) string {
 }
 
 func (scan block) computed(record *ast.CompositeLit) bool {
-	for node := range ast.Preorder(record) {
-		if call, ok := node.(*ast.CallExpr); ok && scan.producer(call) != "" {
-			return true
+	computed := false
+	ast.Inspect(record, func(node ast.Node) bool {
+		switch item := node.(type) {
+		case *ast.FuncLit:
+			return false
+		case *ast.CallExpr:
+			computed = computed || scan.producer(facts.IdentifierOf(item.Fun)) != ""
 		}
-	}
 
-	return false
+		return !computed
+	})
+
+	return computed
 }
 
 func (scan block) trace(expr ast.Expr) facts.Aggregation {
@@ -63,7 +67,7 @@ func (scan block) call(item *ast.CallExpr, result facts.Aggregation) facts.Aggre
 		return scan.combine(item.Args)
 	}
 
-	if source := scan.producer(item); source != "" {
+	if source := scan.producer(facts.IdentifierOf(item.Fun)); source != "" {
 		typ := scan.file.TypesInfo.TypeOf(item)
 		if slice, array := typ.Underlying().(*types.Slice); array {
 			typ = slice.Elem()
