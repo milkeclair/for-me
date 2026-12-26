@@ -9,6 +9,7 @@ import type { FileIndex } from "../references/indexFile";
 import { location } from "../references/location";
 import { original } from "../references/original";
 import { unwrap } from "../references/unwrap";
+import { inventory } from "./inventory";
 import { runtimeFiles } from "./runtimeFiles";
 import { selectors } from "./selectors";
 import { sourceUnit } from "./sourceUnit";
@@ -134,7 +135,8 @@ function recordUsers(
 
 export function surface(graph: Pick<Graph, "modules" | "roots">): Surface {
 	const { roots } = graph;
-	const { sources, reachable } = runtimeFiles(graph);
+	const input = runtimeFiles(graph);
+	const { sources, reachable } = input;
 	const functions = new Map(
 		sources
 			.filter(([file]) => reachable.has(file))
@@ -170,6 +172,7 @@ export function surface(graph: Pick<Graph, "modules" | "roots">): Surface {
 	}
 
 	return {
+		inventory: inventory(input, roots),
 		files,
 		inactive,
 		functions: [...functions.values()],
