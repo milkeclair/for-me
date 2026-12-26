@@ -2,7 +2,7 @@ import type { BindingElement, Node } from "typescript/ast";
 import * as is from "typescript/ast/is";
 import type { FileIndex } from "./indexFile";
 
-function fieldName(field: BindingElement) {
+const fieldName = (field: BindingElement) => {
 	const key = field.propertyName ?? field.name;
 
 	return !field.dotDotDotToken &&
@@ -10,9 +10,12 @@ function fieldName(field: BindingElement) {
 		(is.isIdentifier(key) || is.isStringLiteral(key))
 		? key.text
 		: "*";
-}
+};
 
-function keys(node: Node, { checker }: Pick<FileIndex, "checker">): string[] {
+const keys = (
+	node: Node,
+	{ checker }: Pick<FileIndex, "checker">,
+): string[] => {
 	if (is.isStringLiteral(node) || is.isNumericLiteral(node)) {
 		return [node.text];
 	}
@@ -21,16 +24,16 @@ function keys(node: Node, { checker }: Pick<FileIndex, "checker">): string[] {
 	const keys = type.isUnionType() ? type.getTypes() : [type];
 
 	return keys.map((key) => (key.isStringLiteralType() ? key.value : "*"));
-}
+};
 
-export function members(
+export const members = (
 	index: Pick<FileIndex, "checker" | "uses">,
 	name: Node,
-) {
+) => {
 	const seen = new Set<Node>();
 	const result = new Set<string>();
 
-	function collect(reference: Node) {
+	const collect = (reference: Node) => {
 		const parent = reference.parent;
 
 		if (is.isPropertyAccessExpression(parent)) {
@@ -57,9 +60,9 @@ export function members(
 		} else {
 			result.add("*");
 		}
-	}
+	};
 
-	function binding(node: Node) {
+	const binding = (node: Node) => {
 		if (is.isIdentifier(node)) {
 			if (!seen.has(node)) {
 				seen.add(node);
@@ -72,9 +75,9 @@ export function members(
 		} else {
 			result.add("*");
 		}
-	}
+	};
 
 	binding(name);
 
 	return [...result];
-}
+};

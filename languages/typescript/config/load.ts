@@ -30,7 +30,7 @@ export interface Settings {
 	levels: Map<string, Level>;
 }
 
-export function load(): Settings {
+export const load = (): Settings => {
 	const { section, engines } = read();
 	const { project = "tsconfig.json", entries = [], rules = {} } = section;
 
@@ -65,4 +65,4 @@ export function load(): Settings {
 			separations: separations(["."], modules.separations).get(".") ?? [],
 		},
 	};
-}
+};

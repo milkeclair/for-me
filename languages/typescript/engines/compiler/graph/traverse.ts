@@ -1,9 +1,9 @@
 import type { Module } from "./build";
 
-export function traverse(
+export const traverse = (
 	modules: ReadonlyMap<string, Pick<Module, "edges" | "packages">>,
 	entries: Set<string>,
-) {
+) => {
 	const reachable = new Set(entries);
 	const references = new Map<string, Set<string>>();
 	const packages = new Set<string>();
@@ -32,4 +32,4 @@ export function traverse(
 	}
 
 	return { reachable, references, packages };
-}
+};

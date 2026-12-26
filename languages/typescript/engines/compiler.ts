@@ -15,14 +15,14 @@ export interface Rules {
 	deprecated: typeof deprecated;
 }
 
-export function compiler(
+export const compiler = (
 	settings: Omit<Settings, "engines">,
 	{
 		lint,
 		record,
 		rules,
 	}: { rules: Rules; lint: Finding[]; record?: (items: ReviewReport) => void },
-) {
+) => {
 	return analyze(settings.project, (program) => {
 		const issues = diagnostics([
 			...program.getConfigFileParsingDiagnostics(),
@@ -59,4 +59,4 @@ export function compiler(
 
 		return issues;
 	});
-}
+};

@@ -14,7 +14,7 @@ interface Context {
 	visit: Visit;
 }
 
-function returned(node: Node): Node[] | undefined {
+const returned = (node: Node): Node[] | undefined => {
 	if (is.isReturnStatement(node) && node.expression) {
 		return [node.expression];
 	}
@@ -26,9 +26,9 @@ function returned(node: Node): Node[] | undefined {
 	if (is.isBlock(node)) {
 		return callbackBody(node);
 	}
-}
+};
 
-function callbackBody(body: Node): Node[] | undefined {
+const callbackBody = (body: Node): Node[] | undefined => {
 	if (!is.isBlock(body)) {
 		return [body];
 	}
@@ -55,9 +55,9 @@ function callbackBody(body: Node): Node[] | undefined {
 
 		return last && [...values, ...last];
 	}
-}
+};
 
-function transform(call: CallExpression, ctx: Context) {
+const transform = (call: CallExpression, ctx: Context) => {
 	const callback = call.arguments[0];
 	const value = ctx.checker.getTypeAtLocation(call).getNumberIndexType();
 
@@ -99,9 +99,9 @@ function transform(call: CallExpression, ctx: Context) {
 			);
 		}),
 	);
-}
+};
 
-function reduce(call: CallExpression, ctx: Context) {
+const reduce = (call: CallExpression, ctx: Context) => {
 	const [callback, initial] = call.arguments;
 
 	if (
@@ -136,9 +136,9 @@ function reduce(call: CallExpression, ctx: Context) {
 		ctx.visit(initial, "array"),
 		...body.elements.slice(1).map((item) => ctx.visit(item, "item")),
 	]);
-}
+};
 
-export function methodCall(call: CallExpression, ctx: Context) {
+export const methodCall = (call: CallExpression, ctx: Context) => {
 	const method = call.expression;
 
 	if (!is.isPropertyAccessExpression(method)) {
@@ -184,4 +184,4 @@ export function methodCall(call: CallExpression, ctx: Context) {
 		default:
 			return unknown("未対応の配列操作です。");
 	}
-}
+};

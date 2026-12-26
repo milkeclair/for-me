@@ -13,7 +13,7 @@ interface Context {
 	visit: Visit;
 }
 
-function addition(use: Node, visit: Visit) {
+const addition = (use: Node, visit: Visit) => {
 	const access = use.parent;
 
 	if (!is.isPropertyAccessExpression(access) || access.expression !== use) {
@@ -33,15 +33,15 @@ function addition(use: Node, visit: Visit) {
 	if (access.name.text === "push") {
 		return sequence(call.arguments.map((item) => visit(item, "item")));
 	}
-}
+};
 
-function branches(block: Node, writes: Map<Node, Paths>): Paths {
+const branches = (block: Node, writes: Map<Node, Paths>): Paths => {
 	const relevant = (node: Node) =>
 		[...writes.keys()].some(
 			(use) => use.getStart() >= node.getStart() && use.end <= node.end,
 		);
 
-	function inspect(node: Node): Paths {
+	const inspect = (node: Node): Paths => {
 		if (!relevant(node)) {
 			return [empty()];
 		}
@@ -84,12 +84,12 @@ function branches(block: Node, writes: Map<Node, Paths>): Paths {
 			writes.get(node) ??
 			unknown("追加処理が別の関数または未対応の制御構造にあります。")
 		);
-	}
+	};
 
 	return inspect(block);
-}
+};
 
-function observed(use: Node, checker: FileIndex["checker"]) {
+const observed = (use: Node, checker: FileIndex["checker"]) => {
 	const access = use.parent;
 
 	if (is.isIfStatement(access) && access.expression === use) {
@@ -120,9 +120,9 @@ function observed(use: Node, checker: FileIndex["checker"]) {
 			)
 		);
 	}
-}
+};
 
-export function elements(decl: VariableDeclaration, ctx: Context): Paths {
+export const elements = (decl: VariableDeclaration, ctx: Context): Paths => {
 	const block = decl.parent.parent.parent;
 
 	if (!decl.initializer || !is.isIdentifier(decl.name)) {
@@ -153,4 +153,4 @@ export function elements(decl: VariableDeclaration, ctx: Context): Paths {
 	}
 
 	return writes.size ? sequence([initial, branches(block, writes)]) : initial;
-}
+};

@@ -2,10 +2,10 @@ import type { Node, VariableDeclaration } from "typescript/ast";
 import * as is from "typescript/ast/is";
 import type { Checker } from "typescript/sync";
 
-export function local(
+export const local = (
 	node: Node,
 	checker: Checker,
-): VariableDeclaration | undefined {
+): VariableDeclaration | undefined => {
 	if (!is.isIdentifier(node)) {
 		return;
 	}
@@ -27,4 +27,4 @@ export function local(
 	) {
 		return decl;
 	}
-}
+};

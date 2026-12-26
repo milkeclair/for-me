@@ -1,7 +1,7 @@
 import * as is from "typescript/ast/is";
 import type { Checker, Symbol as TsSymbol } from "typescript/sync";
 
-export function original(checker: Checker, symbol: TsSymbol | undefined) {
+export const original = (checker: Checker, symbol: TsSymbol | undefined) => {
 	if (!symbol || symbol.valueDeclaration) {
 		return symbol;
 	}
@@ -23,4 +23,4 @@ export function original(checker: Checker, symbol: TsSymbol | undefined) {
 	) {
 		return checker.getAliasedSymbol(symbol);
 	}
-}
+};

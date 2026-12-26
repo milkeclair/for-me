@@ -7,7 +7,7 @@ import { location } from "../../references/location";
 import { signature } from "./signature";
 import { wrapper } from "./wrapper";
 
-function implementation(node: SignatureDeclaration, index: FileIndex) {
+const implementation = (node: SignatureDeclaration, index: FileIndex) => {
 	const declaration =
 		is.isFunctionDeclaration(node) ||
 		is.isMethodDeclaration(node) ||
@@ -21,9 +21,9 @@ function implementation(node: SignatureDeclaration, index: FileIndex) {
 		wrapper: declaration && wrapper(node, index),
 		signature: statements ? signature(node, index) : "",
 	};
-}
+};
 
-export function calls(index: FileIndex) {
+export const calls = (index: FileIndex) => {
 	const external = new Set(callbacks(index));
 	const facts: Fact[] = [];
 
@@ -61,4 +61,4 @@ export function calls(index: FileIndex) {
 	}
 
 	return facts;
-}
+};

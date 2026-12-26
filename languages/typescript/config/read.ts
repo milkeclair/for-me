@@ -1,15 +1,15 @@
 import { sectionFor } from "../../../tooling/config/section";
 export type Engine = "biome" | "compiler";
 
-function validEngines(value: unknown): value is Engine[] {
+const validEngines = (value: unknown): value is Engine[] => {
 	return (
 		Array.isArray(value) &&
 		value.length > 0 &&
 		value.every((engine) => engine === "biome" || engine === "compiler")
 	);
-}
+};
 
-export function read() {
+export const read = () => {
 	const { config, section } = sectionFor("typescript");
 	const engines: unknown = section.engines;
 
@@ -20,4 +20,4 @@ export function read() {
 	}
 
 	return { config, section, engines };
-}
+};

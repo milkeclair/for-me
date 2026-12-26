@@ -1,9 +1,9 @@
 import type { Graph } from "../graph/inspect";
 
-export function runtimeFiles({
+export const runtimeFiles = ({
 	modules,
 	roots,
-}: Pick<Graph, "modules" | "roots">) {
+}: Pick<Graph, "modules" | "roots">) => {
 	// 未使用ファイル検査の到達集合は import type の先も含む。
 	const reachable = new Set(roots.production);
 
@@ -30,4 +30,4 @@ export function runtimeFiles({
 	);
 
 	return { sources, reachable, tests };
-}
+};

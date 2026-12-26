@@ -14,7 +14,7 @@ import { runtimeFiles } from "./runtimeFiles";
 import { selectors } from "./selectors";
 import { sourceUnit } from "./sourceUnit";
 
-function definition(symbol: TsSymbol) {
+const definition = (symbol: TsSymbol) => {
 	const declaration = symbol.valueDeclaration?.resolve();
 
 	if (!declaration) {
@@ -41,12 +41,12 @@ function definition(symbol: TsSymbol) {
 			return is.isVariableDeclaration(declaration) ? declaration.name : value;
 		}
 	}
-}
+};
 
-function published(
+const published = (
 	index: Pick<FileIndex, "checker" | "source">,
 	isEntry: boolean,
-) {
+) => {
 	const { checker, source } = index;
 	const module = checker.getSymbolOfSourceFile(source.fileName);
 	const functions = new Map<number, Operation>();
@@ -77,9 +77,9 @@ function published(
 	}
 
 	return functions;
-}
+};
 
-function recordUsers(
+const recordUsers = (
 	index: Pick<FileIndex, "checker" | "nodes">,
 	{
 		functions,
@@ -88,7 +88,7 @@ function recordUsers(
 		functions: Map<number, Operation>;
 		connect: ReturnType<typeof sourceUnit>["connect"];
 	},
-) {
+) => {
 	const { checker, nodes } = index;
 	const references = nodes.filter((node) => {
 		if (is.isStringLiteral(node)) {
@@ -131,12 +131,12 @@ function recordUsers(
 			}
 		}
 	}
-}
+};
 
-function collectTests(
+const collectTests = (
 	input: ReturnType<typeof runtimeFiles>,
 	roots: Graph["roots"],
-) {
+) => {
 	const result = inventory(input, roots);
 	const functions = new Map<number, Operation>();
 
@@ -150,9 +150,9 @@ function collectTests(
 	}
 
 	return result;
-}
+};
 
-export function surface(graph: Pick<Graph, "modules" | "roots">): Surface {
+export const surface = (graph: Pick<Graph, "modules" | "roots">): Surface => {
 	const { roots } = graph;
 	const input = runtimeFiles(graph);
 	const { sources, reachable } = input;
@@ -197,4 +197,4 @@ export function surface(graph: Pick<Graph, "modules" | "roots">): Surface {
 		functions: [...functions.values()],
 		selectors: groups,
 	};
-}
+};

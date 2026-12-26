@@ -4,19 +4,19 @@ import type { Checker, Type } from "typescript/sync";
 import { empty } from "./paths/empty";
 import type { Paths } from "./paths/sequence";
 
-function scope(node: Node): Node {
+const scope = (node: Node): Node => {
 	if (is.isFunctionLike(node) || is.isSourceFile(node)) {
 		return node;
 	}
 
 	return scope(node.parent);
-}
+};
 
 // 生成元だけが不明な場合に限り、返却式を含む関数全体を独立に調べる。
-function hasConstruction(
+const hasConstruction = (
 	node: Node,
 	context: { checker: Checker; element?: Type },
-): boolean {
+): boolean => {
 	const { checker, element } = context;
 
 	if (
@@ -32,12 +32,12 @@ function hasConstruction(
 			(child) => hasConstruction(child, context) || undefined,
 		) ?? false
 	);
-}
+};
 
-export function unresolved(
+export const unresolved = (
 	reason: string,
 	origin: { node: Node; checker: Checker },
-): Paths {
+): Paths => {
 	const { node, checker } = origin;
 	const expression =
 		is.isCallExpression(node.parent) && node.parent.expression === node
@@ -61,4 +61,4 @@ export function unresolved(
 			known: { construction: true, sources: false, types: false },
 		},
 	];
-}
+};

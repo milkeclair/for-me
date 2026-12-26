@@ -3,7 +3,7 @@ import type { Fact } from "../../../../../tooling/policies/subject";
 import type { FileIndex } from "../references/indexFile";
 import { location } from "../references/location";
 
-export function identifiers({ nodes }: Pick<FileIndex, "nodes">) {
+export const identifiers = ({ nodes }: Pick<FileIndex, "nodes">) => {
 	return nodes.filter(is.isIdentifier).flatMap<Fact>((node) => {
 		const { parent, text } = node;
 
@@ -50,4 +50,4 @@ export function identifiers({ nodes }: Pick<FileIndex, "nodes">) {
 			},
 		];
 	});
-}
+};

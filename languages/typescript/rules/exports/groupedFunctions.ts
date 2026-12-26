@@ -4,7 +4,7 @@ import type { Graph } from "../../engines/compiler/graph/inspect";
 import { location } from "../../engines/compiler/references/location";
 import { objects } from "../../engines/compiler/references/objects";
 
-function required(contract: Type | undefined, key: string) {
+const required = (contract: Type | undefined, key: string) => {
 	const field = contract?.getProperty(key);
 
 	return field?.declarations.some(
@@ -12,9 +12,9 @@ function required(contract: Type | undefined, key: string) {
 			String(item.path).includes("/node_modules/") ||
 			/\.d\.[cm]?ts$/.test(String(item.path)),
 	);
-}
+};
 
-function methods(checker: Checker, node: ObjectLiteralExpression) {
+const methods = (checker: Checker, node: ObjectLiteralExpression) => {
 	const contract = checker.getContextualType(node);
 	const fields = checker.getTypeAtLocation(node).getProperties();
 
@@ -25,9 +25,9 @@ function methods(checker: Checker, node: ObjectLiteralExpression) {
 				checker.getTypeOfSymbol(field).getCallSignatures().length,
 		)
 		.map((field) => field.name);
-}
+};
 
-function consumers(graph: Pick<Graph, "production" | "modules">) {
+const consumers = (graph: Pick<Graph, "production" | "modules">) => {
 	const all = new Map<string, Map<string, Set<string>>>();
 
 	for (const file of graph.production.reachable) {
@@ -39,9 +39,9 @@ function consumers(graph: Pick<Graph, "production" | "modules">) {
 	}
 
 	return all;
-}
+};
 
-function separate({
+const separate = ({
 	names,
 	key,
 	users,
@@ -49,7 +49,7 @@ function separate({
 	names: string[];
 	key: string;
 	users: Set<string>[];
-}) {
+}) => {
 	const fields = names.map((name) => `${key}.${name}`);
 	const sets = users.map((used) => fields.filter((field) => used.has(field)));
 	const active = new Set(sets.flat());
@@ -59,11 +59,11 @@ function separate({
 		sets.filter((set) => set.length > 0).length > 1 &&
 		sets.some((set) => set.length > 0 && set.length < active.size)
 	);
-}
+};
 
-export function groupedFunctions(
+export const groupedFunctions = (
 	graph: Pick<Graph, "modules" | "production" | "roots">,
-) {
+) => {
 	const imports = consumers(graph);
 
 	return [...graph.modules].flatMap(([file, { index, isGenerated }]) => {
@@ -89,4 +89,4 @@ export function groupedFunctions(
 			];
 		});
 	});
-}
+};

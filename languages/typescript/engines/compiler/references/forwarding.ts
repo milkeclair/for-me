@@ -6,7 +6,7 @@ import { functions } from "./functions";
 import type { FileIndex } from "./indexFile";
 import { location } from "./location";
 
-function destination(reference: Node) {
+const destination = (reference: Node) => {
 	const parent = reference.parent;
 
 	if (is.isCallExpression(parent)) {
@@ -26,9 +26,9 @@ function destination(reference: Node) {
 			return { call, slot: attribute.name.getText() };
 		}
 	}
-}
+};
 
-function targets(index: FileIndex, name: Identifier) {
+const targets = (index: FileIndex, name: Identifier) => {
 	const refs = index.uses(name);
 
 	if (!refs.length || refs.some((item) => !destination(item))) {
@@ -56,9 +56,9 @@ function targets(index: FileIndex, name: Identifier) {
 			? [{ target: `${location(declaration)}#${target.slot}`, properties }]
 			: [];
 	});
-}
+};
 
-function bindings(param: ParameterDeclaration, position: number) {
+const bindings = (param: ParameterDeclaration, position: number) => {
 	const { name } = param;
 
 	if (is.isIdentifier(name)) {
@@ -78,9 +78,9 @@ function bindings(param: ParameterDeclaration, position: number) {
 
 		return slot === "children" ? [] : [{ name: field.name, slot }];
 	});
-}
+};
 
-export function forwarding(index: FileIndex) {
+export const forwarding = (index: FileIndex) => {
 	const edges: Fact[] = [];
 
 	for (const fn of functions(index)) {
@@ -109,4 +109,4 @@ export function forwarding(index: FileIndex) {
 	}
 
 	return edges;
-}
+};

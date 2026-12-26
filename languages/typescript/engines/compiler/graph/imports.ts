@@ -10,19 +10,19 @@ interface Link {
 	typeOnly: boolean;
 }
 
-function names(
+const names = (
 	index: Pick<FileIndex, "checker" | "uses">,
 	clause?: ImportClause,
-) {
+) => {
 	const result: string[] = [];
 
-	function add(key: string, name: NonNullable<ImportClause["name"]>) {
+	const add = (key: string, name: NonNullable<ImportClause["name"]>) => {
 		result.push(key);
 
 		for (const field of members(index, name)) {
 			result.push(`${key}.${field}`);
 		}
-	}
+	};
 
 	if (clause?.name) {
 		add("default", clause.name);
@@ -39,12 +39,12 @@ function names(
 	}
 
 	return result;
-}
+};
 
-function reference(
+const reference = (
 	node: Node,
 	index: Pick<FileIndex, "checker" | "uses">,
-): Link | undefined {
+): Link | undefined => {
 	if (
 		is.isImportDeclaration(node) &&
 		is.isStringLiteral(node.moduleSpecifier)
@@ -94,9 +94,9 @@ function reference(
 	) {
 		return { source: node.expression, names: ["*"], typeOnly: false };
 	}
-}
+};
 
-function common(node: Node): Link | undefined {
+const common = (node: Node): Link | undefined => {
 	if (
 		!is.isCallExpression(node) ||
 		!is.isIdentifier(node.expression) ||
@@ -110,9 +110,9 @@ function common(node: Node): Link | undefined {
 	if (source && is.isStringLiteral(source)) {
 		return { source, names: ["*"], typeOnly: false };
 	}
-}
+};
 
-export function imports(index: FileIndex) {
+export const imports = (index: FileIndex) => {
 	const links: Link[] = [];
 
 	for (const node of index.nodes) {
@@ -124,4 +124,4 @@ export function imports(index: FileIndex) {
 	}
 
 	return links;
-}
+};

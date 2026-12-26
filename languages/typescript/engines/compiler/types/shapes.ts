@@ -8,7 +8,7 @@ import type { FileIndex } from "../references/indexFile";
 type Definition = InterfaceDeclaration | TypeAliasDeclaration;
 const minimum = 3;
 
-function properties(index: Pick<FileIndex, "checker">, node: Definition) {
+const properties = (index: Pick<FileIndex, "checker">, node: Definition) => {
 	const members = is.isInterfaceDeclaration(node) ? node.members : undefined;
 	const fields =
 		is.isTypeAliasDeclaration(node) && is.isTypeLiteralNode(node.type)
@@ -49,9 +49,9 @@ function properties(index: Pick<FileIndex, "checker">, node: Definition) {
 	}
 
 	return result;
-}
+};
 
-function internal(node: Definition) {
+const internal = (node: Definition) => {
 	if (node.modifiers?.some((item) => item.getText() === "export")) {
 		return false;
 	}
@@ -61,9 +61,9 @@ function internal(node: Definition) {
 			(param) => param.constraint || param.defaultType,
 		) && !(is.isInterfaceDeclaration(node) && node.heritageClauses)
 	);
-}
+};
 
-function collect(index: FileIndex) {
+const collect = (index: FileIndex) => {
 	const groups = new Map<string, Definition[]>();
 
 	return index.source.statements.flatMap((node) => {
@@ -90,11 +90,11 @@ function collect(index: FileIndex) {
 
 		return [{ node, fields, duplicates }];
 	});
-}
+};
 
 const cache = new WeakMap<FileIndex, ReturnType<typeof collect>>();
 
-export function shapes(index: FileIndex) {
+export const shapes = (index: FileIndex) => {
 	const saved = cache.get(index);
 
 	if (saved) {
@@ -105,4 +105,4 @@ export function shapes(index: FileIndex) {
 	cache.set(index, entries);
 
 	return entries;
-}
+};

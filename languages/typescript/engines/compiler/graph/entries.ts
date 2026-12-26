@@ -2,7 +2,7 @@ import { matchesGlob } from "node:path";
 import type { Settings } from "../../../config/load";
 import { manifest } from "./manifest";
 
-function paths(value: unknown): string[] {
+const paths = (value: unknown): string[] => {
 	if (typeof value === "string") {
 		return [value.replace(/^\.\//, "")];
 	}
@@ -10,15 +10,18 @@ function paths(value: unknown): string[] {
 	return value && typeof value === "object"
 		? Object.values(value).flatMap(paths)
 		: [];
-}
+};
 
-function matches(patterns: unknown) {
+const matches = (patterns: unknown) => {
 	const globs = paths(patterns);
 
 	return (file: string) => globs.some((pattern) => matchesGlob(file, pattern));
-}
+};
 
-export function entries(files: Iterable<string>, settings: Settings["roots"]) {
+export const entries = (
+	files: Iterable<string>,
+	settings: Settings["roots"],
+) => {
 	const pkg = manifest();
 	const published = matches([pkg.exports, settings.publicEntries]);
 	const visible = matches(settings.moduleExports);
@@ -58,4 +61,4 @@ export function entries(files: Iterable<string>, settings: Settings["roots"]) {
 	}
 
 	return roots;
-}
+};

@@ -4,7 +4,7 @@ import * as is from "typescript/ast/is";
 import type { Checker } from "typescript/sync";
 import { original } from "../../references/original";
 
-function declaration(node: Node, checker: Checker): Node | undefined {
+const declaration = (node: Node, checker: Checker): Node | undefined => {
 	const symbol = checker.getSymbolAtLocation(node);
 	const value = symbol?.valueDeclaration?.resolve();
 
@@ -13,12 +13,12 @@ function declaration(node: Node, checker: Checker): Node | undefined {
 	}
 
 	return value;
-}
+};
 
-function binding(
+const binding = (
 	node: Node,
 	{ block, checker }: { block: Block; checker: Checker },
-) {
+) => {
 	if (!is.isIdentifier(node)) {
 		return;
 	}
@@ -35,9 +35,9 @@ function binding(
 	) {
 		return { value: decl.initializer, statement: decl.parent.parent };
 	}
-}
+};
 
-function callSite(node: Node, checker: Checker) {
+const callSite = (node: Node, checker: Checker) => {
 	const symbol = original(checker, checker.getSymbolAtLocation(node));
 	const path = symbol?.valueDeclaration?.path;
 
@@ -54,19 +54,19 @@ function callSite(node: Node, checker: Checker) {
 	)
 		? "helper"
 		: "product";
-}
+};
 
 // 標準メソッドによる結果の変換をたどり、実行元の文を重複なく集める。
-export function action(
+export const action = (
 	inputs: readonly Node[],
 	{ block, checker }: { block: Block; checker: Checker },
-) {
+) => {
 	const inline = new Set<Node>();
 	const products = new Set<Statement>();
 	const helpers = new Set<Statement>();
 	const visited = new Set<Node>();
 
-	function record(node: Node, owner?: Statement) {
+	const record = (node: Node, owner?: Statement) => {
 		const kind = callSite(node, checker);
 
 		if (kind && !owner) {
@@ -80,9 +80,9 @@ export function action(
 		if (owner && kind === "helper") {
 			helpers.add(owner);
 		}
-	}
+	};
 
-	function trace(node: Node, owner?: Statement) {
+	const trace = (node: Node, owner?: Statement) => {
 		if (visited.has(node) || is.isFunctionLike(node)) {
 			return;
 		}
@@ -100,7 +100,7 @@ export function action(
 		}
 
 		node.forEachChild((child) => trace(child, owner));
-	}
+	};
 
 	for (const input of inputs) {
 		trace(input);
@@ -109,4 +109,4 @@ export function action(
 	const choices = products.size ? products : helpers;
 
 	return { choices: [...choices], inline: inline.size > 0 };
-}
+};

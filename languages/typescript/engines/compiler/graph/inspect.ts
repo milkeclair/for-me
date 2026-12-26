@@ -4,10 +4,10 @@ import { build } from "./build";
 import { entries } from "./entries";
 import { traverse } from "./traverse";
 
-export function inspect(
+export const inspect = (
 	program: Program,
 	settings: Pick<Settings, "roots" | "modules">,
-) {
+) => {
 	const modules = build(program, settings.roots.generated);
 	const roots = entries(modules.keys(), settings.roots);
 
@@ -20,6 +20,6 @@ export function inspect(
 		production: traverse(modules, roots.production),
 		tests: traverse(modules, roots.tests),
 	};
-}
+};
 
 export type Graph = ReturnType<typeof inspect>;

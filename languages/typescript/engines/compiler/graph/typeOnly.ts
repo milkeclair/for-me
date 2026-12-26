@@ -1,7 +1,7 @@
 import type { Node } from "typescript/ast";
 import * as is from "typescript/ast/is";
 
-export function typeOnly(node: Node): boolean {
+export const typeOnly = (node: Node): boolean => {
 	if (is.isImportDeclaration(node)) {
 		const clause = node.importClause;
 		const bindings = clause?.namedBindings;
@@ -30,4 +30,4 @@ export function typeOnly(node: Node): boolean {
 	}
 
 	return is.isTypeAliasDeclaration(node) || is.isInterfaceDeclaration(node);
-}
+};

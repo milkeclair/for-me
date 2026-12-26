@@ -18,7 +18,7 @@ import { unresolved } from "./unresolved";
 
 type Context = Pick<FileIndex, "checker" | "uses">;
 
-function excluded(type: Type, checker: Checker): boolean {
+const excluded = (type: Type, checker: Checker): boolean => {
 	if (type.isUnionType()) {
 		return type.getTypes().every((part) => excluded(part, checker));
 	}
@@ -37,16 +37,16 @@ function excluded(type: Type, checker: Checker): boolean {
 			checker.getBigIntType(),
 		].some((base) => checker.isTypeAssignableTo(type, base))
 	);
-}
+};
 
-function callPaths(
+const callPaths = (
 	node: CallExpression,
 	{
 		checker,
 		visit,
 		mode,
 	}: { checker: Checker; visit: Visit; mode: Parameters<Visit>[1] },
-) {
+) => {
 	const type = checker.getTypeAtLocation(node);
 
 	return (
@@ -56,9 +56,9 @@ function callPaths(
 			value: mode === "array" ? type.getNumberIndexType() : type,
 		})
 	);
-}
+};
 
-function branches(node: Node) {
+const branches = (node: Node) => {
 	if (is.isConditionalExpression(node)) {
 		return [node.whenTrue, node.whenFalse];
 	}
@@ -66,16 +66,12 @@ function branches(node: Node) {
 	if (is.isBinaryExpression(node) && node.operatorToken.getText() === "??") {
 		return [node.left, node.right];
 	}
-}
+};
 
-function trace(expression: Node, { checker, uses }: Context): Paths {
+const trace = (expression: Node, { checker, uses }: Context): Paths => {
 	const visiting = new Set<Node>();
-	const context = { checker, uses, end: expression.getStart(), visit };
-	const visitArray = (node: Node) => visit(node, "array");
 
-	const visitItem = (node: Node) => visit(node, "item");
-
-	function visit(input: Node, mode: Parameters<Visit>[1]): Paths {
+	const visit = (input: Node, mode: Parameters<Visit>[1]): Paths => {
 		const node = unwrap(input);
 
 		if (visiting.has(node)) {
@@ -87,9 +83,14 @@ function trace(expression: Node, { checker, uses }: Context): Paths {
 		visiting.delete(node);
 
 		return result;
-	}
+	};
 
-	function walk(node: Node, mode: Parameters<Visit>[1]): Paths {
+	const context = { checker, uses, end: expression.getStart(), visit };
+	const visitArray = (node: Node) => visit(node, "array");
+
+	const visitItem = (node: Node) => visit(node, "item");
+
+	const walk = (node: Node, mode: Parameters<Visit>[1]): Paths => {
 		const choices = branches(node);
 
 		if (choices) {
@@ -121,12 +122,12 @@ function trace(expression: Node, { checker, uses }: Context): Paths {
 		}
 
 		return existing(node, checker);
-	}
+	};
 
 	return visitArray(expression);
-}
+};
 
-function existing(node: Node, checker: Checker) {
+const existing = (node: Node, checker: Checker) => {
 	if (
 		is.isPropertyAccessExpression(node) ||
 		is.isElementAccessExpression(node)
@@ -139,9 +140,9 @@ function existing(node: Node, checker: Checker) {
 	}
 
 	return unknown("配列の更新元を特定できません。");
-}
+};
 
-function returned(node: Node) {
+const returned = (node: Node) => {
 	if (is.isReturnStatement(node)) {
 		return node.expression;
 	}
@@ -149,11 +150,11 @@ function returned(node: Node) {
 	if (is.isArrowFunction(node)) {
 		return node.body;
 	}
-}
+};
 
-export function aggregations(
+export const aggregations = (
 	index: Pick<FileIndex, "nodes" | "checker" | "uses">,
-) {
+) => {
 	const results: Aggregation[] = [];
 	const { checker } = index;
 
@@ -189,4 +190,4 @@ export function aggregations(
 	}
 
 	return results;
-}
+};

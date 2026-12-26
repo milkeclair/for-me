@@ -10,10 +10,10 @@ export interface Marker {
 	confirmed: boolean;
 }
 
-export function boundary(
+export const boundary = (
 	current: Statement,
 	context: { previous?: Statement; before: Phase; marker: Marker },
-): Fact {
+): Fact => {
 	const { previous, before, marker } = context;
 	const source = current.getSourceFile();
 	const gap = previous
@@ -41,4 +41,4 @@ export function boundary(
 			missing,
 		},
 	};
-}
+};

@@ -7,11 +7,14 @@ import { empty } from "./empty";
 export type Paths = GenerationPath[];
 export type Visit = (node: Node, mode: "array" | "item") => Paths;
 
-function inspected(path: Pick<GenerationPath, "known" | "reason">) {
+const inspected = (path: Pick<GenerationPath, "known" | "reason">) => {
 	return path.known?.construction ?? !path.reason;
-}
+};
 
-function combine(left: GenerationPath, right: GenerationPath): GenerationPath {
+const combine = (
+	left: GenerationPath,
+	right: GenerationPath,
+): GenerationPath => {
 	const reason = left.reason ?? right.reason;
 	const construction = inspected(left) && inspected(right);
 
@@ -22,14 +25,14 @@ function combine(left: GenerationPath, right: GenerationPath): GenerationPath {
 		constructed: left.constructed + right.constructed,
 		reason,
 	};
-}
+};
 
-function product(previous: Paths, current: Paths) {
+const product = (previous: Paths, current: Paths) => {
 	return alternatives(
 		previous.flatMap((left) => current.map((right) => combine(left, right))),
 	);
-}
+};
 
-export function sequence(steps: Paths[]): Paths {
+export const sequence = (steps: Paths[]): Paths => {
 	return steps.reduce<Paths>(product, [empty()]);
-}
+};

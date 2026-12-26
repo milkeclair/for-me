@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { temporary } from "../../../../tooling/runtime/temporary";
 
-export function configure<T>(outputs: string[], run: (args: string[]) => T) {
+export const configure = <T>(outputs: string[], run: (args: string[]) => T) => {
 	if (!outputs.length) {
 		return run([]);
 	}
@@ -26,4 +26,4 @@ export function configure<T>(outputs: string[], run: (args: string[]) => T) {
 		{ file: "config.json", directory: process.cwd(), content },
 		(path) => run([`--config-path=${path}`]),
 	);
-}
+};

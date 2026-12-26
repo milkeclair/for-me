@@ -5,7 +5,7 @@ import type { FileIndex } from "../references/indexFile";
 import { original } from "../references/original";
 import { unwrap } from "../references/unwrap";
 
-function alternatives(node: SwitchStatement) {
+const alternatives = (node: SwitchStatement) => {
 	const results: Node[] = [];
 
 	for (const clause of node.caseBlock.clauses) {
@@ -28,9 +28,9 @@ function alternatives(node: SwitchStatement) {
 	}
 
 	return results;
-}
+};
 
-function indexedCall(node: Node) {
+const indexedCall = (node: Node) => {
 	const access = node.parent;
 
 	if (is.isTypeQueryNode(access)) {
@@ -43,12 +43,12 @@ function indexedCall(node: Node) {
 		is.isCallExpression(access.parent) &&
 		access.parent.expression === access
 	);
-}
+};
 
-function tableValues(
+const tableValues = (
 	node: Node | undefined,
 	index: Pick<FileIndex, "uses" | "source">,
-): readonly Node[] {
+): readonly Node[] => {
 	if (
 		!node ||
 		!is.isVariableDeclaration(node) ||
@@ -69,26 +69,26 @@ function tableValues(
 	const value = unwrap(node.initializer);
 
 	return is.isObjectLiteralExpression(value) ? value.properties : [];
-}
+};
 
-function choicesFor(index: Pick<FileIndex, "checker" | "uses" | "source">) {
+const choicesFor = (index: Pick<FileIndex, "checker" | "uses" | "source">) => {
 	const { checker } = index;
 
-	function symbol(node: Node) {
+	const symbol = (node: Node) => {
 		const binding = is.isShorthandPropertyAssignment(node)
 			? checker.getShorthandAssignmentValueSymbol(node)
 			: checker.getSymbolAtLocation(node);
 
 		return original(checker, binding);
-	}
+	};
 
-	function isParameter(node: Node) {
+	const isParameter = (node: Node) => {
 		const declaration = symbol(node)?.valueDeclaration?.resolve();
 
 		return declaration && is.isParameterDeclaration(declaration);
-	}
+	};
 
-	function choices(node: Node): readonly Node[] {
+	const choices = (node: Node): readonly Node[] => {
 		if (is.isSwitchStatement(node) && isParameter(node.expression)) {
 			return alternatives(node);
 		}
@@ -109,15 +109,15 @@ function choicesFor(index: Pick<FileIndex, "checker" | "uses" | "source">) {
 		const table = symbol(access.expression)?.valueDeclaration?.resolve();
 
 		return tableValues(table, index);
-	}
+	};
 
 	return { symbol, choices };
-}
+};
 
-export function selectors(
+export const selectors = (
 	index: Pick<FileIndex, "checker" | "nodes" | "uses" | "source">,
 	functions: Map<number, Operation>,
-) {
+) => {
 	const { symbol, choices } = choicesFor(index);
 	const groups: string[][] = [];
 
@@ -146,4 +146,4 @@ export function selectors(
 	}
 
 	return groups;
-}
+};

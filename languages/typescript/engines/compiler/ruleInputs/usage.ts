@@ -9,7 +9,7 @@ import { location } from "../references/location";
 import { members } from "../references/members";
 import { localFields } from "../types/localFields";
 
-function inspect(index: FileIndex, node: Node): Fact[] {
+const inspect = (index: FileIndex, node: Node): Fact[] => {
 	const type = index.checker.getTypeAtLocation(node).getNonNullableType();
 	const fields = localFields(type, index.outputs);
 
@@ -35,9 +35,9 @@ function inspect(index: FileIndex, node: Node): Fact[] {
 			},
 		},
 	];
-}
+};
 
-function input(index: FileIndex, name: Node) {
+const input = (index: FileIndex, name: Node) => {
 	if (!is.isObjectBindingPattern(name)) {
 		return inspect(index, name);
 	}
@@ -47,9 +47,9 @@ function input(index: FileIndex, name: Node) {
 	);
 
 	return [...inspect(index, name), ...nested];
-}
+};
 
-export function usage(graph: Pick<Graph, "modules">) {
+export const usage = (graph: Pick<Graph, "modules">) => {
 	return authored(graph).flatMap((index) => {
 		const params = functions(index).flatMap((fn) => fn.parameters);
 
@@ -57,4 +57,4 @@ export function usage(graph: Pick<Graph, "modules">) {
 			param.type ? input(index, param.name) : [],
 		);
 	});
-}
+};

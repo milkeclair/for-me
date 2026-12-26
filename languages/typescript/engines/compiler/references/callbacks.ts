@@ -3,7 +3,7 @@ import { functions } from "./functions";
 import type { FileIndex } from "./indexFile";
 import { location } from "./location";
 
-export function callbacks(index: FileIndex) {
+export const callbacks = (index: FileIndex) => {
 	const positions: string[] = [];
 	const { checker } = index;
 
@@ -28,4 +28,4 @@ export function callbacks(index: FileIndex) {
 	}
 
 	return positions;
-}
+};

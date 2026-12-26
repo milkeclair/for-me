@@ -5,7 +5,7 @@ import type { Module } from "../../graph/build";
 import type { Graph } from "../../graph/inspect";
 import { lines } from "./lines";
 
-function small(item: Pick<Module, "index">) {
+const small = (item: Pick<Module, "index">) => {
 	const { source, nodes } = item.index;
 
 	if (source.statements.length !== 1) {
@@ -30,9 +30,9 @@ function small(item: Pick<Module, "index">) {
 		!nodes.some((node) => is.isCallExpression(node) || is.isNewExpression(node))
 		? declaration.body.statements.length
 		: undefined;
-}
+};
 
-function users(graph: Pick<Graph, "modules" | "production">) {
+const users = (graph: Pick<Graph, "modules" | "production">) => {
 	const result = new Map<string, Set<string>>();
 
 	for (const file of graph.production.reachable) {
@@ -44,9 +44,9 @@ function users(graph: Pick<Graph, "modules" | "production">) {
 	}
 
 	return result;
-}
+};
 
-export function helpers(graph: Graph) {
+export const helpers = (graph: Graph) => {
 	return [...users(graph)].flatMap<Fact>(([file, consumers]) => {
 		if (
 			graph.modules.get(file)?.isGenerated ||
@@ -94,4 +94,4 @@ export function helpers(graph: Graph) {
 			},
 		];
 	});
-}
+};

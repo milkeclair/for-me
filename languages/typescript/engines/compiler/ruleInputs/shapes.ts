@@ -15,7 +15,7 @@ interface Subject {
 	kind: "model" | "input" | "output";
 }
 
-function inspect({ node, type, kind }: Subject, outputs: string[]): Fact[] {
+const inspect = ({ node, type, kind }: Subject, outputs: string[]): Fact[] => {
 	if (type.isUnionType()) {
 		return type
 			.getTypes()
@@ -33,9 +33,9 @@ function inspect({ node, type, kind }: Subject, outputs: string[]): Fact[] {
 			},
 		},
 	];
-}
+};
 
-function checkFile(index: FileIndex) {
+const checkFile = (index: FileIndex) => {
 	const findings: Fact[] = [];
 	const { checker } = index;
 
@@ -81,8 +81,8 @@ function checkFile(index: FileIndex) {
 	}
 
 	return findings;
-}
+};
 
-export function shapes(graph: Pick<Graph, "modules">) {
+export const shapes = (graph: Pick<Graph, "modules">) => {
 	return authored(graph).flatMap(checkFile);
-}
+};
