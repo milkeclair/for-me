@@ -1,5 +1,5 @@
 import functions
-import syntaxChecks
+import source.syntaxChecks
 
 open Lean Meta
 

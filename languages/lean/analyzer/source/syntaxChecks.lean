@@ -1,5 +1,5 @@
-import proofs
-import spacing
+import source.proofs
+import source.spacing
 
 open Lean Meta
 
