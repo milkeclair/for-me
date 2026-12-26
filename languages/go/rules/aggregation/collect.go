@@ -91,7 +91,7 @@ func (scan block) assign(item *ast.AssignStmt) {
 		scan.invalidate(source)
 		scan.locals[object] = result
 	} else if name := facts.IdentifierOf(source); name != nil {
-		scan.aliases[object] = scan.functions[scan.file.TypesInfo.Uses[name]]
+		scan.aliases[object] = scan.producer(name)
 	} else {
 		delete(scan.aliases, object)
 		scan.invalidate(item)

@@ -36,10 +36,11 @@ func ${name}() []Item { return []Item{{Color:light.${name}},{Color:dark.${name}}
 		write(
 			"main.go",
 			`package main
-type Item struct {Color string}
+type Item struct {Color string; Later func() string}
 func color() string{return "red"}
 func list() []Item{
- first:=Button
+ original:=Button
+ first:=original
  items:=append(first(),Dialog()...)
  return append(items,Item{Color:color()})
 }
@@ -48,7 +49,11 @@ func alias() []Item{
  items:=append(first(),Button()...)
  return append(items,Item{Color:color()})
 }
-func main(){list();alias()}
+func deferred() []Item{
+ items:=append(Button(),Dialog()...)
+ return append(items,Item{Later:func() string{return color()}})
+}
+func main(){list();alias();deferred()}
 `,
 		);
 		const result = Bun.spawnSync(
