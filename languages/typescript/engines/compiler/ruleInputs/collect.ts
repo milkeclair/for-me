@@ -9,6 +9,7 @@ import { identifiers } from "./identifiers";
 import { imports } from "./imports";
 import { shapes } from "./shapes";
 import { spacing } from "./spacing";
+import { phases } from "./testPhases/phases";
 import { usage } from "./usage";
 
 export function collect(graph: Graph) {
@@ -20,6 +21,7 @@ export function collect(graph: Graph) {
 			...identifiers(index),
 			...calls(index),
 			...spacing(index),
+			...phases(index),
 			...forwarding(index),
 		]),
 		...helpers(graph),
