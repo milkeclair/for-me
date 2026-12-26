@@ -137,6 +137,7 @@ func main(){ reserve(context.Background(),ticket(reservation{}),true) }
 		"functions/returnCount":  1,
 		"comments/noSuppression": 1,
 	}
+
 	if !maps.Equal(counts, expected) {
 		t.Fatal(report.Findings)
 	}
