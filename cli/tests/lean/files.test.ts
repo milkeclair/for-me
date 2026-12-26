@@ -31,6 +31,12 @@ end ${name}
 				`import Demo.Full
 import Demo.Part
 
+private def first (x : Nat) := x + 1
+private def second (x : Nat) := x + 2
+def left (x : Nat) := first x
+def right (x : Nat) := second x
+def localSteps := [left, right]
+
 def load (x : Nat) := Full.read x x
 def store (x : Nat) := Full.save x
 def deferred (x : Nat) := Part.read x
