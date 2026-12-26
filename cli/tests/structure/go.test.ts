@@ -3,6 +3,35 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
+const partial = `package main
+func existing(input Item) []Item{
+ return []Item{input}
+}
+func unresolved(input Item) []Item{
+ return []Item{input,{Color:color()}}
+}
+`;
+
+function verify(result: string) {
+	const { diagnostics, coverage } = JSON.parse(result);
+	const names = diagnostics.map(({ rule }: { rule: string }) => rule);
+	expect(
+		names.filter((rule: string) => rule === "functions/mixedAggregation"),
+	).toHaveLength(2);
+	expect(names).toContain("modules/scatteredUse");
+
+	const summary = coverage.find(
+		(item: { rule: string }) => item.rule === "functions/mixedAggregation",
+	);
+	const outcomes = summary.outcomes.filter((item: { location: string }) =>
+		item.location.startsWith("partial.go:"),
+	);
+	expect(outcomes.map((item: { status: string }) => item.status)).toEqual([
+		"valid",
+		"unknown",
+	]);
+}
+
 test("Go の別名と append を解決し、独立した組の構造体フィールドを照合する", () => {
 	const cwd = mkdtempSync(join(tmpdir(), "forme-go-structure-"));
 	const write = (path: string, text: string) =>
@@ -67,19 +96,15 @@ func choose(flag bool) []Item{
  if flag {items=append(items,Button()...)}else{items=append(items,Dialog()...)}
  return append(items,Item{Color:color()})
 }
-func main(){list();alias();deferred();loop(nil);choose(true)}
+func main(){existing(Item{});unresolved(Item{});list();alias();deferred();loop(nil);choose(true)}
 `,
 		);
+		write("partial.go", partial);
 		const result = Bun.spawnSync(
 			["node", resolve("dist/forme.js"), "check", "go/analyzer", "--json"],
 			{ cwd },
 		);
-		const { diagnostics } = JSON.parse(result.stdout.toString());
-		const names = diagnostics.map(({ rule }: { rule: string }) => rule);
-		expect(
-			names.filter((rule: string) => rule === "functions/mixedAggregation"),
-		).toHaveLength(2);
-		expect(names).toContain("modules/scatteredUse");
+		verify(result.stdout.toString());
 	} finally {
 		rmSync(cwd, { recursive: true, force: true });
 	}
