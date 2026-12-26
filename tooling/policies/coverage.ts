@@ -40,7 +40,10 @@ export function coverage(
 		inventory.files.map((file) => posix.dirname(file)),
 	);
 	const sample = { unit: "directory", total: directories.size };
-	const links = files.reduce((total, file) => total + file.links.length, 0);
+	const links = [...files, ...inventory.scope.tests].reduce(
+		(total, file) => total + file.links.length,
+		0,
+	);
 
 	return [
 		{

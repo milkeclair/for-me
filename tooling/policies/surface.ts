@@ -1,7 +1,7 @@
 import { posix } from "node:path";
 import type { Intent } from "../config/intent";
 import type { Separation } from "../config/separations";
-import type { Inventory } from "./inventory";
+import type { Inventory, SourceUnit } from "./inventory";
 
 export interface Operation {
 	name: string;
@@ -41,12 +41,4 @@ export function encodeReview(review: Review) {
 			entry: intent.entry ?? null,
 		})),
 	};
-}
-
-export interface SourceUnit {
-	path: string;
-	root: boolean;
-	body: boolean;
-	exports: { name: string; location: string }[];
-	links: { owner: string; target: string; use: string; flow: string }[];
 }

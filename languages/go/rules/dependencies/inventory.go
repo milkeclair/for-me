@@ -10,7 +10,7 @@ import (
 type origins map[types.Object]string
 
 func Inventory(files []facts.Source, scope facts.Scope) facts.Inventory {
-	result := facts.Inventory{Files: []string{}, Roots: []string{}, Edges: []facts.Edge{}, Slots: []facts.Slot{}}
+	result := facts.Inventory{Files: []string{}, Scope: facts.InventoryScope{Roots: []string{}, Tests: []facts.SourceUnit{}}, Edges: []facts.Edge{}, Slots: []facts.Slot{}}
 	names := origins{}
 
 	for _, file := range files {
@@ -20,7 +20,7 @@ func Inventory(files []facts.Source, scope facts.Scope) facts.Inventory {
 
 		result.Files = append(result.Files, file.Path)
 		if names.index(file) || scope[file.Path].Entry || scope[file.Path].Declared {
-			result.Roots = append(result.Roots, file.Path)
+			result.Scope.Roots = append(result.Scope.Roots, file.Path)
 		}
 	}
 

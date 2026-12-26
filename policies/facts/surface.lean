@@ -17,26 +17,6 @@ structure Intent where
   entry : Option (List String)
   deriving FromJson
 
-structure Binding where
-  name : String
-  location : String
-  deriving FromJson, BEq
-
-structure UseLink where
-  owner : String
-  target : String
-  use : String
-  flow : String
-  deriving FromJson
-
-structure SourceUnit where
-  path : String
-  root : Bool
-  body : Bool
-  exports : Array Binding
-  links : Array UseLink
-  deriving FromJson
-
 structure Declarations where
   inventory : Option Inventory
   inactive : Array String

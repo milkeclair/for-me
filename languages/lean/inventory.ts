@@ -1,5 +1,4 @@
-import type { Inventory } from "../../tooling/policies/inventory";
-import type { SourceUnit } from "../../tooling/policies/surface";
+import type { Inventory, SourceUnit } from "../../tooling/policies/inventory";
 import type { FileReport } from "./analyze";
 
 export function inventory(files: FileReport[], units: SourceUnit[]): Inventory {
@@ -25,7 +24,10 @@ export function inventory(files: FileReport[], units: SourceUnit[]): Inventory {
 
 	return {
 		files: files.map((file) => file.path),
-		roots: units.filter((unit) => unit.root).map((unit) => unit.path),
+		scope: {
+			roots: units.filter((unit) => unit.root).map((unit) => unit.path),
+			tests: [],
+		},
 		edges,
 		slots: files.flatMap((file) => file.output.slots),
 		aggregates: files.flatMap((file) => file.output.aggregates),

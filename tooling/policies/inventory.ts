@@ -19,9 +19,17 @@ export interface GenerationPath {
 	constructed: number;
 }
 
+export interface SourceUnit {
+	path: string;
+	root: boolean;
+	body: boolean;
+	exports: { name: string; location: string }[];
+	links: { owner: string; target: string; use: string; flow: string }[];
+}
+
 export interface Inventory {
 	files: string[];
-	roots: string[];
+	scope: { roots: string[]; tests: SourceUnit[] };
 	edges: { source: string; target: string; runtime: boolean }[];
 	slots: Slot[];
 	aggregates: Aggregation[];

@@ -1,11 +1,16 @@
 package facts
 
+type InventoryScope struct {
+	Roots []string     `json:"roots"`
+	Tests []SourceUnit `json:"tests"`
+}
+
 type Inventory struct {
-	Files      []string      `json:"files"`
-	Roots      []string      `json:"roots"`
-	Edges      []Edge        `json:"edges"`
-	Slots      []Slot        `json:"slots"`
-	Aggregates []Aggregation `json:"aggregates"`
+	Files      []string       `json:"files"`
+	Scope      InventoryScope `json:"scope"`
+	Edges      []Edge         `json:"edges"`
+	Slots      []Slot         `json:"slots"`
+	Aggregates []Aggregation  `json:"aggregates"`
 }
 
 type Edge struct {

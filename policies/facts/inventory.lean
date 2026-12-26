@@ -36,9 +36,34 @@ structure Aggregation where
   excluded : Option String
   deriving FromJson
 
+structure Binding where
+  name : String
+  location : String
+  deriving FromJson, BEq
+
+structure UseLink where
+  owner : String
+  target : String
+  use : String
+  flow : String
+  deriving FromJson
+
+structure SourceUnit where
+  path : String
+  root : Bool
+  body : Bool
+  exports : Array Binding
+  links : Array UseLink
+  deriving FromJson
+
+structure FileScope where
+  roots : Array String
+  tests : Array SourceUnit
+  deriving FromJson
+
 structure Inventory where
   files : Array String
-  roots : Array String
+  scope : FileScope
   edges : Array FileEdge
   slots : Array Slot
   aggregates : Array Aggregation

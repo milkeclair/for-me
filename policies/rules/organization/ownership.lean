@@ -34,7 +34,7 @@ private def description (group : Group) :=
 
 private def inspect (graph : Graph) (files : Names) : Array Group := Id.run do
   let entries := files.filter fun file =>
-    graph.roots.contains file || (members graph.incoming file).toList.any (!files.contains ·)
+    graph.scope.roots.contains file || graph.scope.entries.contains file || (members graph.incoming file).toList.any (!files.contains ·)
   let owners := trace graph.outgoing entries
   let mut groups : Index := {}
   let mut unknown : Names := {}
@@ -70,7 +70,7 @@ private def inspect (graph : Graph) (files : Names) : Array Group := Id.run do
 
 def mixedOwnership : Policy :=
   ⟨"modules/mixedOwnership", "複数の入口の専用実装が混在しています。",
-    fun ctx => inFolders ctx.graph.directories fun dir files =>
+    fun ctx => inScopes (ctx.graph.directories, ctx.graph.scope.tests) fun dir files =>
       let groups := inspect ctx.graph files
       if groups.size < 2 then #[] else
         #[⟨dir, s!"{groups.size}つの入口の専用実装が混在しています。{String.intercalate "\n  " (groups.toList.map description)}",

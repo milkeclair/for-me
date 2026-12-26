@@ -86,7 +86,7 @@ private def inspect (graph : Graph) (files : Names) : Array Problem := Id.run do
 
     if group.size < 3 || group.size == files.size then continue
 
-    if group.toList.any (fun f => reported.contains f || graph.roots.contains f) then continue
+    if group.toList.any (fun f => reported.contains f || graph.scope.roots.contains f) then continue
 
     let some links := connections graph group | continue
 
@@ -102,6 +102,6 @@ private def inspect (graph : Graph) (files : Names) : Array Problem := Id.run do
 
 def repeatedPrefix : Policy :=
   ⟨"modules/repeatedPrefix", "同じ接頭辞のファイルが連携しています。",
-    fun ctx => inFolders ctx.graph.directories fun _ files => inspect ctx.graph files⟩
+    fun ctx => inScopes (ctx.graph.directories, ctx.graph.scope.tests) fun _ files => inspect ctx.graph files⟩
 
 end Organization

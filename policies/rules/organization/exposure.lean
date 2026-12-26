@@ -6,7 +6,7 @@ namespace Organization
 private def clients (ctx : Context) : Index := Id.run do
   let mut users : Index := {}
 
-  for file in ctx.declarations.files do
+  for file in ctx.declarations.files ++ ctx.input.scope.tests do
     for link in file.links do
       let caller := sourcePath link.owner
       let target := sourcePath link.target
@@ -22,7 +22,7 @@ private def inspect (ctx : Context) : Array Problem := Id.run do
   let mut issues := #[]
 
   for target in users.keys.mergeSort do
-    if ctx.graph.roots.contains (sourcePath target) then continue
+    if ctx.graph.scope.roots.contains (sourcePath target) then continue
 
     let inside := fun (name : String) => directoryOf name == directoryOf target
     let (localUses, external) := (ordered (members users target)).partition inside

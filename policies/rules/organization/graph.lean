@@ -8,9 +8,14 @@ abbrev Names := Std.HashSet String
 
 abbrev Index := Std.HashMap String Names
 
+structure Scope where
+  roots : Names := {}
+  tests : Names := {}
+  entries : Names := {}
+
 structure Graph where
   directories : Index := {}
-  roots : Names := {}
+  scope : Scope := {}
   incoming : Index := {}
   outgoing : Index := {}
   runtime : Index := {}
@@ -26,7 +31,12 @@ def ordered (names : Names) := names.toList.mergeSort
 
 def graphOf (source : Inventory) : Graph := Id.run do
   let files := Std.HashSet.ofList source.files.toList
-  let mut graph : Graph := {roots := Std.HashSet.ofList source.roots.toList}
+  let tests := source.scope.tests
+  let names := Std.HashSet.ofList (tests.toList.map (·.path))
+  let entries := Std.HashSet.ofList ((tests.filter (·.root)).toList.map (·.path))
+
+  let scope : Scope := ⟨Std.HashSet.ofList source.scope.roots.toList, names, entries⟩
+  let mut graph : Graph := {scope}
 
   for file in files do
     graph := {graph with directories := add graph.directories (folder file, file)}
@@ -35,6 +45,9 @@ def graphOf (source : Inventory) : Graph := Id.run do
     let ⟨fromFile, target, runtime⟩ := edge
 
     if fromFile == target || !files.contains fromFile || !files.contains target then continue
+
+    -- テストから本番への参照で、本番の所有者や公開範囲が変わるのを防ぐ。
+    if names.contains fromFile != names.contains target then continue
 
     graph := {graph with
       incoming := add graph.incoming (target, fromFile)
@@ -61,5 +74,12 @@ structure Policy where
 
 def inFolders (folders : Index) (inspect : String → Names → Array Problem) :=
   folders.keys.mergeSort.toArray.flatMap fun dir => inspect dir (members folders dir)
+
+def inScopes (groups : Index × Names) (inspect : String → Names → Array Problem) :=
+  let (folders, testFiles) := groups
+  inFolders folders fun dir files =>
+    let tests := files.filter testFiles.contains
+    let production := files.filter (!testFiles.contains ·)
+    inspect dir production ++ inspect dir tests
 
 end Organization
