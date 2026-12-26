@@ -29,6 +29,7 @@ def rules : List Rule := [
   booleanArgument,
   betweenFunctions,
   testPhases,
+  betweenTestCases,
   consecutiveDeclarations,
   propertyCount,
   excessiveInput,

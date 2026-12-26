@@ -106,7 +106,14 @@ function gaps(block: Block, checker: Checker) {
 		const line = source.getLineAndCharacterOfPosition(current.getStart()).line;
 		gaps.push({
 			file: location(current),
-			subject: { kind: "testGap", before, after },
+			subject: {
+				kind: "testGap",
+				before,
+				after,
+				confirmed: true,
+				missing: true,
+				reason: "テストの処理段階が変わります。",
+			},
 			insert: line + 1,
 		});
 	}

@@ -103,12 +103,14 @@ structure FunctionUsage where
   deriving FromJson
 
 inductive TestPhase where
-  | arrange | act | verify
+  | arrange | act | verify | testCase
   deriving FromJson, BEq
 
 structure TestGap where
   before : TestPhase
   after : TestPhase
+  confirmed : Bool
+  missing : Bool
   deriving FromJson
 
 inductive Subject where

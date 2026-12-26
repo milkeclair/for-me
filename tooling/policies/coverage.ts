@@ -1,4 +1,5 @@
 import { posix } from "node:path";
+import type { Fact } from "./subject";
 import type { Surface } from "./surface";
 
 export interface Outcome {
@@ -26,10 +27,41 @@ function returns(outcomes: Outcome[]) {
 	};
 }
 
+function boundaries(facts: Fact[], kind: "cases" | "phases") {
+	const results = facts.flatMap(({ file, subject }) => {
+		if (
+			subject.kind !== "testGap" ||
+			(subject.after === "testCase") !== (kind === "cases")
+		) {
+			return [];
+		}
+
+		const { before, after, confirmed, reason } = subject;
+
+		return [
+			{
+				location: file,
+				before,
+				after,
+				status: confirmed ? "confirmed" : "unknown",
+				reason,
+			},
+		];
+	});
+	const unknown = results.filter((item) => item.status === "unknown");
+
+	return {
+		total: results.length,
+		checked: results.length - unknown.length,
+		unknown,
+		outcomes: results,
+	};
+}
+
 // 件数は各解析器が共通判定に渡した入力の単位で示す。
 export function coverage(
 	{ inventory, files }: Pick<Surface, "inventory" | "files">,
-	outcomes: Outcome[],
+	{ outcomes, facts }: { outcomes: Outcome[]; facts: Fact[] },
 ) {
 	if (!inventory) {
 		return [];
@@ -51,6 +83,16 @@ export function coverage(
 			unit: "return",
 			total: outcomes.length,
 			...returns(outcomes),
+		},
+		{
+			rule: "spacing/testPhases",
+			unit: "boundary",
+			...boundaries(facts, "phases"),
+		},
+		{
+			rule: "spacing/betweenTestCases",
+			unit: "boundary",
+			...boundaries(facts, "cases"),
 		},
 		measured("modules/directoryWidth", sample),
 		measured("modules/repeatedPrefix", sample),

@@ -39,10 +39,19 @@ type FunctionUsage = {
 	exported: boolean;
 };
 
-type TestPhase = "arrange" | "act" | "verify";
+type TestPhase = "arrange" | "act" | "verify" | "testCase";
+
+interface TestGap {
+	kind: "testGap";
+	before: TestPhase;
+	after: TestPhase;
+	confirmed: boolean;
+	missing: boolean;
+	reason: string;
+}
 
 type Subject =
-	| { kind: "testGap"; before: TestPhase; after: TestPhase }
+	| TestGap
 	| { kind: "packageUsage"; name: string; imports: Reachability }
 	| FunctionUsage
 	| { kind: "identifier"; name: string; single: boolean }

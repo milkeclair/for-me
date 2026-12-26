@@ -153,6 +153,9 @@ func (body testBody) emit(index int, gap *facts.TestGap) {
 	current := file.Fset.PositionFor(start, false)
 	if current.Line == previous.Line+1 && strings.TrimSpace(file.Text[previous.Offset:current.Offset]) == "" {
 		gap.Insert = current.Line
+		gap.Confirmed = true
+		gap.Missing = true
+		gap.Reason = "テストの処理段階が変わります。"
 		file.AddFact(file.Location(start), gap)
 	}
 }
