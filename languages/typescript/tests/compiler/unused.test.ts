@@ -57,6 +57,7 @@ test("孤立した参照、未使用の公開名、テストのみの利用を�
 		"orphan.ts": 'import "./lib";',
 		"main.test.ts": 'import {fixture} from "./lib"; console.log(fixture);',
 	});
+
 	expect(code).toBe(1);
 	expect(logs).toContain("orphan.ts  error  unused/files");
 	expect(logs).toContain("unused は参照されていません");
@@ -73,6 +74,7 @@ test("スコープ付きのサブパスを認識し、未参照の依存だけ�
 			devDependencies: { tool: "1" },
 		}),
 	});
+
 	expect(code).toBe(1);
 	expect(logs).toContain("unused/dependencies");
 	expect(logs).toContain("unused の利用");

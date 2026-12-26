@@ -31,6 +31,7 @@ test("TypeScriptの出力先を除外し手書き側は整形する", () => {
 	const code = "export const title=1;";
 	writeFileSync(join(cwd, "out", "api.ts"), code);
 	writeFileSync(join(cwd, "main.ts"), code);
+
 	const result = check(cwd);
 
 	expect(result.exitCode, result.stderr.toString()).toBe(0);
@@ -57,6 +58,7 @@ test(
 			"package main\nfunc Orphan(data,x,y int)int{return data+x+y}\n";
 		writeFileSync(join(cwd, "api.go"), code);
 		writeFileSync(join(cwd, "main.go"), "package main\nfunc main(){}\n");
+
 		const result = check(cwd);
 		const logs = result.stderr.toString();
 

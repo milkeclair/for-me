@@ -85,6 +85,7 @@ test.each([
 	const summary = result.coverage.find(
 		(item: { rule: string }) => item.rule === rule,
 	);
+
 	expect(summary.outcomes).toContainEqual(
 		expect.objectContaining({
 			location: expect.stringMatching(/^main.ts:7:/),
@@ -103,6 +104,7 @@ test("文字列配列を対象外として記録する", () => {
 	const result = run({
 		"main.ts": 'function labels(){ return ["red","blue"]; } labels()',
 	});
+
 	expect(result.coverage).toContainEqual(
 		expect.objectContaining({ rule, checked: 0, excluded: 1, unknown: [] }),
 	);

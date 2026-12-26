@@ -26,6 +26,7 @@ test.each([
 	{ args: ["wordCount", "extra"] },
 ])("規約名の不足・誤り・過剰な引数を拒否する %j", ({ args }) => {
 	const result = run(tmpdir(), "why", ...args);
+
 	expect(result.exitCode).toBe(1);
 	expect(result.stdout.toString()).toBe("");
 	expect(result.stderr.toString().length).toBeGreaterThan(0);
@@ -54,6 +55,7 @@ test("同じ違反が複数あっても理由は通常表示で1回、JSONでは
 			.trim()
 			.split("\n")[1]
 			.trim();
+
 		const text = run(cwd, "check");
 		const json = run(cwd, "check", "--json");
 		const { diagnostics } = JSON.parse(json.stdout.toString());

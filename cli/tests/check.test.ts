@@ -41,7 +41,9 @@ beforeEach(() => {
 test("静的な指定でも動的importを検出し、プロジェクト設定で重大度を変えられる", () => {
 	const source = join(cwd, "sample.ts");
 	writeFileSync(source, 'import("./sample");\n');
+
 	const result = run();
+
 	expect(result.stderr.toString()).toContain("syntax/noDynamicImport");
 	expect(result.exitCode).toBe(1);
 
@@ -50,7 +52,9 @@ test("静的な指定でも動的importを検出し、プロジェクト設定�
 		join(cwd, "forme.json"),
 		JSON.stringify({ typescript: { rules } }),
 	);
+
 	const info = run();
+
 	expect(info.stderr.toString()).toContain("info  syntax/noDynamicImport");
 	expect(info.exitCode, info.stderr.toString()).toBe(0);
 });
@@ -58,6 +62,7 @@ test("静的な指定でも動的importを検出し、プロジェクト設定�
 test("明示した場合だけ整形する", () => {
 	const source = join(cwd, "sample.ts");
 	writeFileSync(source, "export const example=1;");
+
 	expect(run().exitCode).toBe(1);
 	expect(readFileSync(source, "utf8")).toBe("export const example=1;");
 	expect(run("--write").exitCode).toBe(0);
@@ -80,8 +85,10 @@ test("型エラーと型定義由来の非推奨APIを同時に検出する", ()
 		join(cwd, "sample.ts"),
 		'import { oldApi } from "library";\noldApi();\ndocument.execCommand("copy");\nexport const title: string = 1;\n',
 	);
+
 	const result = run();
 	const logs = result.stderr.toString();
+
 	expect(result.exitCode).toBe(1);
 	expect(logs).toContain("deprecated/api");
 	expect(logs).toContain("oldApi");
@@ -112,11 +119,14 @@ test("一式を導入しても個別に実行できる", () => {
 		join(cwd, "forme.json"),
 		JSON.stringify({ typescript: { engines: ["biome", "compiler"] } }),
 	);
+
 	expect(run("typescript/biome").exitCode).toBe(0);
 	expect(run("typescript").stderr.toString()).toContain("TS2322");
 
 	writeFileSync(join(cwd, "sample.ts"), "export const title:string=1;");
+
 	const result = run("typescript/compiler", "--write");
+
 	expect(result.stderr.toString()).toContain("TS2322");
 	expect(readFileSync(join(cwd, "sample.ts"), "utf8")).toBe(
 		"export const title:string=1;",
@@ -130,6 +140,7 @@ test("JSON は info の診断を含め、通常表示と同じ終了コードを
 		JSON.stringify({ typescript: { rules } }),
 	);
 	writeFileSync(join(cwd, "sample.ts"), 'import("./sample");\n');
+
 	const result = run("--json", "typescript/biome");
 	const { diagnostics } = JSON.parse(result.stdout.toString());
 
@@ -147,6 +158,7 @@ test("JSON は info の診断を含め、通常表示と同じ終了コードを
 test("JSON で対象の指定ミスも1つの文書として扱える", () => {
 	const result = run("unknown", "--json");
 	const { diagnostics } = JSON.parse(result.stdout.toString());
+
 	expect(result.exitCode).toBe(1);
 	expect(diagnostics[0]).toMatchObject({
 		language: "cli",

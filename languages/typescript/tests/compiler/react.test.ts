@@ -22,6 +22,7 @@ test("Props の利用先・Hook の別名・自作 Context を検査する", () 
  const Other=React.createContext(2);
  `,
 	});
+
 	expect(logs).toContain("react/inlineProps");
 	expect(logs).toContain("naming/hookAlias");
 	expect(logs.match(/react\/noContext/g)).toHaveLength(2);
@@ -40,6 +41,7 @@ test("共有Props、型だけの別名、ローカルの同名関数を許可す
  createContext();
  `,
 	});
+
 	expect(code, logs).toBe(0);
 });
 
@@ -54,6 +56,7 @@ test("同じ構造を持つ2つのPropsは共通化を優先する", () => {
  function Label({id}:Other){return <div>{id}</div>}
  `,
 	});
+
 	expect(logs).toContain("types/duplicateShape");
 	expect(logs).not.toContain("react/inlineProps");
 });

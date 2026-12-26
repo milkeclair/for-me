@@ -38,6 +38,7 @@ def nested (p : Nat) : Nat → Nat → Nat := fun x y => p+x+y
 theorem sequenceLaw (a b c : Nat) : a+b+c = a+b+c := by rfl
 `,
 			);
+
 			const result = run("check", "lean", "--json");
 			const { diagnostics } = JSON.parse(result.stdout.toString());
 			const rules = diagnostics
@@ -98,6 +99,7 @@ def count (n : Nat) : Nat := Id.run do
 			const inspect = () =>
 				JSON.parse(run("check", "--json", "--write").stdout.toString())
 					.diagnostics;
+
 			const issues = inspect();
 			const fixed = readFileSync(file, "utf8");
 
@@ -176,6 +178,7 @@ b"
 		try {
 			write("forme.json", JSON.stringify({ lean: {} }));
 			write("Demo.lean", source);
+
 			const result = run("check", "lean", "--write", "--json");
 			const { diagnostics } = JSON.parse(result.stdout.toString());
 

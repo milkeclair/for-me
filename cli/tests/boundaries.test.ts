@@ -1,15 +1,6 @@
-import { afterEach, expect, test } from "bun:test";
-import {
-	mkdirSync,
-	mkdtempSync,
-	rmSync,
-	symlinkSync,
-	writeFileSync,
-} from "node:fs";
-import { tmpdir } from "node:os";
-import { dirname, join, resolve } from "node:path";
+import { expect, test } from "bun:test";
+import { check } from "./structure/boundaryProject";
 
-const folders: string[] = [];
 const rule = "modules/operationBoundary";
 const why = "検査と保存で同じ変換を使うため";
 const sources = {
@@ -20,43 +11,9 @@ const sources = {
 	"editor/ui.test.ts": 'import { render } from "../ui/button";render();',
 };
 
-afterEach(() => {
-	for (const folder of folders.splice(0)) {
-		rmSync(folder, { recursive: true, force: true });
-	}
-});
-
-function check(files: Record<string, string>, modules: object = {}) {
-	const cwd = mkdtempSync(join(tmpdir(), "forme-level-"));
-	folders.push(cwd);
-	symlinkSync(resolve("node_modules"), join(cwd, "node_modules"), "dir");
-	const project = {
-		"forme.json": JSON.stringify({
-			typescript: { entries: ["main.ts"], engines: ["compiler"], modules },
-		}),
-		"tsconfig.json": JSON.stringify({
-			compilerOptions: { module: "preserve", types: [], skipLibCheck: true },
-		}),
-		...files,
-	};
-
-	for (const [name, content] of Object.entries(project)) {
-		const path = join(cwd, name);
-		mkdirSync(dirname(path), { recursive: true });
-		writeFileSync(path, content);
-	}
-
-	const result = Bun.spawnSync(
-		["node", resolve("dist/forme.js"), "check", "--json", "--write"],
-		{ cwd },
-	);
-	const { diagnostics, boundaries } = JSON.parse(result.stdout.toString());
-
-	return { diagnostics, boundaries, code: result.exitCode };
-}
-
 test("未設定の兄弟間参照を宣言元と実際の利用位置で示し、why で補う", () => {
 	const missing = check(sources);
+
 	expect(missing.code).toBe(1);
 	expect(missing.diagnostics).toContainEqual(
 		expect.objectContaining({
@@ -68,6 +25,7 @@ test("未設定の兄弟間参照を宣言元と実際の利用位置で示し�
 	);
 
 	const result = check(sources, { boundaries: { ui: { why } } });
+
 	expect(result.code, JSON.stringify(result.diagnostics)).toBe(0);
 	expect(result.boundaries).toContainEqual(
 		expect.objectContaining({
@@ -91,12 +49,16 @@ test("未設定の兄弟間参照を宣言元と実際の利用位置で示し�
 
 test("既存の公開宣言を使い、明示したAPIの範囲外への参照はエラーにする", () => {
 	const modules = { public: ["ui/button.ts"] };
+
 	const known = check(sources, modules);
+
 	expect(known.code, JSON.stringify(known.diagnostics)).toBe(0);
+
 	const restricted = check(sources, {
 		...modules,
 		boundaries: { ui: { why, api: [] } },
 	});
+
 	expect(restricted.code).toBe(1);
 	expect(restricted.diagnostics[0].message).toContain("公開範囲外");
 });
@@ -110,7 +72,9 @@ test("引数で選択される操作間の参照は許可し、内部処理の�
 			'import {end} from "../account/stop";export function start(){end()}',
 		"auth/account/stop.ts": "export function end(){}",
 	};
+
 	const valid = check(handlers);
+
 	expect(valid.code, JSON.stringify(valid.diagnostics)).toBe(0);
 	expect(JSON.stringify(valid.boundaries)).toContain("selected");
 
@@ -126,18 +90,24 @@ test("引数で選択される操作間の参照は許可し、内部処理の�
 			boundaries: { "auth/account": { why, api: ["end", "raw"] } },
 		},
 	);
+
 	expect(illegal.code).toBe(1);
 	expect(JSON.stringify(illegal.boundaries)).toContain("internalUse");
 });
 
 test("不要な説明、存在しないAPI、空の理由は設定の修正を求める", () => {
 	const stale = check(sources, { groups: ["."], boundaries: { ui: { why } } });
+
 	expect(stale.diagnostics[0].message).toContain("不要");
+
 	const unknown = check(sources, {
 		boundaries: { ui: { why, api: ["missing"] } },
 	});
+
 	expect(unknown.diagnostics[0].message).toContain("missing");
+
 	const empty = check(sources, { boundaries: { ui: { why: " " } } });
+
 	expect(empty.code).toBe(1);
 	expect(empty.diagnostics[0].message).toContain("why");
 });
@@ -166,6 +136,7 @@ test(
 				modules: { boundaries: { "server/tools": { why } } },
 			},
 		};
+
 		const { diagnostics, boundaries, code } = check({
 			"forme.json": JSON.stringify(config),
 			"main.ts": "const title:string = 1;",
