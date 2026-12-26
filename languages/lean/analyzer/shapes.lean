@@ -1,4 +1,4 @@
-import model
+import source.model
 open Lean Meta
 
 namespace Inspect

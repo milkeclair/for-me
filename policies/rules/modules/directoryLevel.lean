@@ -45,8 +45,8 @@ private def compareSiblings (ctx : Index) (review : Directory × Plan) : Array S
   return errors ++ descriptions
 
 def reviewLayout (ctx : Index) : Array BoundaryDecision := Id.run do
-  let directories := ctx.folders.keys.toArray.qsort fun a b =>
-    a.length > b.length || (a.length == b.length && directoryName a < directoryName b)
+  let directories := ctx.folders.keys.toArray.qsort fun left right =>
+    left.length > right.length || (left.length == right.length && directoryName left < directoryName right)
   let mut decisions := #[]
   let mut invalid : Std.HashSet Directory := {}
 

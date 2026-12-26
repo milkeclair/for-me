@@ -1,5 +1,5 @@
 import functions
-import syntaxChecks
+import source.syntaxChecks
 
 open Lean Meta
 
@@ -96,22 +96,21 @@ private def inspectCommands (commands : Array Syntax) (project : Project) : Scan
     between previous cmd
     previous := cmd
     cursor ← blankLines cmd cursor
-    let mut names : NameSet := {}
+    let mut binders : Binders := {}
 
     if declaration cmd && cmd[1][1][0].isIdent then
       let id := cmd[1][1][0]
       let pos ← startOf id
 
       if let some info := table[(pos.line, pos.column, baseName id.getId)]? then
-        if containsNode cmd `Lean.Parser.Tactic.tacticHave__ || containsNode cmd `Lean.Parser.Term.have then
-          names ← proofNames info
+        binders ← binderKinds info
 
         let scope := FunctionScope.mk project.modules (← signature project info)
 
         if let some item ← inspectDecl ⟨info, cmd, pos⟩ scope then
           links := links.push item
 
-    visitSyntax cmd ⟨names, !cmd[1].isOfKind ``Parser.Command.theorem⟩
+    visitSyntax cmd ⟨binders, !cmd[1].isOfKind ``Parser.Command.theorem⟩
 
   checkGap cursor (source.lines.size + 1)
 

@@ -4,6 +4,10 @@
 		"modules": {
 			"groups": ["rules", "rules/modules"],
 			"boundaries": {
+				"languages/lean/analyzer": {
+					"entry": ["main"],
+					"why": "main が対象モジュールを読み込み、構文と型の解析結果を一つのレポートにまとめるため。"
+				},
 				"policies/facts": {
 					"why": "入力形式とパスの解釈を、言語や検査の種類に関係なく統一するため。"
 				},

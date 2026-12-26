@@ -2,10 +2,11 @@ import { readFileSync, writeFileSync } from "node:fs";
 
 // プロジェクト側の Lean で実行できるよう、配布時だけ単一のスクリプトにまとめる。
 const files = [
-	"model",
-	"proofs",
-	"spacing",
-	"syntaxChecks",
+	"source/model",
+	"source/bindings",
+	"source/proofs",
+	"source/spacing",
+	"source/syntaxChecks",
 	"shapes",
 	"branches",
 	"collections",

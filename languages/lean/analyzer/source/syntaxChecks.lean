@@ -1,5 +1,6 @@
-import proofs
-import spacing
+import source.bindings
+import source.proofs
+import source.spacing
 
 open Lean Meta
 
@@ -14,7 +15,7 @@ private def isSequence (node : Syntax) : Bool :=
     item.isOfKind `Lean.Parser.Term.matchAlt || item.getKind.toString.startsWith "Lean.Parser.Tactic.")
 
 structure Context where
-  names : NameSet
+  binders : Binders
   runtime : Bool
 
 partial def visitSyntax (node : Syntax) (ctx : Context) : Scan Unit := do
@@ -22,7 +23,8 @@ partial def visitSyntax (node : Syntax) (ctx : Context) : Scan Unit := do
 
   if node.getKind.toString.startsWith "Lean.Parser.Term.quot" then return
 
-  checkProof node ctx.names
+  checkBinding node ctx.binders
+  checkProof node ctx.binders.locals.proofs
   let runtime := ctx.runtime && !node.isOfKind ``Parser.Term.byTactic
 
   if isSequence node then sequence node.getArgs

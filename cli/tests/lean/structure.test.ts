@@ -46,7 +46,7 @@ def alt${name} : Item := { color := Dark.${name} }
 				`import Demo.Button
 import Demo.Dialog
 
-def color (n : Nat) := toString n
+def color (index : Nat) := toString index
 
 def elements : List Item := [makeButton, makeDialog, {color := color 1}]
 
@@ -66,8 +66,8 @@ def loop (xs : List Nat) : Array Item := Id.run do
 def select (flag : Bool) : List Item :=
   if flag then [makeButton, {color := color 1}] else [makeDialog]
 
-def choices (n : Nat) : List Item :=
-  match n with
+def choices (index : Nat) : List Item :=
+  match index with
   | 0 => [makeButton, makeDialog, {color := color 1}]
 
   | _ => []

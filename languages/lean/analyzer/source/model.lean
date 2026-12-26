@@ -41,9 +41,6 @@ def report (pos : Position) (rule : String) : Scan Unit := do
   modify fun out => {out with findings := out.findings.push (Json.mkObj [
     ("file", toJson file), ("rule", toJson rule), ("line", toJson pos.line)])}
 
-def containsNode (node : Syntax) (kind : Name) :=
-  (node.find? (·.isOfKind kind)).isSome
-
 def declaration (node : Syntax) :=
   node.isOfKind ``Parser.Command.declaration
 

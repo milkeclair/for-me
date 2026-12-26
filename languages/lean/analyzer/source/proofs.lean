@@ -1,24 +1,8 @@
-import model
+import source.model
 
 open Lean Meta
 
 namespace Inspect
-
--- 型を省いた have でも、値の束縛と命題の証明を区別する。
-def proofNames (info : ConstantInfo) : MetaM NameSet := do
-  let some body := info.value? (allowOpaque := true) | return {}
-  let names ← IO.mkRef (∅ : NameSet)
-  let seen ← IO.mkRef (∅ : FVarIdSet)
-  Meta.forEachExpr body fun _ => do
-    for binder in ← getLCtx do
-      if (← seen.get).contains binder.fvarId then continue
-
-      seen.modify (·.insert binder.fvarId)
-
-      if ← isProp binder.type then
-        names.modify (·.insert binder.userName.eraseMacroScopes)
-
-  return ← names.get
 
 private partial def depth (node : Syntax) : Nat :=
   let inner := node.getArgs.foldl (fun total child => max total (depth child)) 0

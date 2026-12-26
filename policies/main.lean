@@ -9,10 +9,10 @@ private def analyze (input : Json) : Except String Json := do
   let items ← input.getObjValAs? (Array Json) "facts"
   let facts ← decode items
   let surface ← input.getObjValAs? (Option Surface) "review"
-  let view := (surface.map fun s =>
-    Visibility.resolve ⟨s.declarations.files, s.declarations.inactive⟩ facts).getD ⟨facts, {}, {}⟩
+  let view := (surface.map fun inputSurface =>
+    Visibility.resolve ⟨inputSurface.declarations.files, inputSurface.declarations.inactive⟩ facts).getD ⟨facts, {}, {}⟩
   let decisions := (surface.map (reviewBoundaries · view)).getD #[]
-  let layout := (surface.map fun data => reviewLayout (Layout.index data (view, decisions))).getD #[]
+  let layout := (surface.map fun inputSurface => reviewLayout (Layout.index inputSurface (view, decisions))).getD #[]
   let issues := layout.mapIdx fun index issue =>
     Fact.mk (items.size + decisions.size + index) (.directoryIssue issue)
   let checks := decisions.mapIdx fun index decision =>

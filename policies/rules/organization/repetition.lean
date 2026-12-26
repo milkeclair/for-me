@@ -9,18 +9,18 @@ private def words (file : String) : List String := Id.run do
   let mut result := []
   let mut word := ""
 
-  for i in [:chars.size] do
-    let c := chars[i]!
-    let separator := [' ', '.', '_', '-'].contains c
+  for index in [:chars.size] do
+    let current := chars[index]!
+    let separator := [' ', '.', '_', '-'].contains current
     let prev := word.toList.getLast?.getD ' '
-    let next := chars[i+1]?.getD ' '
-    let boundary := c.isUpper && (prev.isLower || prev.isDigit || (prev.isUpper && next.isLower))
+    let next := chars[index+1]?.getD ' '
+    let boundary := current.isUpper && (prev.isLower || prev.isDigit || (prev.isUpper && next.isLower))
 
     if (separator || boundary) && !word.isEmpty then
       result := word.toLower :: result
       word := ""
 
-    if !separator then word := word.push c
+    if !separator then word := word.push current
 
   if !word.isEmpty then result := word.toLower :: result
 
@@ -32,8 +32,8 @@ private def buckets (files : Names) : Index := Id.run do
   for file in files do
     let tokens := words file
 
-    for n in [1:tokens.length] do
-      index := add index (String.intercalate " " (tokens.take n), file)
+    for length in [1:tokens.length] do
+      index := add index (String.intercalate " " (tokens.take length), file)
 
   return index
 
@@ -51,7 +51,7 @@ private def connections (graph : Graph) (group : Names) : Option (List (String Ã
       if !uses.contains target then continue
 
       if !group.contains caller &&
-          (members graph.outgoing caller).toList.any (fun f => folder f == dir && !group.contains f) then
+          (members graph.outgoing caller).toList.any (fun dependency => folder dependency == dir && !group.contains dependency) then
         continue
 
       links := (caller, target) :: links
@@ -61,32 +61,32 @@ private def connections (graph : Graph) (group : Names) : Option (List (String Ã
   let mut pending := [first]
 
   while !pending.isEmpty do
-    let x :: rest := pending | break
+    let file :: rest := pending | break
     pending := rest
 
-    if visited.contains x then continue
+    if visited.contains file then continue
 
-    visited := visited.insert x
-    pending := (members adjacent x).toList ++ pending
+    visited := visited.insert file
+    pending := (members adjacent file).toList ++ pending
 
   guard (group.toList.all visited.contains)
 
-  return links.mergeSort fun a b => a.1 < b.1 || (a.1 == b.1 && a.2 <= b.2)
+  return links.mergeSort fun left right => left.1 < right.1 || (left.1 == right.1 && left.2 <= right.2)
 
 private def inspect (graph : Graph) (files : Names) : Array Problem := Id.run do
   let groups := buckets files
   let mut reported : Names := {}
   let mut issues := #[]
-  let sorted := groups.keys.mergeSort fun a b =>
-    (a.splitOn " ").length > (b.splitOn " ").length ||
-    ((a.splitOn " ").length == (b.splitOn " ").length && a < b)
+  let sorted := groups.keys.mergeSort fun left right =>
+    (left.splitOn " ").length > (right.splitOn " ").length ||
+    ((left.splitOn " ").length == (right.splitOn " ").length && left < right)
 
   for key in sorted do
     let group := members groups key
 
     if group.size < 3 || group.size == files.size then continue
 
-    if group.toList.any (fun f => reported.contains f || graph.scope.roots.contains f) then continue
+    if group.toList.any (fun file => reported.contains file || graph.scope.roots.contains file) then continue
 
     let some links := connections graph group | continue
 
