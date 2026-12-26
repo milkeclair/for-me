@@ -16,7 +16,7 @@ private def components (edges : Index × Index) (names : Names) :=
     let adjacent := (members edges.1 key).union (members edges.2 key)
     adjacent.toList.filter names.contains
 
-private def summarize (sources : Std.HashMap String Routine × Index) (input : Names × Names) : Option Group := Id.run do
+private def summarize (sources : Std.HashMap String Routine × Index) (input : Names × Index) : Option Group := Id.run do
   let (nodes, indirect) := input
   let mut callers : Names := {}
   let mut helpers : Names := {}
@@ -33,11 +33,13 @@ private def summarize (sources : Std.HashMap String Routine × Index) (input : N
     if !item.visible && !users.isEmpty && outside.isEmpty then
       helpers := helpers.insert key
 
-  let referenced := nodes.toList.any indirect.contains
+  let owners := nodes.toList.flatMap fun key => (members indirect key).toList
+  let external := owners.any fun owner => !nodes.contains owner
+  let entry := owners.any fun owner => nodes.toList.any (sourcePath · != sourcePath owner)
 
-  if (callers.isEmpty && !referenced) || helpers.isEmpty then return none
+  if (callers.isEmpty && !entry) || helpers.isEmpty then return none
 
-  return some ⟨nodes, callers, helpers, receivers, referenced⟩
+  return some ⟨nodes, callers, helpers, receivers, external⟩
 
 private def independent (pair : Group × Group) : Bool :=
   let (left, right) := pair
@@ -59,7 +61,7 @@ private def finding (nodes : Std.HashMap String Routine) (pair : Group × Group)
 
   return ⟨reason, json% {"groups":$groups}, unknown⟩
 
-private def inspect (graph : Graph) (input : Names × Names) : Option Finding := Id.run do
+private def inspect (graph : Graph) (input : Names × Index) : Option Finding := Id.run do
   let (names, indirect) := input
   let mut groups := []
   let mut pending := none
@@ -81,11 +83,12 @@ private def inspect (graph : Graph) (input : Names × Names) : Option Finding :=
   return pending
 
 def responsibilities (graph : Graph) : Std.HashMap String Finding := Id.run do
-  let mut indirect : Names := {}
+  let mut indirect : Index := {}
   let mut results : Std.HashMap String Finding := {}
 
   for site in graph.sites do
-    if !site.direct then indirect := indirect.insert site.target
+    if !site.direct || !graph.nodes.contains site.owner then
+      indirect := add indirect (site.target, site.owner)
 
   for (file, names) in graph.files do
     let some result := inspect graph (names, indirect) | continue

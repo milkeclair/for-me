@@ -5,12 +5,19 @@ open Lean Meta
 
 namespace Inspect
 
+structure References where
+  targets : Array String := #[]
+  calls : Array String := #[]
+  values : Array String := #[]
+  callable : Bool := false
+  deriving ToJson, Inhabited
+
 structure Link where
   name : String
   key : String
   location : String
   visible : Bool
-  targets : Array String
+  refs : References
   selections : Array String
   statements : Nat
   deriving ToJson
@@ -41,15 +48,49 @@ private def declarations (moduleName : Name) : MetaM (Std.HashMap (Nat × Nat ×
 
   return found
 
-private def references (info : ConstantInfo) (modules : NameSet) : MetaM (Array String) := do
-  let some value := info.value? | return #[]
+-- 適用の途中の式を重ねて数えると、直接呼び出しまで関数値の受け渡しになる。
+private partial def applications (expr : Expr) (arity : Std.HashMap Name Nat) :
+    StateM References Unit := do
+  match expr with
+  | .lam _ _ body _ | .mdata _ body | .proj _ _ body => applications body arity
+  | .letE _ _ value body _ =>
+    applications value arity
+    applications body arity
+  | .app .. | .const .. =>
+    let head := expr.getAppFn
+
+    if let some name := head.constName? then
+      if let some required := arity[name]? then
+        if expr.getAppNumArgs >= required then
+          modify fun refs => {refs with calls := refs.calls.push name.toString}
+        else
+          modify fun refs => {refs with values := refs.values.push name.toString}
+    else
+      applications head arity
+
+    for arg in expr.getAppArgs do
+      applications arg arity
+  | _ => pure ()
+
+private def references (info : ConstantInfo) (modules : NameSet) : MetaM References := do
+  let some value := info.value? | return {}
   let env ← getEnv
+  let mut targets := #[]
+  let mut arity : Std.HashMap Name Nat := {}
 
-  return value.getUsedConstants.filterMap fun target => do
-    let idx ← env.getModuleIdxFor? target
-    guard (modules.contains env.header.moduleNames[idx.toNat]! && target != info.name)
+  for target in value.getUsedConstants do
+    let some idx := env.getModuleIdxFor? target | continue
 
-    return target.toString
+    if !modules.contains env.header.moduleNames[idx.toNat]! || target == info.name then continue
+
+    targets := targets.push target.toString
+    let some item := env.find? target | continue
+
+    if item.type.isForall then arity := arity.insert target item.type.getForallArity
+
+  let initial : References := {targets, callable := info.type.isForall}
+
+  return ((applications value arity).run initial).2
 
 private def inspectDecl (decl : Declaration) (scope : FunctionScope) : Scan (Option Link) := do
   let info := decl.info
@@ -68,10 +109,10 @@ private def inspectDecl (decl : Declaration) (scope : FunctionScope) : Scan (Opt
   if info.isTheorem || (← isProp info.type) || info.type.isSort then return none
 
   let count ← inspectFunction decl scope
-  let targets ← references info scope.modules
+  let refs ← references info scope.modules
 
   return some ⟨label, name.toString, ← location pos, !isPrivateName name,
-    targets, selections decl.syntaxNode targets, count⟩
+    refs, selections decl.syntaxNode refs.targets, count⟩
 
 structure Project where
   modules : NameSet
