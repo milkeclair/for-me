@@ -14,6 +14,7 @@ import { empty } from "./paths/empty";
 import { type Paths, sequence, type Visit } from "./paths/sequence";
 import { unknown } from "./paths/unknown";
 import { source } from "./producer";
+import { unresolved } from "./unresolved";
 
 type Context = Pick<FileIndex, "checker" | "uses">;
 
@@ -119,13 +120,13 @@ function trace(expression: Node, { checker, uses }: Context): Paths {
 			return callPaths(node, { checker, visit, mode });
 		}
 
-		return existing(node, mode);
+		return existing(node, checker);
 	}
 
 	return visitArray(expression);
 }
 
-function existing(node: Node, mode: Parameters<Visit>[1]) {
+function existing(node: Node, checker: Checker) {
 	if (
 		is.isPropertyAccessExpression(node) ||
 		is.isElementAccessExpression(node)
@@ -133,8 +134,8 @@ function existing(node: Node, mode: Parameters<Visit>[1]) {
 		return [empty()];
 	}
 
-	if (mode === "item" && is.isIdentifier(node)) {
-		return unknown("要素の生成元が不明です。");
+	if (is.isIdentifier(node)) {
+		return unresolved("要素の生成元が不明です。", { node, checker });
 	}
 
 	return unknown("配列の更新元を特定できません。");

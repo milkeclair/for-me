@@ -7,6 +7,7 @@ import { empty } from "./paths/empty";
 import { sequence, type Visit } from "./paths/sequence";
 import { unknown } from "./paths/unknown";
 import { source } from "./producer";
+import { unresolved } from "./unresolved";
 
 interface Context {
 	checker: Checker;
@@ -73,7 +74,10 @@ function transform(call: CallExpression, ctx: Context) {
 	const method = call.expression;
 
 	if (!bodies?.length || !is.isPropertyAccessExpression(method)) {
-		return unknown("変換関数の返却経路が複雑です。");
+		return unresolved("変換関数の返却経路が複雑です。", {
+			node: callback,
+			checker: ctx.checker,
+		});
 	}
 
 	return alternatives(
@@ -106,7 +110,10 @@ function reduce(call: CallExpression, ctx: Context) {
 		!is.isArrowFunction(callback) ||
 		!callback.parameters[0]
 	) {
-		return unknown("reduce の累積値を追跡できません。");
+		return unresolved("reduce の累積値を追跡できません。", {
+			node: call,
+			checker: ctx.checker,
+		});
 	}
 
 	const body = unwrap(callback.body);

@@ -12,6 +12,7 @@ export interface Aggregation {
 }
 
 export interface GenerationPath {
+	known?: { construction: boolean; sources: boolean; types: boolean };
 	reason?: string;
 	types: string[];
 	sources: string[];

@@ -4,7 +4,7 @@ import type { Checker, Type } from "typescript/sync";
 import { original } from "../references/original";
 import { unwrap } from "../references/unwrap";
 import { empty } from "./paths/empty";
-import { unknown } from "./paths/unknown";
+import { unresolved } from "./unresolved";
 
 function origin(checker: Checker, expression: Node) {
 	const seen = new Set<Node>();
@@ -49,7 +49,10 @@ export function source(
 		value.isTupleType() ||
 		!value.getProperties().length
 	) {
-		return unknown("生成関数の宣言または要素型が不明です。");
+		return unresolved("生成関数の宣言または要素型が不明です。", {
+			node,
+			checker,
+		});
 	}
 
 	return [

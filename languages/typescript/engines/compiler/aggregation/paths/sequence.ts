@@ -7,12 +7,20 @@ import { empty } from "./empty";
 export type Paths = GenerationPath[];
 export type Visit = (node: Node, mode: "array" | "item") => Paths;
 
+function inspected(path: Pick<GenerationPath, "known" | "reason">) {
+	return path.known?.construction ?? !path.reason;
+}
+
 function combine(left: GenerationPath, right: GenerationPath): GenerationPath {
+	const reason = left.reason ?? right.reason;
+	const construction = inspected(left) && inspected(right);
+
 	return {
+		known: reason ? { construction, sources: false, types: false } : undefined,
 		sources: [...new Set([...left.sources, ...right.sources])].sort(),
 		types: [...new Set([...left.types, ...right.types])].sort(),
 		constructed: left.constructed + right.constructed,
-		reason: left.reason ?? right.reason,
+		reason,
 	};
 }
 
