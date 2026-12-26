@@ -70,6 +70,15 @@ type Import struct {
 
 func (Import) kind() string { return "import" }
 
+type TestGap struct {
+	Origin
+	Before string `json:"before"`
+	After  string `json:"after"`
+	Insert int    `json:"insert"`
+}
+
+func (TestGap) kind() string { return "testGap" }
+
 type Spacing struct {
 	Origin
 	Adjacent     bool `json:"adjacent"`
