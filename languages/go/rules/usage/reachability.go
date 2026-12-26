@@ -1,7 +1,6 @@
 package usage
 
 import (
-	"fmt"
 	"go/ast"
 	"go/token"
 	"go/types"
@@ -11,7 +10,6 @@ import (
 	"golang.org/x/tools/go/callgraph/rta"
 	"golang.org/x/tools/go/packages"
 	"golang.org/x/tools/go/ssa"
-	"golang.org/x/tools/go/ssa/ssautil"
 )
 
 type entryPoints struct {
@@ -80,29 +78,6 @@ func reachableFunctions(roots []*ssa.Function) map[token.Position]bool {
 	}
 
 	return seen
-}
-
-func Collect(project facts.Project, scope facts.Scope) (facts.Surface, error) {
-	loaded, files := project.Loaded, project.Files
-	prog, pkgs := ssautil.AllPackages(loaded, ssa.InstantiateGenerics)
-	prog.Build()
-
-	roots := mainEntries(pkgs)
-
-	for _, file := range files {
-		if !file.IsTest() && scope[file.Path].Entry {
-			roots.addPublicAPI(prog.Package(file.Types), publicFile{file.File, file.TypesInfo})
-		}
-	}
-
-	if len(roots.production) == 0 {
-		return facts.Surface{}, fmt.Errorf("main がない場合は go.publicEntries に公開パッケージを指定してください")
-	}
-
-	roots.includeDependencies(loaded)
-	roots.collectUsage(files, testDependencies(files))
-
-	return roots.surface(files, scope), nil
 }
 
 func (roots entryPoints) includeDependencies(loaded []*packages.Package) {

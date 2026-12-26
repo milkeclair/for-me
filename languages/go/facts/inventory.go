@@ -1,6 +1,7 @@
 package facts
 
 type InventoryScope struct {
+	Calls Calls        `json:"calls"`
 	Roots []string     `json:"roots"`
 	Tests []SourceUnit `json:"tests"`
 }
@@ -44,4 +45,23 @@ type GenerationPath struct {
 	Types       []string      `json:"types"`
 	Sources     []string      `json:"sources"`
 	Constructed int           `json:"constructed"`
+}
+
+type Calls struct {
+	Nodes []Routine  `json:"nodes"`
+	Links []CallSite `json:"links"`
+}
+
+type Routine struct {
+	Location string `json:"location"`
+	Name     string `json:"name"`
+	Receiver string `json:"receiver"`
+	Visible  bool   `json:"visible"`
+}
+
+type CallSite struct {
+	Owner  string `json:"owner"`
+	Target string `json:"target"`
+	Use    string `json:"use"`
+	Direct bool   `json:"direct"`
 }

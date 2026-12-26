@@ -43,30 +43,6 @@ func hasBody(file *ast.File) bool {
 	return false
 }
 
-func (roots entryPoints) surface(files []facts.Source, scope facts.Scope) facts.Surface {
-	production, inactive := roots.sources(files, scope)
-	names := declarations{}
-	surface := facts.Surface{Inactive: inactive, Files: []facts.SourceUnit{}, Functions: []*facts.PublicFunction{}, Selectors: [][]string{}}
-	functions := publicFunctions{}
-	tables := dispatchTables{}
-
-	// ファイルの並びに左右されないよう、利用箇所を調べる前に宣言を揃える。
-	for _, file := range production {
-		entry := scope[file.Path].Entry || scope[file.Path].Declared
-		surface.Functions = append(surface.Functions, functions.collect(file, entry)...)
-		surface.Files = append(surface.Files, names.collect(file, scope[file.Path].Entry))
-		tables.collect(file.File, file.TypesInfo)
-	}
-
-	for index, file := range production {
-		surface.Files[index].Links = names.links(file)
-		scanner := surfaceScanner{file, functions, tables}
-		surface.Selectors = append(surface.Selectors, scanner.collectUses()...)
-	}
-
-	return surface
-}
-
 func (functions publicFunctions) collect(file facts.Source, entry bool) []*facts.PublicFunction {
 	var declarations []*facts.PublicFunction
 
@@ -88,36 +64,4 @@ func (functions publicFunctions) collect(file facts.Source, entry bool) []*facts
 	}
 
 	return declarations
-}
-
-type surfaceScanner struct {
-	file      facts.Source
-	functions publicFunctions
-	tables    dispatchTables
-}
-
-func (scan surfaceScanner) collectUses() [][]string {
-	var groups [][]string
-
-	for node := range ast.Preorder(scan.file.File) {
-		var options []string
-
-		switch item := node.(type) {
-		case *ast.Ident:
-			symbol := scan.file.TypesInfo.Uses[item]
-			if target := scan.functions[symbol]; target != nil {
-				target.Users = append(target.Users, scan.file.Location(item.Pos()))
-			}
-		case *ast.CallExpr:
-			options = scan.mapChoices(item)
-		case *ast.SwitchStmt:
-			options = scan.switchChoices(item)
-		}
-
-		if len(options) > 1 {
-			groups = append(groups, options)
-		}
-	}
-
-	return groups
 }
