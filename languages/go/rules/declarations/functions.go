@@ -121,9 +121,7 @@ func (fixed fixedSignatures) inspectFunction(file facts.Source, item *ast.FuncDe
 		callable.Wrapper = decl.forwardsUnchanged(file.Package, item)
 	}
 
-	if !file.IsTest() {
-		callable.Signature = decl.fingerprint(file, item)
-	}
+	callable.Signature = decl.fingerprint(file, item)
 
 	fn := functionBody{file: file, body: item.Body, name: symbol.FullName()}
 	fn.inspectSignature(sig)
