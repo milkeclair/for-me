@@ -43,6 +43,7 @@ theorem incomplete_skipped (path : GenerationPath) (unknown : path.reason.isSome
   have absent : path.reason.isNone = false := by
     cases h : path.reason with
     | none => simp only [h, Option.isSome_none, Bool.false_eq_true] at unknown
+
     | some => rfl
 
   simp only [mixed, absent, Bool.false_and]
