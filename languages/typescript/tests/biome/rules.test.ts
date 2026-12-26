@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { plugins } from "../../../biome-manifest.json";
+import { plugins } from "../../../../biome-manifest.json";
 import { lint } from "./lint";
 
 test("型と値の同居・座標・3語の名前・早期returnを許可する", () => {
