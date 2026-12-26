@@ -1,9 +1,9 @@
 import type { SignatureDeclaration } from "typescript/ast";
 import * as is from "typescript/ast/is";
-import type { Fact } from "../../../../../tooling/policies/subject";
-import { callbacks } from "../references/callbacks";
-import type { FileIndex } from "../references/indexFile";
-import { location } from "../references/location";
+import type { Fact } from "../../../../../../tooling/policies/subject";
+import { callbacks } from "../../references/callbacks";
+import type { FileIndex } from "../../references/indexFile";
+import { location } from "../../references/location";
 import { signature } from "./signature";
 import { wrapper } from "./wrapper";
 

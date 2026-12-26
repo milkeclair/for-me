@@ -1,7 +1,7 @@
 import type { Node } from "typescript/ast";
 import * as is from "typescript/ast/is";
-import type { functions } from "../references/functions";
-import type { FileIndex } from "../references/indexFile";
+import type { functions } from "../../references/functions";
+import type { FileIndex } from "../../references/indexFile";
 
 type Callable = ReturnType<typeof functions>[number];
 

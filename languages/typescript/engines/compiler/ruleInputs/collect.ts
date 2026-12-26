@@ -1,13 +1,12 @@
-import { relative } from "node:path";
 import type { Fact } from "../../../../../tooling/policies/subject";
 import type { Graph } from "../graph/inspect";
 import { authored } from "../references/authored";
 import { forwarding } from "../references/forwarding";
-import { calls } from "./calls";
-import { helpers } from "./helpers";
+import { calls } from "./calls/inspect";
+import { helpers } from "./files/helpers";
+import { size } from "./files/size";
 import { identifiers } from "./identifiers";
 import { imports } from "./imports";
-import { lines } from "./lines";
 import { shapes } from "./shapes";
 import { spacing } from "./spacing";
 import { usage } from "./usage";
@@ -17,10 +16,7 @@ export function collect(graph: Graph) {
 
 	return [
 		...files.flatMap<Fact>((index) => [
-			{
-				file: relative(process.cwd(), index.source.fileName),
-				subject: { kind: "file", lines: lines(index.source) },
-			},
+			size(index.source),
 			...identifiers(index),
 			...calls(index),
 			...spacing(index),
