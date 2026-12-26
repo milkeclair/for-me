@@ -1,66 +1,16 @@
-package rules
+package dependencies
 
 import (
 	"go/ast"
 	"go/token"
-	"path"
-	"strconv"
-	"strings"
 
-	"github.com/milkeclair/forme/languages/go/config"
 	"github.com/milkeclair/forme/languages/go/facts"
 )
-
-func moduleDirectory(file string) string {
-	dir := path.Dir(file)
-	if dir == "." {
-		return ""
-	}
-
-	return dir
-}
-
-func CollectImports(files []facts.Source, settings config.Settings) {
-	groups := append([]string{}, settings.Groups...)
-	packageDirs := map[string]string{}
-	visibility := map[string]facts.Visibility{}
-
-	for _, file := range files {
-		if file.IsTest() {
-			continue
-		}
-
-		packageDirs[file.PkgPath] = moduleDirectory(file.Path)
-		access := visibility[file.PkgPath]
-		access.Entry = access.Entry || settings.IsPublic(file.Path)
-		access.Declared = access.Declared || settings.IsModuleExport(file.Path)
-		visibility[file.PkgPath] = access
-	}
-
-	for _, file := range files {
-		for _, imp := range file.File.Imports {
-			name, err := strconv.Unquote(imp.Path.Value)
-
-			target, ok := packageDirs[name]
-			if err != nil || !ok {
-				continue
-			}
-
-			file.AddFact(file.Location(imp.Pos()), &facts.Import{
-				Source:     moduleDirectory(file.Path),
-				Target:     target,
-				Groups:     groups,
-				Visibility: visibility[name],
-				Test:       file.IsTest(),
-			})
-		}
-	}
-}
 
 func CollectHelpers(files []facts.Source) {
 	consumers := consumerFiles(files)
 	for _, file := range files {
-		if hasFileConstraints(file) || len(file.File.Decls) != 1 {
+		if file.HasConstraints() || len(file.File.Decls) != 1 {
 			continue
 		}
 
@@ -72,15 +22,6 @@ func CollectHelpers(files []facts.Source) {
 		position := file.Fset.PositionFor(decl.Name.Pos(), false)
 		helperCandidate{file, decl}.collect(files, consumers[position])
 	}
-}
-
-func hasFileConstraints(file facts.Source) bool {
-	if file.IsTest() || strings.Contains(file.Text, "//go:build") ||
-		strings.Contains(file.Text, "// +build") {
-		return true
-	}
-
-	return strings.Contains(path.Base(file.Path), "_")
 }
 
 type helperCandidate struct {
@@ -97,7 +38,7 @@ func (item helperCandidate) collect(files []facts.Source, users map[string]bool)
 	}
 
 	for _, other := range files {
-		if users[other.Path] && other.Path != file.Path && !hasFileConstraints(other) {
+		if users[other.Path] && other.Path != file.Path && !other.HasConstraints() {
 			file.AddFact(file.Path, &facts.Helper{
 				Lines:      file.LineCount(),
 				Statements: len(callable.Body.List),

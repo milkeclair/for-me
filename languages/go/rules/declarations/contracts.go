@@ -1,4 +1,4 @@
-package rules
+package declarations
 
 import (
 	"go/ast"
@@ -38,19 +38,8 @@ func collectContracts(files []facts.Source) fixedSignatures {
 
 type assignment struct{ field, value ast.Expr }
 
-func identifierOf(expr ast.Expr) *ast.Ident {
-	switch item := ast.Unparen(expr).(type) {
-	case *ast.Ident:
-		return item
-	case *ast.SelectorExpr:
-		return item.Sel
-	}
-
-	return nil
-}
-
 func (fixed fixedSignatures) bindField(pkg *packages.Package, assign assignment) {
-	field, ok := pkg.TypesInfo.Uses[identifierOf(assign.field)].(*types.Var)
+	field, ok := pkg.TypesInfo.Uses[facts.IdentifierOf(assign.field)].(*types.Var)
 	if !ok || !field.IsField() || field.Pkg() == nil {
 		return
 	}
@@ -70,7 +59,7 @@ func (fixed fixedSignatures) bindField(pkg *packages.Package, assign assignment)
 		return
 	}
 
-	if fn, ok := pkg.TypesInfo.Uses[identifierOf(assign.value)].(*types.Func); ok {
+	if fn, ok := pkg.TypesInfo.Uses[facts.IdentifierOf(assign.value)].(*types.Func); ok {
 		fixed[pkg.Fset.PositionFor(fn.Pos(), false)] = true
 	}
 }

@@ -1,4 +1,4 @@
-package rules
+package declarations
 
 import (
 	"crypto/sha256"

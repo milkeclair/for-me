@@ -35,18 +35,12 @@ func Run(settings config.Settings) (*facts.Report, error) {
 		return nil, err
 	}
 
-	project := rules.Project{Loaded: loaded, Files: files}
+	project := facts.Project{Loaded: loaded, Files: files}
 
-	report.Surface, err = project.CollectUsage(settings)
+	report.Surface, err = rules.Analyze(project, settings)
 	if err != nil {
 		return nil, err
 	}
-
-	rules.CollectImports(files, settings)
-	rules.CollectHelpers(files)
-	rules.CheckDeprecatedUses(files)
-
-	rules.InspectFiles(files)
 
 	slices.SortStableFunc(report.Findings, func(left, right facts.Finding) int {
 		return strings.Compare(left.File+left.Rule, right.File+right.Rule)

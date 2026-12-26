@@ -1,10 +1,12 @@
-package rules
+package usage
 
 import (
 	"go/ast"
 	"go/token"
 	"go/types"
 	"slices"
+
+	"github.com/milkeclair/forme/languages/go/facts"
 )
 
 type dispatchTables map[types.Object]*ast.CompositeLit
@@ -24,7 +26,7 @@ func (tables dispatchTables) collect(file *ast.File, info *types.Info) {
 			}
 		case *ast.AssignStmt:
 			if decl.Tok == token.DEFINE && len(decl.Lhs) == 1 {
-				tables.register(info.Defs[identifierOf(decl.Lhs[0])], decl.Rhs[0])
+				tables.register(info.Defs[facts.IdentifierOf(decl.Lhs[0])], decl.Rhs[0])
 			}
 		}
 
@@ -89,7 +91,7 @@ func (scan surfaceScanner) choices(values []ast.Expr) []string {
 	var locations []string
 
 	for _, value := range values {
-		symbol := scan.file.TypesInfo.Uses[identifierOf(value)]
+		symbol := scan.file.TypesInfo.Uses[facts.IdentifierOf(value)]
 		target := scan.functions[symbol]
 		// 一部しか解決できない集合を、公開関数の一覧と誤認しない。
 		if target == nil {
@@ -110,7 +112,7 @@ func (scan surfaceScanner) mapChoices(call *ast.CallExpr) []string {
 		return nil
 	}
 
-	symbol := scan.file.TypesInfo.Uses[identifierOf(index.X)]
+	symbol := scan.file.TypesInfo.Uses[facts.IdentifierOf(index.X)]
 
 	literal := scan.tables[symbol]
 	if literal == nil {
