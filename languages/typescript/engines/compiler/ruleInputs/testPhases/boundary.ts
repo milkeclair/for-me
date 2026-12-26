@@ -2,7 +2,7 @@ import type { Statement } from "typescript/ast";
 import type { Fact } from "../../../../../../tooling/policies/subject";
 import { location } from "../../references/location";
 
-type Phase = "arrange" | "act" | "verify" | "testCase";
+type Phase = "arrange" | "act" | "consume" | "testCase";
 
 export interface Marker {
 	phase: Phase;

@@ -5,6 +5,7 @@ import type { Checker } from "typescript/sync";
 import type { Fact } from "../../../../../../tooling/policies/subject";
 import type { Graph } from "../../graph/inspect";
 import type { FileIndex } from "../../references/indexFile";
+import { action } from "./action";
 import { boundary, type Marker } from "./boundary";
 import { cases } from "./cases";
 import { consumer } from "./consumer";
@@ -50,6 +51,31 @@ function mark(markers: Map<Statement, Marker>, use: Use) {
 	markers.set(first, { phase: "act", confirmed, reason });
 }
 
+// 結果を後の入力に使う場合、途中の呼び出しだけで処理の終端とは決められない。
+function reused(
+	use: Use,
+	context: { block: Block; checker: Checker; index: number },
+) {
+	if (!use.chained || use.inline || !use.choices.length) {
+		return false;
+	}
+
+	const later = context.block.statements.slice(context.index + 1);
+
+	return later.some((stmt) => {
+		if (!is.isVariableStatement(stmt)) {
+			return false;
+		}
+
+		const values = stmt.declarationList.declarations.flatMap((decl) =>
+			decl.initializer ? [decl.initializer] : [],
+		);
+		const inputs = action(values, context);
+
+		return inputs.choices.some((choice) => use.choices.includes(choice));
+	});
+}
+
 function classify(block: Block, checker: Checker) {
 	const markers = new Map<Statement, Marker>();
 	const uses = block.statements.map((stmt) =>
@@ -65,7 +91,8 @@ function classify(block: Block, checker: Checker) {
 
 		const confirmed =
 			(use.chained && uses[index - 1]?.chained === true) ||
-			terminal(use, uses.slice(index + 1));
+			(terminal(use, uses.slice(index + 1)) &&
+				!reused(use, { block, checker, index }));
 
 		if (confirmed) {
 			mark(markers, use);
@@ -78,7 +105,7 @@ function classify(block: Block, checker: Checker) {
 		const reason = confirmed
 			? "処理結果を使い、値を返さない呼び出しです。"
 			: "準備と結果の利用を区別できません。";
-		markers.set(stmt, { phase: "verify", confirmed, reason });
+		markers.set(stmt, { phase: "consume", confirmed, reason });
 	}
 
 	return markers;
