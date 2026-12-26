@@ -1,4 +1,4 @@
-import { type Node, NodeFlags } from "typescript/ast";
+import type { Node } from "typescript/ast";
 import * as is from "typescript/ast/is";
 import { unwrap } from "./unwrap";
 
@@ -15,7 +15,7 @@ export const namedFunction = (decl: Node | undefined) => {
 		!is.isVariableDeclaration(decl) ||
 		!decl.initializer ||
 		!is.isIdentifier(decl.name) ||
-		!(decl.parent.flags & NodeFlags.Const)
+		!/^const\b/.test(decl.parent.getText())
 	) {
 		return;
 	}
