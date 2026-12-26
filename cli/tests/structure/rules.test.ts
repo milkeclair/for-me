@@ -97,7 +97,20 @@ items()`;
 		"main.ts": code.replace("return output", "output.length=0;return output"),
 	});
 	expect(matching(changed.diagnostics, rule)).toEqual([]);
-	expect(changed.coverage[0].unknown).toHaveLength(1);
+	expect(matching(changed.coverage, scattered)).toEqual([
+		expect.objectContaining({ unit: "resolvedSlot", total: 0 }),
+	]);
+	expect(matching(changed.coverage, rule)).toEqual([
+		expect.objectContaining({
+			unit: "return",
+			unknown: [
+				{
+					location: expect.stringContaining("main.ts"),
+					reason: expect.any(String),
+				},
+			],
+		}),
+	]);
 });
 
 test("幅は未使用の実装も数え、テストを含めず10件を許容する", () => {
@@ -133,7 +146,12 @@ test("接頭辞は単語単位で、連携する集合の最長一致だけを�
 	const rule = "modules/repeatedPrefix";
 	expect(matching(run(files).diagnostics, rule)).toEqual([
 		expect.objectContaining({
-			evidence: expect.objectContaining({ prefix: "user profile" }),
+			evidence: expect.objectContaining({
+				prefix: "user profile",
+				links: expect.arrayContaining([
+					["parts/userProfileLoad.ts", "parts/user-profile-save.ts"],
+				]),
+			}),
 		}),
 	]);
 	expect(
@@ -156,7 +174,19 @@ test("共同利用する処理を除いても2組の専用実装がある場合�
 		"edit/shared.ts": "export {};",
 	};
 	const rule = "modules/mixedOwnership";
-	expect(matching(run(files).diagnostics, rule)).toHaveLength(1);
+	expect(matching(run(files).diagnostics, rule)).toEqual([
+		expect.objectContaining({
+			evidence: {
+				owners: expect.arrayContaining([
+					expect.objectContaining({
+						entry: "edit/size.ts",
+						exclusive: ["edit/height.ts", "edit/width.ts"],
+						dependencies: [],
+					}),
+				]),
+			},
+		}),
+	]);
 	expect(
 		matching(
 			run({ ...files, "edit/x.ts": 'import "./height";' }).diagnostics,
