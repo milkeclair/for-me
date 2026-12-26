@@ -31,9 +31,9 @@ def width (box : Box) := box.width
 
 def combine (first second third : Nat) := first + second + third
 
-def explicit {α : Type} [Inhabited α] (a b : Nat) (_h : a ≤ b) : α → Nat := fun _ => a+b
+def explicit {α : Type} [Inhabited α] (left right : Nat) (_h : left ≤ right) : α → Nat := fun _ => left+right
 
-def nested (p : Nat) : Nat → Nat → Nat := fun x y => p+x+y
+def nested (base : Nat) : Nat → Nat → Nat := fun x y => base+x+y
 
 theorem sequenceLaw (a b c : Nat) : a+b+c = a+b+c := by rfl
 `,
@@ -72,7 +72,7 @@ test(
 theorem addZero (a : Nat) : a + 0 = a := by
   simp
 theorem localValue (a : Nat) : a = a := by
-  have n := a
+  have localCopy := a
   exact rfl
 
 theorem branches (n : Nat) : n = n := by
@@ -80,15 +80,15 @@ theorem branches (n : Nat) : n = n := by
   | zero => rfl
   | succ k => rfl
 
-def count (n : Nat) : Nat := Id.run do
-  let next := n+1
-  if n == 0 then return next
-  let a := next + n
-  let b := a + n
-  let c := b + n
-  let d := c + n
-  let e := d + n
-  let value := e + n
+def count (input : Nat) : Nat := Id.run do
+  let next := input+1
+  if input == 0 then return next
+  let first := next + input
+  let second := first + input
+  let third := second + input
+  let fourth := third + input
+  let fifth := fourth + input
+  let value := fifth + input
   return value
 `.replaceAll("\n", "\r\n");
 
@@ -135,23 +135,23 @@ test(
   second : Nat
   third : Nat
 
-def run (c : Config) := c.first + c.second + c.third
+def run (config : Config) := config.first + config.second + config.third
 
-def forward (c : Config) := run c
+def forward (config : Config) := run config
 
-def outer (c : Config) := forward c
+def outer (config : Config) := forward config
 
-def doOne (a : Nat) : Nat := Id.run do
-  let b := a+1
-  let c := b+b
+def doOne (initial : Nat) : Nat := Id.run do
+  let next := initial+1
+  let total := next+next
 
-  return c
+  return total
 
-def doTwo (x : Nat) : Nat := Id.run do
-  let y := x+1
-  let z := y+y
+def doTwo (initial : Nat) : Nat := Id.run do
+  let next := initial+1
+  let total := next+next
 
-  return z
+  return total
 
 theorem untyped : True := by
   have := True.intro
