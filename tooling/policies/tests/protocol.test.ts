@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { spawnSync } from "node:child_process";
-import { executable } from "../runtime/executable";
+import { executable } from "../../runtime/executable";
 
 test.each([
 	["未定義の種類", { kind: "unknown" }],

@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
-import type { Module } from "../engines/compiler/graph/build";
-import { traverse } from "../engines/compiler/graph/traverse";
+import type { Module } from "../../engines/compiler/graph/build";
+import { traverse } from "../../engines/compiler/graph/traverse";
 
 function dependency(
 	target: string,

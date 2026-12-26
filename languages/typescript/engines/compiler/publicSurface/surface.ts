@@ -133,6 +133,25 @@ function recordUsers(
 	}
 }
 
+function collectTests(
+	input: ReturnType<typeof runtimeFiles>,
+	roots: Graph["roots"],
+) {
+	const result = inventory(input, roots);
+	const functions = new Map<number, Operation>();
+
+	for (const [path, item] of input.tests) {
+		const { file, connect } = sourceUnit(item.index, {
+			path,
+			root: roots.tests.has(path),
+		});
+		recordUsers(item.index, { functions, connect });
+		result.scope.tests.push(file);
+	}
+
+	return result;
+}
+
 export function surface(graph: Pick<Graph, "modules" | "roots">): Surface {
 	const { roots } = graph;
 	const input = runtimeFiles(graph);
@@ -172,7 +191,7 @@ export function surface(graph: Pick<Graph, "modules" | "roots">): Surface {
 	}
 
 	return {
-		inventory: inventory(input, roots),
+		inventory: collectTests(input, roots),
 		files,
 		inactive,
 		functions: [...functions.values()],

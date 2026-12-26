@@ -24,5 +24,10 @@ export function runtimeFiles({
 			!item.isGenerated && !roots.tests.has(file) && !roots.helpers.has(file),
 	);
 
-	return { sources, reachable };
+	const tests = [...modules].filter(
+		([file, item]) =>
+			!item.isGenerated && (roots.tests.has(file) || roots.helpers.has(file)),
+	);
+
+	return { sources, reachable, tests };
 }
