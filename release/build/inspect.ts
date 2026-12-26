@@ -7,6 +7,7 @@ const files = [
 	"spacing",
 	"syntaxChecks",
 	"shapes",
+	"branches",
 	"collections",
 	"functions",
 	"project",
