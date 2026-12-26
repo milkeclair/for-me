@@ -26,6 +26,7 @@ func Analyze(project facts.Project, settings config.Settings) (facts.Surface, er
 	}
 
 	surface.Inventory = dependencies.Inventory(project.Files, scope)
+	surface.Inventory.Scope.Tests = usage.TestUnits(project.Files, scope)
 	surface.Inventory.Aggregates = aggregation.Collect(project.Files, scope)
 
 	dependencies.CollectImports(project.Files, dependencies.Options{Groups: settings.Groups, Scope: scope})

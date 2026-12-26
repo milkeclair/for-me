@@ -14,7 +14,7 @@ func Inventory(files []facts.Source, scope facts.Scope) facts.Inventory {
 	names := origins{}
 
 	for _, file := range files {
-		if file.IsTest() || scope[file.Path].Generated {
+		if scope[file.Path].Generated {
 			continue
 		}
 
@@ -25,7 +25,7 @@ func Inventory(files []facts.Source, scope facts.Scope) facts.Inventory {
 	}
 
 	for _, file := range files {
-		if !file.IsTest() && !scope[file.Path].Generated {
+		if !scope[file.Path].Generated {
 			refs := references{names, file}
 			refs.inspect(&result.Edges, &result.Slots)
 		}
