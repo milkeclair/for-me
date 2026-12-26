@@ -5,7 +5,6 @@ import (
 	"go/types"
 
 	"github.com/milkeclair/forme/languages/go/facts"
-
 	"golang.org/x/tools/go/packages"
 )
 

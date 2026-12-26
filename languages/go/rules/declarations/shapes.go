@@ -65,6 +65,12 @@ func checkShapeConversion(file facts.Source, item *ast.CallExpr) {
 	}
 }
 
+type functionBody struct {
+	file facts.Source
+	body *ast.BlockStmt
+	name string
+}
+
 type signatureSlot struct {
 	functionBody
 	parameterKey string

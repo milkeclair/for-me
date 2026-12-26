@@ -64,3 +64,32 @@ func (scan block) condition(expr ast.Expr) {
 		}
 	}
 }
+
+func (scan block) assign(item *ast.AssignStmt) {
+	if len(item.Lhs) != 1 || len(item.Rhs) != 1 {
+		scan.invalidate(item)
+
+		return
+	}
+
+	identifier, ok := item.Lhs[0].(*ast.Ident)
+	if !ok {
+		scan.invalidate(item)
+
+		return
+	}
+
+	source := item.Rhs[0]
+
+	object := scan.file.TypesInfo.ObjectOf(identifier)
+	if scan.record(source) {
+		result := scan.trace(source)
+		scan.invalidate(source)
+		scan.locals[object] = result
+	} else if name := facts.IdentifierOf(source); name != nil {
+		scan.aliases[object] = scan.producer(name)
+	} else {
+		delete(scan.aliases, object)
+		scan.invalidate(item)
+	}
+}
