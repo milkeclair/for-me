@@ -58,10 +58,41 @@ const boundaries = (facts: Fact[], kind: "cases" | "phases") => {
 	};
 };
 
+export interface OrganizationIssue {
+	unknown?: boolean;
+	file: string;
+	rule: string;
+	message: string;
+	evidence: unknown;
+}
+
+const fileCoverage = (total: number, items: OrganizationIssue[]) =>
+	["files/mixedLevels", "files/mixedResponsibilities"].map((rule) => {
+		const unknown = items
+			.filter((item) => item.rule === rule)
+			.map((item) => ({
+				location: item.file,
+				reason: item.message,
+				evidence: item.evidence,
+			}));
+
+		return {
+			rule,
+			unit: "file",
+			total,
+			checked: total - unknown.length,
+			unknown,
+		};
+	});
+
 // 件数は各解析器が共通判定に渡した入力の単位で示す。
 export const coverage = (
 	{ inventory, files }: Pick<Surface, "inventory" | "files">,
-	{ outcomes, facts }: { outcomes: Outcome[]; facts: Fact[] },
+	{
+		outcomes,
+		facts,
+		uncertain,
+	}: { outcomes: Outcome[]; facts: Fact[]; uncertain: OrganizationIssue[] },
 ) => {
 	if (!inventory) {
 		return [];
@@ -94,6 +125,9 @@ export const coverage = (
 			unit: "boundary",
 			...boundaries(facts, "cases"),
 		},
+		...(inventory.scope.calls
+			? fileCoverage(inventory.files.length, uncertain)
+			: []),
 		measured("modules/directoryWidth", sample),
 		measured("modules/repeatedPrefix", sample),
 		measured("modules/mixedOwnership", sample),

@@ -56,7 +56,27 @@ structure SourceUnit where
   links : Array UseLink
   deriving FromJson
 
+structure Routine where
+  location : String
+  name : String
+  receiver : String
+  visible : Bool
+  deriving FromJson, ToJson, Inhabited
+
+structure CallSite where
+  owner : String
+  target : String
+  use : String
+  direct : Bool
+  deriving FromJson, ToJson, Inhabited
+
+structure Calls where
+  nodes : Array Routine
+  links : Array CallSite
+  deriving FromJson
+
 structure FileScope where
+  calls : Option Calls
   roots : Array String
   tests : Array SourceUnit
   deriving FromJson

@@ -1,3 +1,4 @@
+import rules.files.review
 import rules.modules.fileCycles
 import protocol.request
 import protocol.response
@@ -23,14 +24,15 @@ private def analyze (input : Json) : Except String Json := do
     ("fileCycles", toJson (fileCycles facts)),
     ("layout", toJson layout),
     ("outcomes", toJson (Organization.outcomes (surface.bind (·.declarations.inventory)))),
-    ("organization", toJson ((surface.map Organization.review).getD #[])),
+    ("organization", toJson ((surface.map Organization.review).getD #[] ++
+      FileRoles.review (surface.bind (·.declarations.inventory)))),
     ("decisions", toJson decisions)
   ]
 
 def main (args : List String) : IO Unit := do
   if args == ["--catalog"] then
     IO.println (Json.mkObj [
-      ("common", toJson ((rules.map metadata) ++ Organization.catalog)),
+      ("common", toJson ((rules.map metadata) ++ Organization.catalog ++ FileRoles.catalog)),
       ("go", toJson (goRules.map metadata))
     ]).compress
 
