@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process";
 import { closeSync, openSync, unlinkSync } from "node:fs";
 import { executable } from "../runtime/executable";
 import { temporary } from "../runtime/temporary";
+import { coverage } from "./coverage";
 import { type Boundary, type Decision, explain } from "./explain";
 import { generated } from "./generated";
 import type { Fact } from "./subject";
@@ -41,34 +42,14 @@ const maxBuffer = 67_108_864;
 export interface ReviewReport {
 	items: Boundary[];
 	separations: Review["separations"];
-	coverage?: {
-		rule: string;
-		total: number;
-		checked: number;
-		unknown: string[];
-	};
+	coverage: ReturnType<typeof coverage>;
 }
 
 function summary(review: Review, items: Boundary[]): ReviewReport {
-	const aggregates = review.surface.inventory?.aggregates;
-
-	if (!aggregates) {
-		return { items, separations: review.separations };
-	}
-
-	const unknown = aggregates
-		.filter((item) => !item.closed)
-		.map((item) => item.location);
-
 	return {
 		items,
 		separations: review.separations,
-		coverage: {
-			rule: "functions/mixedAggregation",
-			total: aggregates.length,
-			checked: aggregates.length - unknown.length,
-			unknown,
-		},
+		coverage: coverage(review.surface),
 	};
 }
 

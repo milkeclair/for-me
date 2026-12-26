@@ -58,7 +58,7 @@ function explain(rule: string, explained: Set<string>) {
 function reviews(isJson: boolean) {
 	const boundaries: (Boundary & Pick<Origin, "language" | "project">)[] = [];
 
-	const coverage: (NonNullable<ReviewReport["coverage"]> &
+	const coverage: (ReviewReport["coverage"][number] &
 		Pick<Origin, "language" | "project">)[] = [];
 	const separations: (Separation & Pick<Origin, "language" | "project">)[] = [];
 
@@ -76,8 +76,8 @@ function reviews(isJson: boolean) {
 			boundaries.push({ ...item, language, project });
 		}
 
-		if (result.coverage) {
-			coverage.push({ ...result.coverage, language, project });
+		for (const item of result.coverage) {
+			coverage.push({ ...item, language, project });
 		}
 
 		for (const pair of result.separations ?? []) {

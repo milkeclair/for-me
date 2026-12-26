@@ -38,10 +38,11 @@ private def buckets (files : Names) : Index := Id.run do
   return index
 
 -- 同じ親の全規約を列挙するレジストリだけでは、特定の接頭辞のまとまりを裏付けられない。
-private def connected (graph : Graph) (group : Names) : Bool := Id.run do
-  let some first := group.toList.head? | return false
+private def connections (graph : Graph) (group : Names) : Option (List (String × String)) := do
+  let first ← group.toList.head?
   let dir := folder first
   let mut adjacent : Index := {}
+  let mut links := []
 
   for target in group do
     for caller in members graph.incoming target do
@@ -53,6 +54,7 @@ private def connected (graph : Graph) (group : Names) : Bool := Id.run do
           (members graph.outgoing caller).toList.any (fun f => folder f == dir && !group.contains f) then
         continue
 
+      links := (caller, target) :: links
       adjacent := add (add adjacent (caller, target)) (target, caller)
 
   let mut visited : Names := {}
@@ -67,7 +69,9 @@ private def connected (graph : Graph) (group : Names) : Bool := Id.run do
     visited := visited.insert x
     pending := (members adjacent x).toList ++ pending
 
-  return group.toList.all visited.contains
+  guard (group.toList.all visited.contains)
+
+  return links.mergeSort fun a b => a.1 < b.1 || (a.1 == b.1 && a.2 <= b.2)
 
 private def inspect (graph : Graph) (files : Names) : Array Problem := Id.run do
   let groups := buckets files
@@ -84,15 +88,15 @@ private def inspect (graph : Graph) (files : Names) : Array Problem := Id.run do
 
     if group.toList.any (fun f => reported.contains f || graph.roots.contains f) then continue
 
-    if !connected graph group then continue
+    let some links := connections graph group | continue
 
     reported := reported.union group
     let names := ordered group
     let dir := folder names.head!
 
     issues := issues.push (Problem.mk dir
-      s!"「{key}」で始まる{group.size}ファイルが依存・併用でつながっています。所属を確認してください。"
-      (json% {"prefix":$key,"files":$names}))
+      s!"「{key}」で始まる{group.size}ファイルが依存・併用でつながっています。{String.intercalate "、" names}"
+      (json% {"prefix":$key,"files":$names,"links":$links}))
 
   return issues
 

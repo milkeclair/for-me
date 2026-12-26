@@ -23,7 +23,16 @@ private def trace (outgoing : Index) (entries : Names) : Index := Id.run do
 
   return owners
 
-private def inspect (graph : Graph) (files : Names) : Array Lean.Json := Id.run do
+private structure Group where
+  entry : String
+  exclusive : List String
+  dependencies : List (String × String)
+  deriving Lean.ToJson
+
+private def description (group : Group) :=
+  group.entry ++ " → " ++ String.intercalate "、" group.exclusive
+
+private def inspect (graph : Graph) (files : Names) : Array Group := Id.run do
   let entries := files.filter fun file =>
     graph.roots.contains file || (members graph.incoming file).toList.any (!files.contains ·)
   let owners := trace graph.outgoing entries
@@ -50,7 +59,12 @@ private def inspect (graph : Graph) (files : Names) : Array Lean.Json := Id.run 
     if group.toList.any (fun file => (members graph.incoming file).toList.any unknown.contains) then
       continue
 
-    results := results.push (json% {"entry":$entry, "exclusive":$(ordered group)})
+    let dependencies := (ordered group).flatMap fun file =>
+      let outside := (members graph.outgoing file).filter fun target =>
+        files.contains target && !group.contains target
+
+      (ordered outside).map (file, ·)
+    results := results.push ⟨entry, ordered group, dependencies⟩
 
   return results
 
@@ -59,7 +73,7 @@ def mixedOwnership : Policy :=
     fun ctx => inFolders ctx.graph.directories fun dir files =>
       let groups := inspect ctx.graph files
       if groups.size < 2 then #[] else
-        #[⟨dir, s!"{groups.size}つの入口の専用実装が混在しています。入口ごとに所属を整理してください。",
+        #[⟨dir, s!"{groups.size}つの入口の専用実装が混在しています。{String.intercalate "\n  " (groups.toList.map description)}",
           json% {"owners":$groups}⟩]⟩
 
 end Organization
