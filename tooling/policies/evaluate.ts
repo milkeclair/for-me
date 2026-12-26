@@ -48,12 +48,12 @@ export interface ReviewReport {
 
 function summary(
 	review: Review,
-	result: { items: Boundary[]; outcomes: Outcome[] },
+	result: { items: Boundary[]; outcomes: Outcome[]; facts: Fact[] },
 ): ReviewReport {
 	return {
 		items: result.items,
 		separations: review.separations,
-		coverage: coverage(review.surface, result.outcomes),
+		coverage: coverage(review.surface, result),
 	};
 }
 
@@ -89,6 +89,18 @@ function finding(fact: Fact, { rule, message }: Result) {
 			insert,
 			rule,
 			message: `${message} 参照先 ${subject.target || "."}`,
+		};
+	}
+
+	if (subject.kind === "testGap") {
+		const { before, after, reason } = subject;
+
+		return {
+			file,
+			insert,
+			rule,
+			message,
+			details: { evidence: { before, after, reason } },
 		};
 	}
 
@@ -154,7 +166,7 @@ export function evaluate(facts: Fact[], { outputs, review, record }: Context) {
 		: undefined;
 
 	if (analysis && review) {
-		record?.(summary(review, { items: analysis.boundaries, outcomes }));
+		record?.(summary(review, { items: analysis.boundaries, outcomes, facts }));
 	}
 
 	const findings = results.map((result) => finding(facts[result.id], result));
