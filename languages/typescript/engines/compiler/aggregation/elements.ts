@@ -1,12 +1,13 @@
 import type { Node, VariableDeclaration } from "typescript/ast";
 import * as is from "typescript/ast/is";
 import type { FileIndex } from "../references/indexFile";
-import { alternatives } from "./alternatives";
-import { empty } from "./empty";
-import { type Paths, sequence, type Visit } from "./paths";
-import { unknown } from "./unknown";
+import { alternatives } from "./paths/alternatives";
+import { empty } from "./paths/empty";
+import { type Paths, sequence, type Visit } from "./paths/sequence";
+import { unknown } from "./paths/unknown";
 
 interface Context {
+	checker: FileIndex["checker"];
 	uses: FileIndex["uses"];
 	end: number;
 	visit: Visit;
@@ -88,6 +89,39 @@ function branches(block: Node, writes: Map<Node, Paths>): Paths {
 	return inspect(block);
 }
 
+function observed(use: Node, checker: FileIndex["checker"]) {
+	const access = use.parent;
+
+	if (is.isIfStatement(access) && access.expression === use) {
+		return true;
+	}
+
+	if (is.isPropertyAccessExpression(access) && access.name.text === "length") {
+		const test = access.parent;
+
+		return (
+			is.isIfStatement(test) ||
+			(is.isPrefixUnaryExpression(test) && test.getText().startsWith("!"))
+		);
+	}
+
+	if (
+		is.isCallExpression(access) &&
+		access.arguments[1] === use &&
+		is.isPropertyAccessExpression(access.expression)
+	) {
+		const key = access.expression.name;
+		const symbol = checker.getSymbolAtLocation(key);
+
+		return (
+			key.text === "set" &&
+			symbol?.declarations.some((item) =>
+				/lib\..*\.d\.ts$/.test(String(item.path)),
+			)
+		);
+	}
+}
+
 export function elements(decl: VariableDeclaration, ctx: Context): Paths {
 	const block = decl.parent.parent.parent;
 
@@ -105,11 +139,7 @@ export function elements(decl: VariableDeclaration, ctx: Context): Paths {
 
 		const access = use.parent;
 
-		if (
-			is.isPropertyAccessExpression(access) &&
-			access.name.text === "length" &&
-			is.isIfStatement(access.parent)
-		) {
+		if (observed(use, ctx.checker)) {
 			continue;
 		}
 

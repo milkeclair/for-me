@@ -1,5 +1,5 @@
-import type { GenerationPath } from "../../../../../tooling/policies/inventory";
-import type { Paths } from "./paths";
+import type { GenerationPath } from "../../../../../../tooling/policies/inventory";
+import type { Paths } from "./sequence";
 import { unknown } from "./unknown";
 
 const maxPaths = 64;

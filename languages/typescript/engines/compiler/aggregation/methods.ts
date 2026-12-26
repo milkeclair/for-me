@@ -2,28 +2,57 @@ import type { CallExpression, Node } from "typescript/ast";
 import * as is from "typescript/ast/is";
 import type { Checker } from "typescript/sync";
 import { unwrap } from "../references/unwrap";
-import { sequence, type Visit } from "./paths";
+import { alternatives } from "./paths/alternatives";
+import { empty } from "./paths/empty";
+import { sequence, type Visit } from "./paths/sequence";
+import { unknown } from "./paths/unknown";
 import { source } from "./producer";
-import { unknown } from "./unknown";
 
 interface Context {
 	checker: Checker;
 	visit: Visit;
 }
 
-function callbackBody(body: Node) {
-	if (!is.isBlock(body)) {
-		return body;
+function returned(node: Node): Node[] | undefined {
+	if (is.isReturnStatement(node) && node.expression) {
+		return [node.expression];
 	}
 
-	const last = body.statements.at(-1);
+	if (is.isThrowStatement(node)) {
+		return [];
+	}
 
-	if (
-		last &&
-		is.isReturnStatement(last) &&
-		body.statements.slice(0, -1).every(is.isVariableStatement)
-	) {
-		return last.expression;
+	if (is.isBlock(node)) {
+		return callbackBody(node);
+	}
+}
+
+function callbackBody(body: Node): Node[] | undefined {
+	if (!is.isBlock(body)) {
+		return [body];
+	}
+
+	const values: Node[] = [];
+
+	for (const statement of body.statements) {
+		if (is.isVariableStatement(statement)) {
+			continue;
+		}
+
+		if (is.isIfStatement(statement) && !statement.elseStatement) {
+			const exit = returned(statement.thenStatement);
+
+			if (!exit) {
+				return;
+			}
+
+			values.push(...exit);
+			continue;
+		}
+
+		const last = returned(statement);
+
+		return last && [...values, ...last];
 	}
 }
 
@@ -39,28 +68,32 @@ function transform(call: CallExpression, ctx: Context) {
 		return source(callback, { checker: ctx.checker, value });
 	}
 
-	const body = callbackBody(callback.body);
+	const bodies = callbackBody(callback.body);
 	const first = callback.parameters[0];
 	const method = call.expression;
 
-	if (!body || !is.isPropertyAccessExpression(method)) {
+	if (!bodies?.length || !is.isPropertyAccessExpression(method)) {
 		return unknown("変換関数の返却経路が複雑です。");
 	}
 
-	if (
-		first &&
-		is.isIdentifier(body) &&
-		ctx.checker.getSymbolAtLocation(body) ===
-			ctx.checker.getSymbolAtLocation(first.name)
-	) {
-		return ctx.visit(method.expression, "array");
-	}
+	return alternatives(
+		bodies.flatMap((body) => {
+			if (
+				first &&
+				is.isIdentifier(body) &&
+				ctx.checker.getSymbolAtLocation(body) ===
+					ctx.checker.getSymbolAtLocation(first.name)
+			) {
+				return ctx.visit(method.expression, "array");
+			}
 
-	return ctx.visit(
-		body,
-		ctx.checker.isArrayType(ctx.checker.getTypeAtLocation(body))
-			? "array"
-			: "item",
+			return ctx.visit(
+				body,
+				ctx.checker.isArrayType(ctx.checker.getTypeAtLocation(body))
+					? "array"
+					: "item",
+			);
+		}),
 	);
 }
 
@@ -101,14 +134,24 @@ function reduce(call: CallExpression, ctx: Context) {
 export function methodCall(call: CallExpression, ctx: Context) {
 	const method = call.expression;
 
-	if (
-		!is.isPropertyAccessExpression(method) ||
-		!ctx.checker.isArrayType(ctx.checker.getTypeAtLocation(method.expression))
-	) {
+	if (!is.isPropertyAccessExpression(method)) {
 		return;
 	}
 
 	const receiver = method.expression;
+
+	if (!ctx.checker.isArrayType(ctx.checker.getTypeAtLocation(receiver))) {
+		const property = ctx.checker.getSymbolAtLocation(method.name);
+		const library = property?.declarations.some((item) =>
+			/lib\..*\.d\.ts$/.test(String(item.path)),
+		);
+
+		if (library && method.name.text === "get") {
+			return [empty()];
+		}
+
+		return;
+	}
 
 	switch (method.name.text) {
 		case "map":

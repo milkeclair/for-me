@@ -28,6 +28,23 @@ function other():Item[]{return [second()]}
 function inspect(values:Item[]):Item[]{`;
 
 test.each([
+	[
+		"return [...values.flatMap(x=>{if(!x.size){return []}return list()}),...other(),{size:calc()}]",
+		"violation",
+	],
+	[
+		"const cache=new Map<string,Item[]>();const saved=cache.get('k');if(saved){return saved}const items=list();cache.set('k',items);return items",
+		"valid",
+	],
+	[
+		"const out:Item[]=[];switch(values.length){case 1:out.push(first());break;default:out.push(second());break}out.push({size:calc()});return out",
+		"valid",
+	],
+	[
+		"const out:Item[]=[];values.push(...out);return values.length?out:[first(),second(),{size:calc()}]",
+		"violation",
+	],
+
 	["return [...values.flatMap(()=>list()),...list(),{size:calc()}]", "valid"],
 	[
 		"return [...values.flatMap(()=>list()),...values.flatMap(()=>other()),{size:calc()}]",
@@ -69,4 +86,13 @@ test.each([
 	expect(
 		result.diagnostics.some((issue: { rule: string }) => issue.rule === rule),
 	).toBe(status === "violation");
+});
+
+test("文字列配列を対象外として記録する", () => {
+	const result = run({
+		"main.ts": 'function labels(){ return ["red","blue"]; } labels()',
+	});
+	expect(result.coverage).toContainEqual(
+		expect.objectContaining({ rule, checked: 0, excluded: 1, unknown: [] }),
+	);
 });
