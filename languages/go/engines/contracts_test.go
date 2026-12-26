@@ -91,6 +91,7 @@ func main(){
 		"(" + pkg + ".Local).Start#0":  false,
 		pkg + ".ordinary#0":            false,
 	}
+
 	if !maps.Equal(fixed, expected) {
 		t.Fatal(fixed)
 	}

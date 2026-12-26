@@ -49,6 +49,7 @@ func Generated(){second.Run()}
 	}
 
 	actual := report.Surface.Functions
+
 	if !slices.EqualFunc(actual, want, matchFunction) {
 		t.Fatalf("unexpected functions: %v", actual)
 	}
@@ -119,11 +120,13 @@ var choices = map[string]func(){"a":first.Run,"b":second.Run}
 	const first, second = "first/job.go:2:6", "second/job.go:2:6"
 
 	expected := [][]string{{first, second}, {second, first}}
+
 	if !slices.EqualFunc(report.Surface.Selectors, expected, slices.Equal[[]string]) {
 		t.Fatal(report.Surface.Selectors)
 	}
 
 	unused := report.Surface.Functions[0]
+
 	if unused.Name != "Unused" || !unused.Entry || unused.Users == nil || len(unused.Users) != 0 {
 		t.Fatal(unused)
 	}
