@@ -3,33 +3,36 @@ import * as is from "typescript/ast/is";
 import type { Fact } from "../../../../../../tooling/policies/subject";
 import type { Module } from "../../graph/build";
 import type { Graph } from "../../graph/inspect";
+import { namedFunction } from "../../references/namedFunction";
 import { lines } from "./lines";
 
 const small = (item: Pick<Module, "index">) => {
 	const { source, nodes } = item.index;
+	const [statement] = source.statements;
 
 	if (source.statements.length !== 1) {
-		return undefined;
+		return;
 	}
 
-	const declaration = source.statements[0];
+	const declarations = is.isVariableStatement(statement)
+		? statement.declarationList.declarations
+		: [statement];
+	const target =
+		declarations.length === 1 ? namedFunction(declarations[0]) : undefined;
+
+	if (!target?.fn.body || /^(?:[A-Z]|use[A-Z0-9])/.test(target.name.text)) {
+		return;
+	}
 
 	if (
-		!is.isFunctionDeclaration(declaration) ||
-		!declaration.name ||
-		!declaration.body
+		nodes.some((node) => is.isCallExpression(node) || is.isNewExpression(node))
 	) {
-		return undefined;
+		return;
 	}
 
-	if (!is.isBlock(declaration.body)) {
-		return undefined;
-	}
+	const { body } = target.fn;
 
-	return !/^(?:[A-Z]|use[A-Z0-9])/.test(declaration.name.text) &&
-		!nodes.some((node) => is.isCallExpression(node) || is.isNewExpression(node))
-		? declaration.body.statements.length
-		: undefined;
+	return is.isBlock(body) ? body.statements.length : 1;
 };
 
 const users = (graph: Pick<Graph, "modules" | "production">) => {

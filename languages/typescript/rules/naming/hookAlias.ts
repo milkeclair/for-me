@@ -4,6 +4,7 @@ import type { Checker } from "typescript/sync";
 import type { Graph } from "../../engines/compiler/graph/inspect";
 import { authored } from "../../engines/compiler/references/authored";
 import { location } from "../../engines/compiler/references/location";
+import { namedFunction } from "../../engines/compiler/references/namedFunction";
 
 const hook = /^use(?:[A-Z0-9]|$)/;
 
@@ -21,9 +22,7 @@ const original = (node: Node, checker: Checker) => {
 		const value =
 			alias && checker.getAliasedSymbol(alias).valueDeclaration?.resolve();
 
-		return value && is.isFunctionDeclaration(value)
-			? value.name?.text
-			: undefined;
+		return namedFunction(value)?.name.text;
 	}
 
 	if (is.isBindingElement(node)) {

@@ -70,3 +70,25 @@ test("JSXのProps名を変えても転送経路をたどる", () => {
 
 	expect(logs).toContain("functions/passThrough");
 });
+
+test("アロー関数でも専用ヘルパー、単純な委譲、Hook の別名を識別する", () => {
+	const { logs } = project({
+		"main.ts":
+			'import {double} from "./double";import theme from "./theme";const run=(id:number)=>id;const execute=(id:number)=>run(id);execute(double(theme()));',
+		"double.ts": "export const double=(value:number)=>value*2;",
+		"theme.ts": "const useTheme=()=>1;export default useTheme;",
+	});
+
+	expect(logs).toContain("functions/redundantWrapper");
+	expect(logs).toContain("modules/singleConsumer");
+	expect(logs).toContain("naming/hookAlias");
+});
+
+test("再帰するアロー関数を自身への単純な委譲としない", () => {
+	const { logs, code } = project({
+		"main.ts":
+			"const descend:(value:number)=>number=(id:number)=>descend(id); descend(1);",
+	});
+
+	expect(code, logs).toBe(0);
+});
