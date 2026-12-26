@@ -1,6 +1,6 @@
 import { reasons } from "../../tooling/diagnostics/reasons";
 
-function resolveName(name: string) {
+const resolveName = (name: string) => {
 	if (reasons.has(name)) {
 		return name;
 	}
@@ -18,9 +18,9 @@ function resolveName(name: string) {
 	}
 
 	return matches[0];
-}
+};
 
-export function why(args: string[]) {
+export const why = (args: string[]) => {
 	if (args.length !== 1 || !args[0].trim()) {
 		throw Error("使い方: forme why <規約名>  例: forme why naming/wordCount");
 	}
@@ -28,4 +28,4 @@ export function why(args: string[]) {
 	const rule = resolveName(args[0]);
 
 	console.log(`${rule}\n  ${reasons.get(rule)}`);
-}
+};

@@ -1,7 +1,7 @@
 import type { Engine as GoEngine } from "../../languages/go/config/load";
 import type { Engine } from "../../languages/typescript/config/read";
 
-export function targets(names: string[]) {
+export const targets = (names: string[]) => {
 	const lean = new Set<string>();
 	const go = new Set<GoEngine>();
 	const typescript = new Set<Engine>();
@@ -53,4 +53,4 @@ export function targets(names: string[]) {
 		typescript: [...typescript],
 		templates: [...templates],
 	};
-}
+};

@@ -5,7 +5,7 @@ import { sectionFor } from "../../tooling/config/section";
 import { createReport, type Reporter } from "../../tooling/diagnostics/report";
 import { targets } from "./targets";
 
-export function runChecks(args: string[]) {
+export const runChecks = (args: string[]) => {
 	const output = createReport(args.includes("--json"));
 
 	try {
@@ -21,16 +21,16 @@ export function runChecks(args: string[]) {
 	} finally {
 		output.flush();
 	}
-}
+};
 
-function defaultTypescript(config: Record<string, unknown>) {
+const defaultTypescript = (config: Record<string, unknown>) => {
 	return (
 		config.typescript !== undefined ||
 		(config.go === undefined && config.lean === undefined)
 	);
-}
+};
 
-function inspect(args: string[], output: Reporter) {
+const inspect = (args: string[], output: Reporter) => {
 	const write = args.includes("--write");
 	const names = args.filter((arg) => arg !== "--write");
 	const { typescript, templates, go, lean } = targets(names);
@@ -58,4 +58,4 @@ function inspect(args: string[], output: Reporter) {
 	if (lean || (useDefaults && config.lean)) {
 		checkLean(output, write);
 	}
-}
+};
