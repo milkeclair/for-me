@@ -22,8 +22,13 @@ type Slot struct {
 }
 
 type Aggregation struct {
-	Location    string   `json:"location"`
-	Closed      bool     `json:"closed"`
+	Location string           `json:"location"`
+	Paths    []GenerationPath `json:"paths"`
+	Excluded string           `json:"excluded,omitempty"`
+}
+
+type GenerationPath struct {
+	Reason      string   `json:"reason,omitempty"`
 	Types       []string `json:"types"`
 	Sources     []string `json:"sources"`
 	Constructed int      `json:"constructed"`

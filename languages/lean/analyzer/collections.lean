@@ -95,8 +95,10 @@ def inspectCollections (expr : Expr) (context : Position × NameSet) : Scan Unit
 
   let parts ← inspectElements (← zetaReduce expr) modules
   let file ← location pos
-  let item := json% {"location":$file,"closed":$(parts.closed),"types":[$(element.toString)],
+  let reason := if parts.closed then none else some "生成元を追跡できません。"
+  let path := json% {"reason":$reason,"types":[$(element.toString)],
     "sources":$(parts.sources),"constructed":$(parts.constructed)}
+  let item := json% {"location":$file,"paths":[$path]}
   modify fun out => {out with aggregates := out.aggregates.push item}
 
 end Inspect

@@ -22,6 +22,7 @@ private def analyze (input : Json) : Except String Json := do
     ("diagnostics", findings (rules ++ goRules) (view.facts ++ checks ++ issues)),
     ("fileCycles", toJson (fileCycles facts)),
     ("layout", toJson layout),
+    ("outcomes", toJson (Organization.outcomes (surface.bind (·.declarations.inventory)))),
     ("organization", toJson ((surface.map Organization.review).getD #[])),
     ("decisions", toJson decisions)
   ]

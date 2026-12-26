@@ -7,7 +7,12 @@ export interface Slot {
 
 export interface Aggregation {
 	location: string;
-	closed: boolean;
+	paths: GenerationPath[];
+	excluded?: string;
+}
+
+export interface GenerationPath {
+	reason?: string;
 	types: string[];
 	sources: string[];
 	constructed: number;
