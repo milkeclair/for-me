@@ -56,9 +56,9 @@ function callSite(node: Node, checker: Checker) {
 		: "product";
 }
 
-// 検証値を作った宣言だけをたどる。期待値やエラーメッセージの準備は含めない。
+// 標準メソッドによる結果の変換をたどり、実行元の文を重複なく集める。
 export function action(
-	actual: Node,
+	inputs: readonly Node[],
 	{ block, checker }: { block: Block; checker: Checker },
 ) {
 	const inline = new Set<Node>();
@@ -102,8 +102,11 @@ export function action(
 		node.forEachChild((child) => trace(child, owner));
 	}
 
-	trace(actual);
+	for (const input of inputs) {
+		trace(input);
+	}
+
 	const choices = products.size ? products : helpers;
 
-	return !inline.size && choices.size === 1 ? [...choices][0] : undefined;
+	return { choices: [...choices], inline: inline.size > 0 };
 }

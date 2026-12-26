@@ -39,7 +39,9 @@ function execute(cwd: string, mode: "check" | "write") {
 	const { diagnostics } = JSON.parse(result.stdout.toString());
 
 	return diagnostics.filter(
-		(item: { rule: string }) => item.rule === "spacing/testPhases",
+		(item: { rule: string }) =>
+			item.rule === "spacing/testPhases" ||
+			item.rule === "spacing/betweenTestCases",
 	);
 }
 
@@ -74,10 +76,15 @@ test("別名の検証APIを解決し、境界の空行だけを一度挿入す�
 
 		const issues = execute(cwd, "check");
 
-		expect(issues).toHaveLength(2);
+		expect(issues.map((item: { rule: string }) => item.rule)).toEqual([
+			"spacing/testPhases",
+			"spacing/testPhases",
+			"spacing/betweenTestCases",
+		]);
 		expect(readFileSync(file, "utf8")).toBe(source);
 
 		const fixed = source
+			.replace('spec("comment"', '\r\nspec("comment"')
 			.replace("  const result =", "\r\n  const result =")
 			.replace("  verify(result).toBe(3)", "\r\n  verify(result).toBe(3)");
 

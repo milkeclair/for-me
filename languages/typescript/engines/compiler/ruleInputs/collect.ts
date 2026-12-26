@@ -21,7 +21,7 @@ export function collect(graph: Graph) {
 			...identifiers(index),
 			...calls(index),
 			...spacing(index),
-			...phases(index),
+			...phases(index, graph.roots),
 			...forwarding(index),
 		]),
 		...helpers(graph),
