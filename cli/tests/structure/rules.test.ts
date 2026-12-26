@@ -113,7 +113,7 @@ items()`;
 	]);
 });
 
-test("幅は未使用の実装も数え、テストを含めず10件を許容する", () => {
+test("幅はテストを含めて直下10件を許容する", () => {
 	const files = Object.fromEntries(
 		Array.from({ length: 10 }, (_unused, index) => [
 			`src/file${index}.ts`,
@@ -123,13 +123,12 @@ test("幅は未使用の実装も数え、テストを含めず10件を許容す
 	const sample = {
 		"main.ts": "export {};",
 		...files,
-		"src/test.test.ts": "export {};",
 	};
 	const rule = "modules/directoryWidth";
 	expect(matching(run(sample).diagnostics, rule)).toHaveLength(0);
 	expect(
 		matching(
-			run({ ...sample, "src/extra.ts": "export {};" }).diagnostics,
+			run({ ...sample, "src/extra.test.ts": "export {};" }).diagnostics,
 			rule,
 		),
 	).toHaveLength(1);
