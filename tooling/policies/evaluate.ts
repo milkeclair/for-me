@@ -7,6 +7,19 @@ import { generated } from "./generated";
 import type { Fact } from "./subject";
 import { encodeReview, type Review } from "./surface";
 
+interface Analysis {
+	organization: {
+		file: string;
+		message: string;
+		rule: string;
+		evidence: unknown;
+	}[];
+	diagnostics: Result[];
+	layout: Decision[];
+	decisions: Decision[];
+	fileCycles: string[][];
+}
+
 interface Result {
 	id: number;
 	rule: string;
@@ -25,10 +38,44 @@ function cycleFinding(path: string[]) {
 
 const maxBuffer = 67_108_864;
 
+export interface ReviewReport {
+	items: Boundary[];
+	separations: Review["separations"];
+	coverage?: {
+		rule: string;
+		total: number;
+		checked: number;
+		unknown: string[];
+	};
+}
+
+function summary(review: Review, items: Boundary[]): ReviewReport {
+	const aggregates = review.surface.inventory?.aggregates;
+
+	if (!aggregates) {
+		return { items, separations: review.separations };
+	}
+
+	const unknown = aggregates
+		.filter((item) => !item.closed)
+		.map((item) => item.location);
+
+	return {
+		items,
+		separations: review.separations,
+		coverage: {
+			rule: "functions/mixedAggregation",
+			total: aggregates.length,
+			checked: aggregates.length - unknown.length,
+			unknown,
+		},
+	};
+}
+
 interface Context {
 	outputs: string[];
 	review?: Review;
-	record?: (boundaries: Boundary[]) => void;
+	record?: (result: ReviewReport) => void;
 }
 
 function encode(facts: Fact[], outputs: string[]) {
@@ -100,17 +147,8 @@ export function evaluate(facts: Fact[], { outputs, review, record }: Context) {
 		review: review ? encodeReview(review) : null,
 	};
 	const output = invoke(JSON.stringify(input));
-	const {
-		diagnostics,
-		decisions,
-		layout,
-		fileCycles,
-	}: {
-		diagnostics: Result[];
-		layout: Decision[];
-		decisions: Decision[];
-		fileCycles: string[][];
-	} = JSON.parse(output);
+	const { organization, diagnostics, decisions, layout, fileCycles }: Analysis =
+		JSON.parse(output);
 	const results = diagnostics.filter((issue) => issue.id < facts.length);
 
 	const analysis = review
@@ -124,8 +162,8 @@ export function evaluate(facts: Fact[], { outputs, review, record }: Context) {
 			})
 		: undefined;
 
-	if (analysis) {
-		record?.(analysis.boundaries);
+	if (analysis && review) {
+		record?.(summary(review, analysis.boundaries));
 	}
 
 	const findings = results.map((result) => finding(facts[result.id], result));
@@ -139,5 +177,9 @@ export function evaluate(facts: Fact[], { outputs, review, record }: Context) {
 		})),
 		...(analysis?.findings ?? []),
 		...fileCycles.map(cycleFinding),
+		...organization.map(({ evidence, ...issue }) => ({
+			...issue,
+			details: { evidence },
+		})),
 	];
 }

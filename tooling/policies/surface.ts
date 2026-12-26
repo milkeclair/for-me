@@ -1,5 +1,7 @@
 import { posix } from "node:path";
 import type { Intent } from "../config/intent";
+import type { Separation } from "../config/separations";
+import type { Inventory } from "./inventory";
 
 export interface Operation {
 	name: string;
@@ -9,6 +11,7 @@ export interface Operation {
 }
 
 export interface Surface {
+	inventory?: Inventory;
 	files: SourceUnit[];
 	inactive: string[];
 	functions: Operation[];
@@ -16,6 +19,7 @@ export interface Surface {
 }
 
 export interface Review {
+	separations?: Separation[];
 	surface: Surface;
 	groups: string[];
 	intents: Map<string, Intent>;
@@ -24,6 +28,8 @@ export interface Review {
 export function encodeReview(review: Review) {
 	return {
 		declarations: review.surface,
+		separations:
+			review.separations?.map(({ left, right }) => ({ left, right })) ?? [],
 		groups: review.groups.map((group) =>
 			posix.normalize(group.replaceAll("\\", "/")),
 		),

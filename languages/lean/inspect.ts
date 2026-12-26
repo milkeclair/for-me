@@ -1,6 +1,6 @@
 import type { Finding } from "../../tooling/diagnostics/report";
+import type { ReviewReport } from "../../tooling/policies/evaluate";
 import { evaluate } from "../../tooling/policies/evaluate";
-import type { Boundary } from "../../tooling/policies/explain";
 import type { Review } from "../../tooling/policies/surface";
 import type { FileReport } from "./analyze";
 import { graph } from "./graph";
@@ -8,7 +8,7 @@ import { leanRules } from "./rules";
 
 interface Settings extends Omit<Review, "surface"> {
 	published: Set<string>;
-	record: (items: Boundary[]) => void;
+	record: (items: ReviewReport) => void;
 }
 
 export function inspect(files: FileReport[], settings: Settings): Finding[] {
@@ -17,7 +17,7 @@ export function inspect(files: FileReport[], settings: Settings): Finding[] {
 	const common = evaluate(facts, {
 		outputs: [],
 		record,
-		review: { groups, intents, surface },
+		review: { groups, intents, surface, separations: settings.separations },
 	});
 	const specific = files.flatMap((report) =>
 		report.findings.map(({ file, rule, line }) => {

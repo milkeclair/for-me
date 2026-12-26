@@ -1,6 +1,6 @@
 import type { Finding } from "../../../tooling/diagnostics/report";
+import type { ReviewReport } from "../../../tooling/policies/evaluate";
 import { evaluate } from "../../../tooling/policies/evaluate";
-import type { Boundary } from "../../../tooling/policies/explain";
 import { generated } from "../../../tooling/policies/generated";
 import type { Fact } from "../../../tooling/policies/subject";
 import type { Review, Surface } from "../../../tooling/policies/surface";
@@ -17,7 +17,7 @@ export function analyze(
 	cwd: string,
 	settings: Pick<ReturnType<typeof load>, "options" | "levels"> & {
 		review?: Omit<Review, "surface">;
-		record?: (items: Boundary[]) => void;
+		record?: (items: ReviewReport) => void;
 	},
 ) {
 	const output = invoke(cwd, { input: settings.options });

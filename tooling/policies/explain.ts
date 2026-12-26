@@ -77,7 +77,7 @@ function describeBoundary(boundary: Boundary, errors: string[]) {
 }
 
 export function explain(
-	review: Review,
+	review: Pick<Review, "intents">,
 	results: { decisions: Decision[]; failed: Set<number> },
 ) {
 	const boundaries: Boundary[] = [];

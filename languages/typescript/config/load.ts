@@ -3,6 +3,10 @@ import { type Intent, intents } from "../../../tooling/config/intent";
 import { type Level, levels } from "../../../tooling/config/levels";
 import { paths } from "../../../tooling/config/paths";
 import { record } from "../../../tooling/config/record";
+import {
+	type Separation,
+	separations,
+} from "../../../tooling/config/separations";
 import { type Engine, read } from "./read";
 import { typescriptRules } from "./rules";
 
@@ -18,7 +22,11 @@ export interface Settings {
 	engines?: Engine[];
 	project: string;
 	roots: ProjectPaths;
-	modules: { groups: string[]; intents: Map<string, Intent> };
+	modules: {
+		separations: Separation[];
+		groups: string[];
+		intents: Map<string, Intent>;
+	};
 	levels: Map<string, Level>;
 }
 
@@ -54,6 +62,7 @@ export function load(): Settings {
 		modules: {
 			groups: paths(modules.groups),
 			intents: intents(modules.boundaries),
+			separations: separations(["."], modules.separations).get(".") ?? [],
 		},
 	};
 }

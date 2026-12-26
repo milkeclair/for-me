@@ -9,7 +9,8 @@ private def analyze (input : Json) : Except String Json := do
   let items ← input.getObjValAs? (Array Json) "facts"
   let facts ← decode items
   let surface ← input.getObjValAs? (Option Surface) "review"
-  let view := (surface.map (Visibility.resolve · facts)).getD ⟨facts, {}, {}⟩
+  let view := (surface.map fun s =>
+    Visibility.resolve ⟨s.declarations.files, s.declarations.inactive⟩ facts).getD ⟨facts, {}, {}⟩
   let decisions := (surface.map (reviewBoundaries · view)).getD #[]
   let layout := (surface.map fun data => reviewLayout (Layout.index data (view, decisions))).getD #[]
   let issues := layout.mapIdx fun index issue =>
@@ -21,13 +22,14 @@ private def analyze (input : Json) : Except String Json := do
     ("diagnostics", findings (rules ++ goRules) (view.facts ++ checks ++ issues)),
     ("fileCycles", toJson (fileCycles facts)),
     ("layout", toJson layout),
+    ("organization", toJson ((surface.map Organization.review).getD #[])),
     ("decisions", toJson decisions)
   ]
 
 def main (args : List String) : IO Unit := do
   if args == ["--catalog"] then
     IO.println (Json.mkObj [
-      ("common", toJson (rules.map metadata)),
+      ("common", toJson ((rules.map metadata) ++ Organization.catalog)),
       ("go", toJson (goRules.map metadata))
     ]).compress
 

@@ -1,12 +1,14 @@
 import type { Level } from "../config/levels";
+import type { Separation } from "../config/separations";
+import type { ReviewReport } from "../policies/evaluate";
 import type { Boundary } from "../policies/explain";
 import { reasons } from "./reasons";
 
 export interface Finding {
+	details?: { info?: boolean; evidence?: unknown };
 	rule: string;
 	file: string;
 	message: string;
-	info?: boolean;
 	insert?: number;
 }
 
@@ -17,21 +19,13 @@ interface Origin {
 	isLinter?: boolean;
 }
 
-interface Diagnostic {
-	language: Origin["language"];
-	project: string;
-	rule: string;
-	file: string;
-	level: Exclude<Level, "off">;
-	why: string | null;
-	message: string;
-}
-
 function severity(
-	issue: Pick<Finding, "info" | "rule">,
+	issue: Pick<Finding, "details" | "rule">,
 	origin: Pick<Origin, "levels">,
 ) {
-	return origin.levels?.get(issue.rule) ?? (issue.info ? "info" : "error");
+	return (
+		origin.levels?.get(issue.rule) ?? (issue.details?.info ? "info" : "error")
+	);
 }
 
 function printIssue(issue: Finding, origin: Origin) {
@@ -61,26 +55,44 @@ function explain(rule: string, explained: Set<string>) {
 	}
 }
 
-export function createReport(isJson: boolean) {
-	const diagnostics: Diagnostic[] = [];
-	const explained = new Set<string>();
-
+function reviews(isJson: boolean) {
 	const boundaries: (Boundary & Pick<Origin, "language" | "project">)[] = [];
+
+	const coverage: (NonNullable<ReviewReport["coverage"]> &
+		Pick<Origin, "language" | "project">)[] = [];
+	const separations: (Separation & Pick<Origin, "language" | "project">)[] = [];
 
 	function record(
 		origin: Pick<Origin, "language" | "project">,
-		items: Boundary[],
+		result: ReviewReport,
 	) {
-		if (isJson) {
-			for (const item of items) {
-				boundaries.push({
-					...item,
-					language: origin.language,
-					project: origin.project,
-				});
-			}
+		if (!isJson) {
+			return;
+		}
+
+		const { language, project } = origin;
+
+		for (const item of result.items) {
+			boundaries.push({ ...item, language, project });
+		}
+
+		if (result.coverage) {
+			coverage.push({ ...result.coverage, language, project });
+		}
+
+		for (const pair of result.separations ?? []) {
+			separations.push({ ...pair, language, project });
 		}
 	}
+
+	return { record, boundaries, separations, coverage };
+}
+
+export function createReport(isJson: boolean) {
+	const diagnostics: Record<string, unknown>[] = [];
+	const explained = new Set<string>();
+
+	const { record, boundaries, separations, coverage } = reviews(isJson);
 
 	function report(origin: Origin, findings: Finding[]) {
 		const { language, project } = origin;
@@ -93,18 +105,17 @@ export function createReport(isJson: boolean) {
 				continue;
 			}
 
-			const diagnostic: Diagnostic = {
-				language,
-				project,
-				level,
-				why: reasons.get(rule) ?? null,
-				rule,
-				file,
-				message,
-			};
-
 			if (isJson) {
-				diagnostics.push(diagnostic);
+				diagnostics.push({
+					language,
+					project,
+					rule,
+					file,
+					message,
+					level,
+					why: reasons.get(rule) ?? null,
+					evidence: issue.details?.evidence,
+				});
 			} else {
 				printIssue(issue, origin);
 				explain(rule, explained);
@@ -118,7 +129,14 @@ export function createReport(isJson: boolean) {
 
 	function flush() {
 		if (isJson) {
-			console.log(JSON.stringify({ diagnostics, boundaries }));
+			console.log(
+				JSON.stringify({
+					diagnostics,
+					boundaries,
+					coverage,
+					separations,
+				}),
+			);
 		}
 	}
 

@@ -6,8 +6,9 @@ import { paths } from "../../tooling/config/paths";
 import { projectIntents } from "../../tooling/config/projects";
 import { record } from "../../tooling/config/record";
 import { sectionFor } from "../../tooling/config/section";
+import { separations } from "../../tooling/config/separations";
 import type { Finding, Reporter } from "../../tooling/diagnostics/report";
-import type { Boundary } from "../../tooling/policies/explain";
+import type { ReviewReport } from "../../tooling/policies/evaluate";
 import { analyze } from "./analyze";
 import { findings } from "./findings";
 import { inspect as custom } from "./inspect";
@@ -127,20 +128,23 @@ function settings() {
 	return {
 		projects: new Set(projects),
 		levels: levels(section.rules ?? {}, leanRules.keys()),
-		intents: projectIntents(projects, options.boundaries),
+		boundaries: {
+			intents: projectIntents(projects, options.boundaries),
+			separations: separations(projects, options.separations),
+		},
 		groups: paths(options.groups),
 		published: new Set(paths(options.public)),
 	};
 }
 
 export function checkLean(output: Reporter, shouldWrite: boolean) {
-	const { projects, levels, intents, groups, published } = settings();
+	const { projects, levels, boundaries, groups, published } = settings();
 
 	for (const project of projects) {
 		const names = sources(project);
 		const origin: { language: "lean"; project: string; levels: typeof levels } =
 			{ language: "lean", project, levels };
-		const records: Boundary[] = [];
+		const records: ReviewReport[] = [];
 
 		function run() {
 			records.length = 0;
@@ -153,8 +157,9 @@ export function checkLean(output: Reporter, shouldWrite: boolean) {
 			return custom(analyze(project, names), {
 				groups,
 				published,
-				intents: intents.get(project) ?? new Map(),
-				record: (items) => records.push(...items),
+				intents: boundaries.intents.get(project) ?? new Map(),
+				separations: boundaries.separations.get(project) ?? [],
+				record: (items) => records.push(items),
 			});
 		}
 
@@ -173,7 +178,10 @@ export function checkLean(output: Reporter, shouldWrite: boolean) {
 				throw Error("空行の修正後に Lean の検証に失敗しました。");
 			}
 
-			output.record(origin, records);
+			for (const result of records) {
+				output.record(origin, result);
+			}
+
 			output.report(
 				origin,
 				issues.map((issue) => ({ ...issue, file: join(project, issue.file) })),

@@ -38,13 +38,17 @@ private def forwarded (files : Array SourceUnit) : Std.HashMap String (Array Str
 
   return table
 
-def resolve (surface : Surface) (facts : Array Fact) : View := Id.run do
-  let walls := surface.declarations.files.foldl (fun set file =>
+structure Sources where
+  files : Array SourceUnit
+  inactive : Array String
+
+def resolve (source : Sources) (facts : Array Fact) : View := Id.run do
+  let walls := source.files.foldl (fun set file =>
     if file.body || !file.exports.isEmpty then set.insert (directoryOf file.path) else set)
-    (Std.HashSet.ofList (surface.declarations.inactive.toList.map directoryOf))
-  let publicFiles := surface.declarations.files.foldl (fun set file =>
+    (Std.HashSet.ofList (source.inactive.toList.map directoryOf))
+  let publicFiles := source.files.foldl (fun set file =>
     if file.exports.isEmpty then set else set.insert file.path) (∅ : Std.HashSet String)
-  let aliases := forwarded surface.declarations.files
+  let aliases := forwarded source.files
   let mut result : View := ⟨#[], {}, {}⟩
 
   for fact in facts do
