@@ -31,7 +31,9 @@ test(
 
 			expect(readFileSync(join(cwd, "Demo/Proof.lean"), "utf8")).toBe(source);
 			write("Demo/Proof.lean", "theorem finished : True := by trivial\n");
+
 			const clean = run("check", "lean");
+
 			expect(clean.exitCode, clean.stderr.toString()).toBe(0);
 		} finally {
 			rmSync(cwd, { recursive: true, force: true });
@@ -51,12 +53,16 @@ test(
 				"Demo.lean",
 				"namespace A\nnamespace A\ndef sample := 1\nend A\nend A\n",
 			);
+
 			const lint = run("check", "lean");
+
 			expect(lint.exitCode).toBe(1);
 			expect(lint.stderr.toString()).toContain("lean/lint");
 			write("Demo/Import.lean", "import Demo\n");
 			write("Demo.lean", "def sample : Nat := true\n");
+
 			const build = run("check");
+
 			expect(build.exitCode).toBe(1);
 			expect(build.stderr.toString().match(/lean\/build/g)).toHaveLength(1);
 		} finally {

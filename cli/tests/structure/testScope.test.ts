@@ -87,6 +87,7 @@ test("テスト内の分散利用は独立した2組を検出する", () => {
 	};
 
 	const rule = "modules/scatteredUse";
+
 	const result = run(fixture);
 
 	expect(result.diagnostics).toContainEqual(expect.objectContaining({ rule }));

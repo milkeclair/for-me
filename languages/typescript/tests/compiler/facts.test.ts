@@ -9,6 +9,7 @@ test("識別子と呼び出しを抽出し、型引数やプロパティと値�
  const state=update(1,false);
  `,
 	});
+
 	expect(logs).toContain("naming/wordCount");
 	expect(logs.match(/naming\/vagueName/g)).toHaveLength(1);
 	expect(logs).toContain("functions/booleanArgument");
@@ -19,6 +20,7 @@ test("関数の前と連続した変数宣言に空行を挿入する", () => {
 		"main.ts":
 			"function first(){}\nfunction second(){}\nconst aa=1;\nconst bb=2;\nconst cc=3;\nconst dd=4;\nconst ee=5;\nconst ff=6;\n",
 	});
+
 	expect(code, logs).toBe(0);
 	expect(source).toContain("\n\nfunction second");
 	expect(source).toContain("\n\nconst ff");
@@ -34,6 +36,7 @@ test("名前を変えた実装を検出し、演算子の違いは残す", () =>
  function subtract(cost:number){const net=cost-1;const gross=net*2;return gross;}
  `,
 	});
+
 	expect(logs.match(/functions\/duplicateImplementation/g)).toHaveLength(1);
 });
 
@@ -42,5 +45,6 @@ test("グループ指定がない場合も深い参照を検出する", () => {
 		"main.ts": 'import "./ui/dialog/content";',
 		"ui/dialog/content.ts": "export {};",
 	});
+
 	expect(logs).toContain("modules/privateImport");
 });

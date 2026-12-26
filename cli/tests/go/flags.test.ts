@@ -34,6 +34,7 @@ test(
 			expect(readFileSync(source, "utf8")).toBe(tagged);
 
 			const fixed = Bun.spawnSync([...command, "--write"], { cwd, env });
+
 			expect(fixed.stderr.toString()).toContain("functions/parameterObject");
 			expect(readFileSync(source, "utf8")).toContain(
 				"first, second, third int",

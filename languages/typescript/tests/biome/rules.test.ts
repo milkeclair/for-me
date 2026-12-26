@@ -13,6 +13,7 @@ test("型と値の同居・座標・3語の名前・早期returnを許可する"
  return offsets;
  }
  `);
+
 	expect(code, logs).toBe(0);
 });
 
@@ -60,6 +61,7 @@ test.each([
 	["class Panel {}", "クラスを"],
 ])("%s をエラーにする", (source, message) => {
 	const { code, logs } = lint(source);
+
 	expect(code, logs).toBe(1);
 	expect(logs).toContain(message);
 });
@@ -70,11 +72,13 @@ test("名前付きの型、異種の型の組み合わせ、既定のパネル�
  export type Snapshot=Awaited<ReturnType<typeof load>>;
  export { default } from "./Settings";
  `);
+
 	expect(code, logs).toBe(0);
 });
 
 test("文数・宣言・ネストの上限ちょうどを許可する", () => {
 	const limit = 20;
+
 	const { code, logs } = lint(`
  export function run(isReady:boolean, key:string){
  const aa=0;const bb=0;const cc=0;const dd=0;const ee=0;
@@ -91,11 +95,13 @@ test("文数・宣言・ネストの上限ちょうどを許可する", () => {
 
  sequence();
  `);
+
 	expect(code, logs).toBe(0);
 });
 
 test("利用側で標準の整形と共有ルールが両方動く", () => {
 	const { code, logs } = lint("export let total=1;", { command: "check" });
+
 	expect(code).toBe(1);
 	expect(logs).toContain("let を");
 	expect(logs).toContain("format");
@@ -105,6 +111,7 @@ const violations = "let ready=false;const run=()=>()=>()=>()=>0;";
 
 test("関数のルールだけをまとめて有効にする", () => {
 	const { logs } = lint(violations, { rules: ["functions"] });
+
 	expect(logs).toContain("関数のネスト");
 	expect(logs).not.toContain("真偽値には");
 });
@@ -113,6 +120,7 @@ test("カテゴリをまたいで選んだルールだけを有効にする", ()
 	const { logs } = lint(violations, {
 		rules: ["functions/nesting", "naming/booleanPrefix"],
 	});
+
 	expect(logs).toContain("関数のネスト");
 	expect(logs).toContain("真偽値には");
 	expect(logs).not.toContain("let を");
@@ -129,6 +137,7 @@ test("通常ファイルは4項目まで許可する", () => {
 		"export function read(\n\tthis: unknown,\n\tinput: { a: string; b: string; c: string; d: string },\n\tkey: string,\n) {\n\treturn input.a + key;\n}\n",
 		{ command: "check" },
 	);
+
 	expect(code, logs).toBe(0);
 });
 
@@ -136,5 +145,6 @@ test("generatedという名前のディレクトリも既定では検査する",
 	const { logs } = lint("export const title = true;", {
 		generated: "export let name = true;",
 	});
+
 	expect(logs).toContain("let を");
 });

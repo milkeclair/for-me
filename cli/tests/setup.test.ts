@@ -48,6 +48,7 @@ function configured(extra: Record<string, string> = {}) {
 test("GitHubをまとめて導入し、変更済みファイルは明示した場合だけ置き換える", () => {
 	const { run, file } = project();
 	const template = file(".github/pull_request_template.md");
+
 	expect(run("add", "github").exitCode).toBe(0);
 	expect(existsSync(file(".github/ISSUE_TEMPLATE/bug.yml"))).toBe(true);
 	expect(existsSync(file(".github/ISSUE_TEMPLATE/proposal.yml"))).toBe(true);
@@ -64,6 +65,7 @@ test("GitHubをまとめて導入し、変更済みファイルは明示した�
 
 test("対象の誤記があれば書き込み前に停止する", () => {
 	const { run, file } = project();
+
 	expect(run("add", "github", "unknown").exitCode).toBe(1);
 	expect(existsSync(file(".github"))).toBe(false);
 });
@@ -71,6 +73,7 @@ test("対象の誤記があれば書き込み前に停止する", () => {
 test("リンク先のテンプレートは上書きしない", () => {
 	const { run, file } = project();
 	symlinkSync(file("."), file(".github"));
+
 	expect(run("add", "github", "--force").exitCode).toBe(1);
 	expect(existsSync(file("pull_request_template.md"))).toBe(false);
 });
@@ -98,6 +101,7 @@ test("コメント付き設定は保持して手順を表示する", () => {
 	writeFileSync(file("biome.jsonc"), source);
 
 	const result = run("add", "biome");
+
 	expect(result.exitCode).toBe(0);
 	expect(result.stderr.toString()).toContain(preset);
 	expect(readFileSync(file("biome.jsonc"), "utf8")).toBe(source);
@@ -109,6 +113,7 @@ test("Compiler だけを追加し、既存設定を残して後から一式を�
 	const config = file("forme.json");
 	const entries = ["src/main.ts"];
 	writeFileSync(config, JSON.stringify({ typescript: { entries } }));
+
 	expect(run("add", "typescript/compiler").exitCode).toBe(0);
 	expect(existsSync(file("biome.json"))).toBe(false);
 	expect(JSON.parse(readFileSync(config, "utf8")).typescript).toEqual({
@@ -129,9 +134,11 @@ test("Compiler だけを追加し、既存設定を残して後から一式を�
 
 test("未選択のエンジンは更新対象に含めない", () => {
 	const { file, run } = configured({ typescript: "7.1.2" });
+
 	expect(run("add", "typescript/biome").exitCode).toBe(0);
 	const config = file("forme.json");
 	const source = readFileSync(config, "utf8");
+
 	expect(JSON.parse(source).typescript.engines).toEqual(["biome"]);
 	expect(run("update", "typescript/compiler").exitCode).toBe(0);
 	expect(readFileSync(config, "utf8")).toBe(source);
@@ -141,6 +148,7 @@ test("不正なエンジン指定があれば既存設定を保持して停止�
 	const { file, run } = configured();
 	const source = '{"typescript":{"engines":["unknown"]}}';
 	writeFileSync(file("forme.json"), source);
+
 	expect(run("add", "typescript/biome").exitCode).toBe(1);
 	expect(existsSync(file("biome.json"))).toBe(false);
 	expect(readFileSync(file("forme.json"), "utf8")).toBe(source);

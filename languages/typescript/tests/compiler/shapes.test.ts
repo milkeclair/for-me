@@ -11,6 +11,7 @@ test("順序に依存しない重複と引数で受け渡す包含型を区別�
  function end(input:Extended){return begin(input);}
  `,
 	});
+
 	expect(logs).toContain("types/duplicateShape");
 	expect(logs).toContain("types/overlappingShape");
 });
@@ -26,6 +27,7 @@ test("型の合成・引数・推論した戻り値の上限を検査する", ()
  `,
 	});
 	const expectedRoles = 3;
+
 	expect(logs.match(/types\/propertyCount/g)).toHaveLength(expectedRoles);
 	expect(logs).toContain("functions/excessiveInput");
 });
@@ -37,6 +39,7 @@ test("分割代入したオブジェクトも必要な項目に絞る", () => {
  function take({item}:{item:Item}){return item.a;}
  `,
 	});
+
 	expect(logs).toContain("functions/excessiveInput");
 });
 
@@ -50,6 +53,7 @@ test("修飾子の違い・データの受け渡しがない包含・上限ち�
  function take(item:Five){return [item.a,item.b,item.c];}
  `,
 	});
+
 	expect(code, logs).toBe(0);
 });
 
@@ -58,6 +62,7 @@ test("ジェネリック型の単純な型引数の改名を区別しない", ()
 		"main.ts":
 			"type First<Item>={id:number;name:string;value:Item};type Second<Value>={name:string;value:Value;id:number};",
 	});
+
 	expect(logs).toContain("types/duplicateShape");
 });
 
@@ -69,5 +74,6 @@ test("外部 API のコールバックと自作関数の位置引数を区別す
 		},
 		{ publicEntries: ["main.ts"] },
 	);
+
 	expect(logs.match(/functions\/parameterObject/g)).toHaveLength(1);
 });

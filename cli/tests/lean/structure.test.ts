@@ -82,9 +82,11 @@ def labels : List String := ["red", "blue"]
 def fixed : List Item := [makeButton, makeDialog, {color := "fixed"}]
 `,
 			);
+
 			const result = run("check", "lean", "--json");
 			const { diagnostics, coverage } = JSON.parse(result.stdout.toString());
 			const names = diagnostics.map(({ rule }: { rule: string }) => rule);
+
 			expect(names).toContain("modules/scatteredUse");
 			expect(
 				names.filter((rule: string) => rule === "functions/mixedAggregation"),

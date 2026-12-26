@@ -15,6 +15,7 @@ test("内部への参照とファイルに閉路がないモジュール循環�
 		},
 		{ modules },
 	);
+
 	expect(logs).toContain("modules/privateImport");
 	expect(logs).toContain("modules/noCycle");
 	expect(logs).toContain("modules/typeOnlyContract");
@@ -32,6 +33,7 @@ test("同じモジュール内と型だけの循環を許可する", () => {
 		},
 		{ modules },
 	);
+
 	expect(code, logs).toBe(0);
 });
 
@@ -40,6 +42,7 @@ test("グループ未指定でも実行時のファイル循環を検出する",
 		"main.ts": 'import "./other";',
 		"other.ts": 'import "./main";',
 	});
+
 	expect(logs).toContain("modules/noCycle");
 	expect(logs).toMatch(
 		/(main.ts → other.ts → main.ts|other.ts → main.ts → other.ts)/,
@@ -58,6 +61,7 @@ test("公開範囲を指定しても未使用のファイルとexportを検査�
 		},
 		{ modules: { public: ["lib/deep/api.ts", "lib/deep/orphan.ts"] } },
 	);
+
 	expect(logs.match(/modules\/privateImport/g)).toHaveLength(1);
 	expect(logs).toContain("spare は");
 	expect(logs).toContain("lib/deep/orphan.ts  error  unused/files");
@@ -78,6 +82,7 @@ test("同じ所有者の補助処理だけを統合し、公開入口や別の�
 	const findings = logs
 		.split("\n")
 		.filter((line) => line.includes("modules/singleConsumer"));
+
 	expect(findings).toHaveLength(1);
 	expect(findings[0]).toContain("features/a/parts/local.ts");
 });
@@ -103,6 +108,7 @@ test("解決済みの型・副作用・再exportの参照を祖先への依存�
 	);
 
 	const targets = ["types.ts", "parts/init.ts", "entry.ts"];
+
 	expect(logs.match(/modules\/noAncestorImport/g)).toHaveLength(targets.length);
 
 	for (const target of targets) {
@@ -119,6 +125,7 @@ test("同一・子・兄弟と名前の前方一致は祖先扱いしない", ()
 		"author/view/content.ts": "export {};",
 		"auth/start.ts": "export {};",
 	});
+
 	expect(logs).not.toContain("modules/noAncestorImport");
 });
 
@@ -132,6 +139,7 @@ test("生成元が指定されたファイルでは祖先の検査を除外し�
 		},
 		{ generated: ["auto/"] },
 	);
+
 	expect(logs.match(/modules\/noAncestorImport/g)).toHaveLength(1);
 	expect(logs).toContain("manual/code.ts  error  modules/noAncestorImport");
 });

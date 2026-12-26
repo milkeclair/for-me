@@ -21,10 +21,12 @@ test.each([
 		},
 		{ ...invalid, id: 1, sourceGenerated: false },
 	];
+
 	const result = spawnSync(executable("policies"), [], {
 		input: JSON.stringify(input),
 		encoding: "utf8",
 	});
+
 	expect(result.status).toBe(1);
 	expect(result.stderr).toContain("fact 1");
 	expect(result.stdout).toBe("");

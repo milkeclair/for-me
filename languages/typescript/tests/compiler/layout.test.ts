@@ -19,6 +19,7 @@ test("透過的な集約と並ぶ単独の宣言を指摘し、階層数の異�
 		"main.ts":
 			'import {open,star} from "./ui";open();star();import {Dialog} from "./ui/Dialog";Dialog();',
 	});
+
 	expect(mixed.logs).not.toContain("modules/privateImport");
 	expect(mixed.logs).toContain(rule);
 	expect(mixed.logs).toContain("ui/components: group");
@@ -32,6 +33,7 @@ test("透過的な集約と並ぶ単独の宣言を指摘し、階層数の異�
 		"ui/layouts/panel/show.ts": "export function Panel(){}",
 		"main.ts": `${ui}import {Dialog,Panel} from "./ui/layouts";Dialog();Panel();`,
 	});
+
 	expect(aligned.logs).not.toContain(rule);
 });
 
@@ -45,7 +47,9 @@ test("内部への参照を加えても親の分類を変えず同じ参照は�
 			ui +
 			'import {render} from "./ui/dialog/open";render();import {show} from "./ui/dialog/header/show";show();',
 	};
+
 	const result = project(files);
+
 	expect(result.logs).toContain("ui/dialog: unit");
 	expect(result.logs).toContain("modules/privateImport");
 	expect(result.logs).not.toContain("modules/operationBoundary");
@@ -70,7 +74,9 @@ function inspect(commands: object) {
 test("選択処理だけでは分類せず、設定後も兄弟との比較は続ける", () => {
 	expect(inspect({}).logs).toContain("kind と why");
 	expect(inspect({ kind: "group" }).logs).toContain("兄弟の抽象度");
+
 	const result = inspect({ kind: "unit" });
+
 	expect(result.logs).not.toContain(rule);
 	expect(inspect({ kind: "unit", entry: ["dispatch"] }).logs).toContain(
 		"entry は不要",
@@ -88,7 +94,9 @@ test("同じファイル内の独立した操作と入口を宣言単位で区�
 		project(files, { modules: { boundaries: { commands } } });
 
 	expect(run({ why }).logs).toContain("entry と why");
+
 	const valid = run(settings);
+
 	expect(valid.logs).not.toContain(rule);
 	expect(run({ ...settings, entry: ["version"] }).logs).toContain(
 		"子の機能を利用していません",
@@ -106,11 +114,15 @@ test("子の結果を別の子に渡す場合は一つの機能として扱い�
 		"commands/one/a.ts": "export function a(key:string){return key.trim()}",
 		"commands/two/b.ts": "export function b(key:string){return key.length}",
 	};
+
 	const result = project(files);
+
 	expect(result.logs).not.toContain(rule);
+
 	const stale = project(files, {
 		modules: { boundaries: { commands: { why, kind: "unit" } } },
 	});
+
 	expect(stale.logs).toContain("kind は不要");
 });
 
@@ -120,6 +132,7 @@ test("公開入口が未使用でも内部への直接参照を許可しない",
 		"dialog/index.ts": 'export {open} from "./internal/open";',
 		"dialog/internal/open.ts": "export function open(){}",
 	});
+
 	expect(result.logs).toContain("modules/privateImport");
 });
 
@@ -130,6 +143,7 @@ test("子だけが未確定なら親の判定を連鎖させない", () => {
 		"ui/layouts/dialog/show.ts": "export function show(){}",
 		"client/read.ts": "export function read(){}",
 	});
+
 	expect(result.logs).toContain("ui/layouts の役割");
 	expect(result.logs.match(/modules\/directoryLevel/g)).toHaveLength(1);
 });
@@ -145,6 +159,7 @@ test("一時変数を通る合成と、戻り値が別々の処理を区別す�
 			...files,
 			"commands/run.ts": `import {a} from "./one/a";import {b} from "./two/b";export function dispatch(key:string){${body}}`,
 		});
+
 	expect(run("const name=a();return b(name)").logs).not.toContain(rule);
 	expect(run("if(key){return a()}return b(key)").logs).toContain(
 		"共通の結果を確認できない",
@@ -163,6 +178,7 @@ test("同名の入口はファイル名で指定し、単独名では拒否す�
 				boundaries: { commands: { why, kind: "unit", entry: [name] } },
 			},
 		});
+
 	expect(run("dispatch").logs).toContain("一意に解決できません");
 	expect(run("run.ts#dispatch").logs).not.toContain(rule);
 });

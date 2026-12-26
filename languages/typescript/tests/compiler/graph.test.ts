@@ -19,7 +19,9 @@ test("入口から到達する循環だけをたどり、参照された名前�
 		["orphan", dependency("other")],
 		["other", dependency("orphan")],
 	]);
+
 	const { reachable, references } = traverse(modules, new Set(["entry"]));
+
 	expect([...reachable]).toEqual(["entry", "helper"]);
 	expect([...(references.get("helper") ?? [])]).toEqual(["read"]);
 });

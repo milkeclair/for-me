@@ -7,6 +7,7 @@ test("公開オブジェクトの別名と独立した関数利用をたどる",
 		"feature.ts": 'import actions from "./api";actions.second();',
 		"api.ts": "const pair={first(){},second(){}};export default pair;",
 	});
+
 	expect(logs).toContain("exports/groupedFunctions");
 });
 
@@ -19,6 +20,7 @@ test("外部で明示された関数をまとめた契約を許可する", () =>
 		"api.ts":
 			'import type {Plugin} from "plugin";export default {first(){},second(){}} satisfies Plugin;',
 	});
+
 	expect(code, logs).toBe(0);
 });
 
@@ -28,6 +30,7 @@ test("単一利用先の小さい関数と単純な内部委譲を検出する",
 			'import {double} from "./double"; function run(id:number){return id;}function execute(id:number){return run(id);}execute(double(2));',
 		"double.ts": "export function double(value:number){return value*2;}",
 	});
+
 	expect(logs).toContain("functions/redundantWrapper");
 	expect(logs).toContain("modules/singleConsumer");
 });
@@ -37,6 +40,7 @@ test("引数の変更・イベント・コールバックを単純委譲にし�
 		"main.ts":
 			"function run(id:number){return id;}\n\nconst load=()=>run(1);load();[1].map(id=>run(id));",
 	});
+
 	expect(code, logs).toBe(0);
 });
 
@@ -49,6 +53,7 @@ test("転送が2階層続くときだけ指摘する", () => {
  function leaf(source:Input){return source.id;}
  `,
 	});
+
 	expect(logs.match(/functions\/passThrough/g)).toHaveLength(1);
 });
 
@@ -62,5 +67,6 @@ test("JSXのProps名を変えても転送経路をたどる", () => {
  function View({current}:{current:Model}){return null;}
  `,
 	});
+
 	expect(logs).toContain("functions/passThrough");
 });

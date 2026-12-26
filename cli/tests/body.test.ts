@@ -82,6 +82,7 @@ test(
 
 			expect(result.exitCode, logs).toBe(1);
 			const expected = ["leaked", "conditional", "replaced"];
+
 			expect(leaks, logs).toHaveLength(expected.length);
 
 			for (const variable of expected) {

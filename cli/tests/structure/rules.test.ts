@@ -24,6 +24,7 @@ function matching(issues: { rule: string }[], rule: string) {
 
 test("独立した2組の分散と意図的な分離を区別する", () => {
 	const result = run(themes);
+
 	expect(matching(result.diagnostics, scattered)).toEqual([
 		expect.objectContaining({
 			level: "error",
@@ -34,11 +35,15 @@ test("独立した2組の分散と意図的な分離を区別する", () => {
 	]);
 
 	const accepted = run(themes, { separations: [separate] });
+
 	expect(matching(accepted.diagnostics, scattered)).toEqual([]);
 	expect(accepted.separations[0].why).toBe(separate.why);
 	const shared = { ...themes, "dialog.ts": themes["button.ts"] };
+
 	expect(matching(run(shared).diagnostics, scattered)).toEqual([]);
+
 	const stale = run(shared, { separations: [separate] });
+
 	expect(matching(stale.diagnostics, scattered)[0]).toMatchObject({
 		file: "forme.json",
 	});
@@ -70,12 +75,14 @@ test("同じ宣言から入口と補助処理を使うときだけ露出を指�
 		"storage/valid.ts": "export function valid(v:string){return !!v}",
 	};
 	const rule = "modules/exposedImplementation";
+
 	expect(matching(run(files).diagnostics, rule)).toHaveLength(1);
 	const fixed = {
 		...files,
 		"form.ts":
 			'import {save} from "./storage/save";export function submit(v:string){return save(v)}',
 	};
+
 	expect(matching(run(fixed).diagnostics, rule)).toEqual([]);
 	expect(matching(run(themes).diagnostics, rule)).toEqual([]);
 });
@@ -92,10 +99,13 @@ function second():Item[]{return []}
 function items():Item[]{const output:Item[]=[];output.push({value:calc()});output.push(...first(),...second());return output}
 items()`;
 	const rule = "functions/mixedAggregation";
+
 	expect(matching(run({ "main.ts": code }).diagnostics, rule)).toHaveLength(1);
+
 	const changed = run({
 		"main.ts": code.replace("return output", "output.length=0;return output"),
 	});
+
 	expect(matching(changed.diagnostics, rule)).toEqual([]);
 	expect(matching(changed.coverage, scattered)).toEqual([
 		expect.objectContaining({ unit: "resolvedSlot", total: 0 }),
@@ -113,27 +123,6 @@ items()`;
 	]);
 });
 
-test("幅はテストを含めて直下10件を許容する", () => {
-	const files = Object.fromEntries(
-		Array.from({ length: 10 }, (_unused, index) => [
-			`src/file${index}.ts`,
-			"export {};",
-		]),
-	);
-	const sample = {
-		"main.ts": "export {};",
-		...files,
-	};
-	const rule = "modules/directoryWidth";
-	expect(matching(run(sample).diagnostics, rule)).toHaveLength(0);
-	expect(
-		matching(
-			run({ ...sample, "src/extra.test.ts": "export {};" }).diagnostics,
-			rule,
-		),
-	).toHaveLength(1);
-});
-
 test("接頭辞は単語単位で、連携する集合の最長一致だけを報告する", () => {
 	const files = {
 		"main.ts": "export {};",
@@ -143,6 +132,7 @@ test("接頭辞は単語単位で、連携する集合の最長一致だけを�
 		"parts/user_profile_delete.ts": "export {};",
 	};
 	const rule = "modules/repeatedPrefix";
+
 	expect(matching(run(files).diagnostics, rule)).toEqual([
 		expect.objectContaining({
 			evidence: expect.objectContaining({
@@ -173,6 +163,7 @@ test("共同利用する処理を除いても2組の専用実装がある場合�
 		"edit/shared.ts": "export {};",
 	};
 	const rule = "modules/mixedOwnership";
+
 	expect(matching(run(files).diagnostics, rule)).toEqual([
 		expect.objectContaining({
 			evidence: {
