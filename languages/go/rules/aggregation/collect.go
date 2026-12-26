@@ -66,6 +66,7 @@ func (scan block) evaluate(expr ast.Expr, before []ast.Stmt) facts.Aggregation {
 	target := scan.file.TypesInfo.Uses[facts.IdentifierOf(expr)]
 	path := flow{block: scan, target: target}
 	result.Paths = path.paths(before, expr)
+	scan.checkConstruction(expr, result.Paths)
 
 	return result
 }

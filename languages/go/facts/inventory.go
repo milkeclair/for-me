@@ -27,9 +27,16 @@ type Aggregation struct {
 	Excluded string           `json:"excluded,omitempty"`
 }
 
+type Completeness struct {
+	Construction bool `json:"construction"`
+	Sources      bool `json:"sources"`
+	Types        bool `json:"types"`
+}
+
 type GenerationPath struct {
-	Reason      string   `json:"reason,omitempty"`
-	Types       []string `json:"types"`
-	Sources     []string `json:"sources"`
-	Constructed int      `json:"constructed"`
+	Known       *Completeness `json:"known,omitempty"`
+	Reason      string        `json:"reason,omitempty"`
+	Types       []string      `json:"types"`
+	Sources     []string      `json:"sources"`
+	Constructed int           `json:"constructed"`
 }
