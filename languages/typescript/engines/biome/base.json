@@ -124,5 +124,22 @@
 				}
 			}
 		}
-	}
+	},
+	"overrides": [
+		{
+			"includes": ["**/*.{ts,tsx,mts,cts}", "!**/*.d.{ts,mts,cts}"],
+			"linter": {
+				"rules": {
+					"nursery": {
+						"useConsistentFunctionStyle": {
+							"level": "error",
+							"options": {
+								"style": "expression"
+							}
+						}
+					}
+				}
+			}
+		}
+	]
 }

@@ -62,6 +62,7 @@
 	"useBigintLiterals": "固定の大きな整数を直接表し、変換前に通常の数値として丸められてしまうのを防ぎます。",
 	"useBlockStatementOverIife": "ローカル変数の範囲を限るだけの処理に関数呼び出しを持ち込まず、実行順をそのまま読めるようにします。",
 	"useCapitalizedConstructors": "インスタンス生成を前提にした関数を通常の関数と区別し、newの付け忘れによる誤動作を防ぎます。",
+	"useConsistentFunctionStyle": "通常の関数を const のアロー関数に揃え、定義位置と初期化の順序をコードから読み取れるようにします。",
 	"useConsistentHeadingLevel": "見出しの段階を飛ばして文書の親子関係が分かりにくくなるのを防ぎ、支援技術で章をたどりやすくします。",
 	"useConsistentObjectKeys": "見た目が同じキーのUnicode表現が異なるために、比較や検索で別の項目と見なされるのを防ぎます。",
 	"useFencedCodeLanguage": "コード例の言語を明示し、読者や表示ツールが構文と実行環境を取り違えないようにします。",
