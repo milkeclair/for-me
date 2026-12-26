@@ -63,6 +63,10 @@ func (scan block) call(item *ast.CallExpr, result facts.GenerationPath) facts.Ge
 	name := facts.IdentifierOf(item.Fun)
 
 	builtin, ok := scan.file.TypesInfo.Uses[name].(*types.Builtin)
+	if ok && builtin.Name() == "make" && len(item.Args) > 1 && scan.file.TypesInfo.Types[item.Args[1]].Value != nil && scan.file.TypesInfo.Types[item.Args[1]].Value.String() == "0" {
+		return scan.combine(nil)
+	}
+
 	if ok && builtin.Name() == "append" {
 		return scan.combine(item.Args)
 	}

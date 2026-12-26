@@ -53,7 +53,21 @@ func deferred() []Item{
  items:=append(Button(),Dialog()...)
  return append(items,Item{Later:func() string{return color()}})
 }
-func main(){list();alias();deferred()}
+func loop(values []string) []Item{
+ var items []Item
+ for range values{
+  items=append(items,Button()...)
+  items=append(items,Dialog()...)
+  items=append(items,Item{Color:color()})
+ }
+ return items
+}
+func choose(flag bool) []Item{
+ items:=[]Item{}
+ if flag {items=append(items,Button()...)}else{items=append(items,Dialog()...)}
+ return append(items,Item{Color:color()})
+}
+func main(){list();alias();deferred();loop(nil);choose(true)}
 `,
 		);
 		const result = Bun.spawnSync(
@@ -64,7 +78,7 @@ func main(){list();alias();deferred()}
 		const names = diagnostics.map(({ rule }: { rule: string }) => rule);
 		expect(
 			names.filter((rule: string) => rule === "functions/mixedAggregation"),
-		).toHaveLength(1);
+		).toHaveLength(2);
 		expect(names).toContain("modules/scatteredUse");
 	} finally {
 		rmSync(cwd, { recursive: true, force: true });
