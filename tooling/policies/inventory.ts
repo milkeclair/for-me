@@ -27,9 +27,19 @@ export interface SourceUnit {
 	links: { owner: string; target: string; use: string; flow: string }[];
 }
 
+interface Calls {
+	nodes: {
+		location: string;
+		name: string;
+		receiver: string;
+		visible: boolean;
+	}[];
+	links: { owner: string; target: string; use: string; direct: boolean }[];
+}
+
 export interface Inventory {
 	files: string[];
-	scope: { roots: string[]; tests: SourceUnit[] };
+	scope: { calls?: Calls; roots: string[]; tests: SourceUnit[] };
 	edges: { source: string; target: string; runtime: boolean }[];
 	slots: Slot[];
 	aggregates: Aggregation[];
