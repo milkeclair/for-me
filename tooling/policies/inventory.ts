@@ -27,7 +27,7 @@ export interface SourceUnit {
 	links: { owner: string; target: string; use: string; flow: string }[];
 }
 
-interface Calls {
+export interface Calls {
 	nodes: {
 		location: string;
 		name: string;

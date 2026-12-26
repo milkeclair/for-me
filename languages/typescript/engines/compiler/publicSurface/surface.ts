@@ -1,5 +1,6 @@
 import * as is from "typescript/ast/is";
 import type { Symbol as TsSymbol } from "typescript/sync";
+import type { Calls } from "../../../../../tooling/policies/inventory";
 import type {
 	Operation,
 	Surface,
@@ -10,6 +11,7 @@ import { location } from "../references/location";
 import { original } from "../references/original";
 import { unwrap } from "../references/unwrap";
 import { inventory } from "./inventory";
+import { recordUsers } from "./recordUsers";
 import { runtimeFiles } from "./runtimeFiles";
 import { selectors } from "./selectors";
 import { sourceUnit } from "./sourceUnit";
@@ -79,75 +81,25 @@ const published = (
 	return functions;
 };
 
-const recordUsers = (
-	index: Pick<FileIndex, "checker" | "nodes">,
-	{
-		functions,
-		connect,
-	}: {
-		functions: Map<number, Operation>;
-		connect: ReturnType<typeof sourceUnit>["connect"];
-	},
-) => {
-	const { checker, nodes } = index;
-	const references = nodes.filter((node) => {
-		if (is.isStringLiteral(node)) {
-			return is.isElementAccessExpression(node.parent);
-		}
-
-		if (!is.isIdentifier(node)) {
-			return false;
-		}
-
-		const parent = node.parent;
-
-		return (
-			!is.isImportSpecifier(parent) &&
-			!is.isImportClause(parent) &&
-			!is.isExportSpecifier(parent) &&
-			!is.isTypeQueryNode(parent) &&
-			!is.isQualifiedName(parent) &&
-			!is.isPartOfTypeNode(node) &&
-			!is.isJsxClosingElement(parent)
-		);
-	});
-	// 型検査器との通信を識別子ごとに行わず、ファイル単位で解決する。
-	const symbols = checker.getSymbolAtLocation(references);
-
-	for (const [offset, node] of references.entries()) {
-		const parent = node.parent;
-		const binding = is.isShorthandPropertyAssignment(parent)
-			? checker.getShorthandAssignmentValueSymbol(parent)
-			: symbols[offset];
-		const symbol = original(checker, binding);
-		connect(node, symbol);
-		const target = symbol && functions.get(symbol.id);
-
-		if (target) {
-			const position = location(node);
-
-			if (target.location !== position) {
-				target.users.push(position);
-			}
-		}
-	}
-};
-
 const collectTests = (
 	input: ReturnType<typeof runtimeFiles>,
-	roots: Graph["roots"],
+	options: { roots: Graph["roots"]; calls: Calls },
 ) => {
+	const { roots, calls } = options;
 	const result = inventory(input, roots);
 	const functions = new Map<number, Operation>();
 
 	for (const [path, item] of input.tests) {
 		const { file, connect } = sourceUnit(item.index, {
+			calls,
 			path,
 			root: roots.tests.has(path),
 		});
 		recordUsers(item.index, { functions, connect });
 		result.scope.tests.push(file);
 	}
+
+	result.scope.calls = calls;
 
 	return result;
 };
@@ -166,13 +118,16 @@ export const surface = (graph: Pick<Graph, "modules" | "roots">): Surface => {
 				),
 			]),
 	);
+
 	const groups: string[][] = [];
+	const calls: Calls = { nodes: [], links: [] };
 
 	const files = [];
 	const inactive: string[] = [];
 
 	for (const [path, item] of sources) {
 		const { file, connect } = sourceUnit(item.index, {
+			calls,
 			path,
 			root: roots.production.has(path),
 		});
@@ -191,7 +146,7 @@ export const surface = (graph: Pick<Graph, "modules" | "roots">): Surface => {
 	}
 
 	return {
-		inventory: collectTests(input, roots),
+		inventory: collectTests(input, { roots, calls }),
 		files,
 		inactive,
 		functions: [...functions.values()],
