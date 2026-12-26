@@ -35,27 +35,39 @@ func Collect(files []facts.Source, scope facts.Scope) []facts.Aggregation {
 }
 
 func (scan block) returns(body *ast.BlockStmt) []facts.Aggregation {
-	scan.aliases = map[types.Object]string{}
-	scan.locals = map[types.Object]facts.GenerationPath{}
 	var results []facts.Aggregation
 
-	for _, statement := range body.List {
-		switch item := statement.(type) {
-		case *ast.AssignStmt:
-			scan.assign(item)
-		case *ast.ReturnStmt:
-			for _, expr := range item.Results {
-				if _, ok := scan.file.TypesInfo.TypeOf(expr).Underlying().(*types.Slice); ok && scan.record(expr) {
-					result := facts.Aggregation{Location: scan.file.Location(expr.Pos()), Paths: []facts.GenerationPath{scan.trace(expr)}}
-					results = append(results, result)
-				}
+	for index, statement := range body.List {
+		returned, ok := statement.(*ast.ReturnStmt)
+		if !ok {
+			continue
+		}
+
+		for _, expr := range returned.Results {
+			if _, ok := scan.file.TypesInfo.TypeOf(expr).Underlying().(*types.Slice); ok {
+				results = append(results, scan.evaluate(expr, body.List[:index]))
 			}
-		default:
-			scan.invalidate(statement)
 		}
 	}
 
 	return results
+}
+
+func (scan block) evaluate(expr ast.Expr, before []ast.Stmt) facts.Aggregation {
+	result := facts.Aggregation{Location: scan.file.Location(expr.Pos()), Paths: []facts.GenerationPath{}}
+	if !scan.record(expr) {
+		result.Excluded = "構造体のスライスではありません。"
+
+		return result
+	}
+
+	scan.aliases = map[types.Object]string{}
+	scan.locals = map[types.Object]facts.GenerationPath{}
+	target := scan.file.TypesInfo.Uses[facts.IdentifierOf(expr)]
+	path := flow{block: scan, target: target}
+	result.Paths = path.paths(before, expr)
+
+	return result
 }
 
 func (scan block) invalidate(node ast.Node) {
