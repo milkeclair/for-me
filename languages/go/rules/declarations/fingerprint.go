@@ -21,6 +21,11 @@ func (decl definition) fingerprint(file facts.Source, item *ast.FuncDecl) string
 
 	var result strings.Builder
 
+	// 本番の処理をテスト側で独立に再現したものは統合対象にしない。
+	if file.IsTest() {
+		result.WriteString("test:")
+	}
+
 	sig := decl.symbol.Signature()
 	if sig.Recv() != nil {
 		result.WriteString(sig.Recv().Type().String())
