@@ -28,6 +28,14 @@ function other():Item[]{return [second()]}
 function inspect(values:Item[]):Item[]{`;
 
 test.each([
+	["return [...values,...list(),...other()]", "valid"],
+	["return [...values,...list(),{size:calc()}]", "unknown"],
+	["return [...values,...list(),...other(),{size:calc()}]", "unknown"],
+	[
+		"return values.flatMap(x=>{if(x.size){console.log(x)}\nreturn [first(),second(),{size:calc()}]})",
+		"unknown",
+	],
+
 	[
 		"return [...values.flatMap(x=>{if(!x.size){return []}return list()}),...other(),{size:calc()}]",
 		"violation",
@@ -84,7 +92,10 @@ test.each([
 		}),
 	);
 	expect(
-		result.diagnostics.some((issue: { rule: string }) => issue.rule === rule),
+		result.diagnostics.some(
+			(issue: { rule: string; file: string }) =>
+				issue.rule === rule && issue.file.startsWith("main.ts:7:"),
+		),
 	).toBe(status === "violation");
 });
 
