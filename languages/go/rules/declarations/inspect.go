@@ -30,7 +30,6 @@ func (fixed fixedSignatures) inspectFile(file facts.Source) {
 		case *ast.FuncDecl:
 			if item.Body != nil {
 				fixed.inspectFunction(file, item)
-				collectPhases(file, item)
 			}
 		case *ast.FuncLit:
 			closure{item, parents}.inspect(file, fixed[file.Fset.PositionFor(item.Pos(), false)])

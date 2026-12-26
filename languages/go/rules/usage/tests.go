@@ -2,9 +2,6 @@ package usage
 
 import (
 	"go/ast"
-	"strings"
-	"unicode"
-	"unicode/utf8"
 
 	"github.com/milkeclair/forme/languages/go/facts"
 )
@@ -12,20 +9,7 @@ import (
 func testEntry(source *ast.File) bool {
 	for _, decl := range source.Decls {
 		fn, ok := decl.(*ast.FuncDecl)
-		if ok && fn.Recv == nil && testName(fn.Name.Name) {
-			return true
-		}
-	}
-
-	return false
-}
-
-func testName(name string) bool {
-	for _, prefix := range []string{"Test", "Benchmark", "Example", "Fuzz"} {
-		rest, found := strings.CutPrefix(name, prefix)
-
-		first, _ := utf8.DecodeRuneInString(rest)
-		if found && !unicode.IsLower(first) {
+		if ok && facts.IsTestCase(fn) {
 			return true
 		}
 	}

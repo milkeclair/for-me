@@ -55,3 +55,75 @@ test(
 	},
 	timeout,
 );
+
+const nested = `package main
+
+import "testing"
+
+func verify(n int) {}
+
+func save(n int) {}
+
+func scenario(name string, body func()) { body() }
+
+func TestCases(t *testing.T) {
+ t.Run("first",func(t *testing.T){
+  path := compute(1)
+  save(path)
+  result := compute(2)
+  value := result+1
+  t.Log(value)
+  verify(value)
+ })
+ scenario("second",func(){
+  left := compute(1)
+  right := compute(2)
+  verify(left+right)
+ })
+}
+func TestComments(t *testing.T) {
+ result := compute(1)
+ // preserve this comment
+ t.Log(result)
+}
+`;
+
+test(
+	"独自のサブテストとログ出力を識別し、準備中の書き込みと連続する処理は保つ",
+	() => {
+		const path = join(cwd, "main_test.go");
+		writeFileSync(project, "module example.org/phases\n\ngo 1.23.0\n");
+		writeFileSync(
+			source,
+			"package main\nfunc main(){}\nfunc compute(n int)int{return n}\n",
+		);
+		writeFileSync(config, JSON.stringify({ go: { engines: ["analyzer"] } }));
+		writeFileSync(path, nested);
+		const expected = nested
+			.replace("  result :=", "\n  result :=")
+			.replace("  t.Log(value)", "\n  t.Log(value)")
+			.replace(' scenario("second', '\n scenario("second')
+			.replace("  verify(left", "\n  verify(left")
+			.replace("func TestComments", "\nfunc TestComments");
+
+		const initial = run("check", "--json");
+		const { diagnostics, coverage } = JSON.parse(initial.stdout.toString());
+
+		expect(
+			diagnostics.filter(
+				(item: { rule: string }) => item.rule === "spacing/betweenTestCases",
+			),
+		).toHaveLength(2);
+		expect(
+			coverage.find(
+				(item: { rule: string }) => item.rule === "spacing/testPhases",
+			).unknown.length,
+		).toBeGreaterThan(0);
+
+		for (const pass of ["--write", "--write"]) {
+			run("check", pass);
+			expect(readFileSync(path, "utf8")).toBe(expected);
+		}
+	},
+	timeout,
+);
