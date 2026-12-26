@@ -58,7 +58,7 @@ private def validate (members : Array Member) (intent : Intent) : Array String :
       errors := errors.push s!"api の {name} を一意に解決できません。"
 
   if let some api := intent.api then
-    if !api.isEmpty && errors.isEmpty && members.all (fun m => api.any (matchesName m.item)) then
+    if !api.isEmpty && errors.isEmpty && members.all (fun member => api.any (matchesName member.item)) then
       errors := errors.push "全ての公開宣言を含むため api は不要です。"
 
   for name in intent.entry.getD [] do
@@ -86,8 +86,8 @@ def plan (ctx : Index) (dir : Directory) : Plan := Id.run do
       (childrenUsed ctx.calls {item with location := result}).size == children)
     Member.mk item children (folder.flags.root || folder.external.contains item.location) composed
   let api := intent.bind (·.api)
-  let visible := members.filter fun m =>
-    (api.map (·.any (matchesName m.item))).getD m.external
+  let visible := members.filter fun member =>
+    (api.map (·.any (matchesName member.item))).getD member.external
 
   let configured := intent.bind (·.entry)
   let mut errors := (intent.map (validate members)).getD #[]
@@ -98,14 +98,14 @@ def plan (ctx : Index) (dir : Directory) : Plan := Id.run do
     errors := errors.push "唯一の公開入口を特定できるため entry は不要です。"
 
   if !auto && configured.isNone && !candidates.isEmpty then
-    let names := candidates.toList.map (fun m => bindingKey m.item)
+    let names := candidates.toList.map (fun member => bindingKey member.item)
     errors := errors.push s!"子を利用する宣言 {String.intercalate ", " names} のうち親の入口を entry と why で指定してください。"
 
-  let isEntry := fun (m : Member) =>
-    auto || (configured.getD []).any (matchesName m.item)
+  let isEntry := fun (member : Member) =>
+    auto || (configured.getD []).any (matchesName member.item)
   let entries := (if configured.isSome then members else visible).filter isEntry
-  let siblings := visible.filterMap fun m =>
-    if isEntry m then none else some (bindingKey m.item)
+  let siblings := visible.filterMap fun member =>
+    if isEntry member then none else some (bindingKey member.item)
   let role := classify folder (ctx.scopes.contains dir, entries)
 
   return ⟨role, siblings, errors⟩

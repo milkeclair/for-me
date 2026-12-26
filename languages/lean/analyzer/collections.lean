@@ -54,12 +54,12 @@ private def projectState (value : Expr) : Scan (Option (Array Expr)) := do
 
   if value.getAppNumArgs != 3 then return none
 
-  let state := value.appArg!.consumeMData.headBeta
+  let loopState := value.appArg!.consumeMData.headBeta
 
-  if state.isAppOfArity ``Prod.mk 4 then
-    return some #[if name == ``Prod.fst then state.appFn!.appArg! else state.appArg!]
+  if loopState.isAppOfArity ``Prod.mk 4 then
+    return some #[if name == ``Prod.fst then loopState.appFn!.appArg! else loopState.appArg!]
 
-  let some choices ← branches state | return none
+  let some choices ← branches loopState | return none
 
   return some (choices.map fun choice => mkApp value.appFn! choice)
 

@@ -52,20 +52,25 @@ private def pairs (ctx : Context) : Pairs := Id.run do
 
 -- 同じ部品の組を何度参照しても、独立した分散の証拠にはならない。
 private def repeated (tests : Names) (uses : Array (String × Names)) : Bool :=
-  uses.any fun (a, xs) =>
-    uses.any fun (b, ys) => a != b && tests.contains a == tests.contains b && !xs.toList.any ys.contains
+  uses.any fun (first, left) =>
+    uses.any fun (second, right) =>
+      first != second && tests.contains first == tests.contains second && !left.toList.any right.contains
 
 private def inspect (ctx : Context) : Array Problem := Id.run do
   let splits := pairs ctx
   let mut issues := #[]
   let active := splits.keys.filter (fun key => repeated ctx.graph.scope.tests (splits.getD key #[]))
 
-  for pair in active.mergeSort (fun a b => a.left < b.left || (a.left == b.left && a.right < b.right)) do
+  let sorted := active.mergeSort fun first second =>
+    first.left < second.left || (first.left == second.left && first.right < second.right)
+
+  for pair in sorted do
     if ctx.separations.contains pair then continue
 
     let uses := (splits.getD pair #[]).map fun (caller, targets) =>
       (caller, ordered targets)
-    let evidence := uses.toList.mergeSort fun a b => a.1 < b.1 || (a.1 == b.1 && String.intercalate "\n" a.2 < String.intercalate "\n" b.2)
+    let evidence := uses.toList.mergeSort fun left right =>
+      left.1 < right.1 || (left.1 == right.1 && String.intercalate "\n" left.2 < String.intercalate "\n" right.2)
 
     issues := issues.push (Problem.mk (folder pair.left)
       s!"{pair.left} と {pair.right} に異なる部品の組が繰り返し分散しています。配置を見直すか modules.separations に分離の理由を指定してください。"

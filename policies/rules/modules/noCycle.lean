@@ -64,7 +64,7 @@ def noCycle : Rule :=
 
 private inductive Path (edges : List Edge) (start : String) : String → Prop where
   | root : Path edges start start
-  | extend (e : Edge) : e ∈ edges → Path edges start e.source → Path edges start e.target
+  | extend (edge : Edge) : edge ∈ edges → Path edges start edge.source → Path edges start edge.target
 
 private theorem step_sound (edges : List Edge) (seen : List String) (start : String)
     (valid : ∀ x ∈ seen, Path edges start x) :
