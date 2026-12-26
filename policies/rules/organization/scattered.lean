@@ -15,7 +15,7 @@ private def eligible (graph : Graph) (item : Slot) : Bool :=
   let target := item.target
   let dir := directoryOf target
   !item.shape.isEmpty && !item.slot.isEmpty &&
-    !graph.roots.contains target && !(dir.isPrefixOf (directoryOf item.file)) &&
+    !graph.scope.roots.contains target && !(dir.isPrefixOf (directoryOf item.file)) &&
     (members graph.runtime item.file).contains target &&
     (members graph.outgoing target).isEmpty &&
     !(members graph.incoming target).toList.any (directoryOf · == dir)
@@ -51,14 +51,14 @@ private def pairs (ctx : Context) : Pairs := Id.run do
   return split
 
 -- 同じ部品の組を何度参照しても、独立した分散の証拠にはならない。
-private def repeated (uses : Array (String × Names)) : Bool :=
+private def repeated (tests : Names) (uses : Array (String × Names)) : Bool :=
   uses.any fun (a, xs) =>
-    uses.any fun (b, ys) => a != b && !xs.toList.any ys.contains
+    uses.any fun (b, ys) => a != b && tests.contains a == tests.contains b && !xs.toList.any ys.contains
 
 private def inspect (ctx : Context) : Array Problem := Id.run do
   let splits := pairs ctx
   let mut issues := #[]
-  let active := splits.keys.filter (fun key => repeated (splits.getD key #[]))
+  let active := splits.keys.filter (fun key => repeated ctx.graph.scope.tests (splits.getD key #[]))
 
   for pair in active.mergeSort (fun a b => a.left < b.left || (a.left == b.left && a.right < b.right)) do
     if ctx.separations.contains pair then continue

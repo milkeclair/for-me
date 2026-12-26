@@ -1,5 +1,6 @@
+import type { SourceUnit } from "../../tooling/policies/inventory";
 import type { Fact } from "../../tooling/policies/subject";
-import type { Operation, SourceUnit } from "../../tooling/policies/surface";
+import type { Operation } from "../../tooling/policies/surface";
 import type { FileReport } from "./analyze";
 import { inventory } from "./inventory";
 

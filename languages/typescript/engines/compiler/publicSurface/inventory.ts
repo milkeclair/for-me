@@ -12,7 +12,7 @@ export function inventory(
 	const entries = new Set([...roots.production, ...roots.visible]);
 	const result: Inventory = {
 		files,
-		roots: files.filter((file) => entries.has(file)),
+		scope: { roots: files.filter((file) => entries.has(file)), tests: [] },
 		edges: [],
 		slots: [],
 		aggregates: [],
