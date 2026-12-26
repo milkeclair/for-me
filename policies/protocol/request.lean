@@ -20,6 +20,7 @@ private def decodeSubject (item : Json) : Except String Subject := do
       ← fromJson? item⟩
 
   | "call" => return .call (← fromJson? item)
+  | "testGap" => return .testGap (← fromJson? item)
   | "spacing" => return .spacing (← fromJson? item)
   | "shape" => return .shape (← fromJson? item)
   | "forward" => return .forward (← fromJson? item)

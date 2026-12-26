@@ -39,7 +39,10 @@ type FunctionUsage = {
 	exported: boolean;
 };
 
+type TestPhase = "arrange" | "act" | "verify";
+
 type Subject =
+	| { kind: "testGap"; before: TestPhase; after: TestPhase }
 	| { kind: "packageUsage"; name: string; imports: Reachability }
 	| FunctionUsage
 	| { kind: "identifier"; name: string; single: boolean }
