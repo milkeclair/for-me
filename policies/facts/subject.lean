@@ -102,7 +102,17 @@ structure FunctionUsage where
   exported : Bool
   deriving FromJson
 
+inductive TestPhase where
+  | arrange | act | verify
+  deriving FromJson, BEq
+
+structure TestGap where
+  before : TestPhase
+  after : TestPhase
+  deriving FromJson
+
 inductive Subject where
+  | testGap (gap : TestGap)
   | directoryIssue (issue : BoundaryDecision)
   | moduleBoundary (decision : BoundaryDecision)
   | packageUsage (info : PackageUsage)

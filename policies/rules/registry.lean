@@ -3,6 +3,7 @@ import rules.modules.directoryLevel
 import rules.files.lineCount
 import rules.functions.parameterObject
 import rules.functions.booleanArgument
+import rules.spacing.testPhases
 import rules.spacing.betweenFunctions
 import rules.spacing.consecutiveDeclarations
 import rules.types.propertyCount
@@ -27,6 +28,7 @@ def rules : List Rule := [
   parameterObject,
   booleanArgument,
   betweenFunctions,
+  testPhases,
   consecutiveDeclarations,
   propertyCount,
   excessiveInput,
