@@ -1,6 +1,6 @@
 import { paths } from "./paths";
 
-export function generated(value: unknown) {
+export const generated = (value: unknown) => {
 	return paths(value).map((entry) => {
 		const path = entry
 			.replaceAll("\\", "/")
@@ -23,4 +23,4 @@ export function generated(value: unknown) {
 
 		return path;
 	});
-}
+};

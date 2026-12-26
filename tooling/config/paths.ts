@@ -1,4 +1,4 @@
-export function paths(value: unknown): string[] {
+export const paths = (value: unknown): string[] => {
 	if (value === undefined) {
 		return [];
 	}
@@ -11,4 +11,4 @@ export function paths(value: unknown): string[] {
 	}
 
 	return value;
-}
+};

@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { record } from "./record";
 
-export function sectionFor(language: string) {
+export const sectionFor = (language: string) => {
 	const config: unknown = existsSync("forme.json")
 		? JSON.parse(readFileSync("forme.json", "utf8"))
 		: {};
@@ -17,4 +17,4 @@ export function sectionFor(language: string) {
 	}
 
 	return { config, section };
-}
+};

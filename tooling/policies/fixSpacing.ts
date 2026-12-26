@@ -6,7 +6,7 @@ interface Edit {
 	insert?: number;
 }
 
-export function fixSpacing(findings: Edit[], directory = ".") {
+export const fixSpacing = (findings: Edit[], directory = ".") => {
 	const changes = new Map<string, Set<number>>();
 
 	for (const { file, insert } of findings) {
@@ -33,4 +33,4 @@ export function fixSpacing(findings: Edit[], directory = ".") {
 	}
 
 	return changes.size > 0;
-}
+};

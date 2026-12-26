@@ -2,10 +2,10 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-export function temporary<T>(
+export const temporary = <T>(
 	config: { file: string; content: string; directory?: string },
 	run: (path: string) => T,
-) {
+) => {
 	const folder = mkdtempSync(
 		join(config.directory ?? tmpdir(), ".forme-config-"),
 	);
@@ -18,4 +18,4 @@ export function temporary<T>(
 	} finally {
 		rmSync(folder, { recursive: true, force: true });
 	}
-}
+};

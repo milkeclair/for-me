@@ -25,7 +25,7 @@ export interface Review {
 	intents: Map<string, Intent>;
 }
 
-export function encodeReview(review: Review) {
+export const encodeReview = (review: Review) => {
 	return {
 		declarations: review.surface,
 		separations:
@@ -41,4 +41,4 @@ export function encodeReview(review: Review) {
 			entry: intent.entry ?? null,
 		})),
 	};
-}
+};

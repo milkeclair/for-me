@@ -28,7 +28,7 @@ interface Result {
 	message: string;
 }
 
-function cycleFinding(path: string[]) {
+const cycleFinding = (path: string[]) => {
 	const sources = path.slice(0, -1);
 
 	return {
@@ -36,7 +36,7 @@ function cycleFinding(path: string[]) {
 		rule: "modules/noCycle",
 		message: `${path.join(" → ")} の循環依存があります。参照元 ${sources.join(", ")}`,
 	};
-}
+};
 
 const maxBuffer = 67_108_864;
 
@@ -46,16 +46,16 @@ export interface ReviewReport {
 	coverage: ReturnType<typeof coverage>;
 }
 
-function summary(
+const summary = (
 	review: Review,
 	result: { items: Boundary[]; outcomes: Outcome[]; facts: Fact[] },
-): ReviewReport {
+): ReviewReport => {
 	return {
 		items: result.items,
 		separations: review.separations,
 		coverage: coverage(review.surface, result),
 	};
-}
+};
 
 interface Context {
 	outputs: string[];
@@ -63,7 +63,7 @@ interface Context {
 	record?: (result: ReviewReport) => void;
 }
 
-function encode(facts: Fact[], outputs: string[]) {
+const encode = (facts: Fact[], outputs: string[]) => {
 	const input = [];
 
 	for (const [id, { subject, file }] of facts.entries()) {
@@ -75,9 +75,9 @@ function encode(facts: Fact[], outputs: string[]) {
 	}
 
 	return input;
-}
+};
 
-function finding(fact: Fact, { rule, message }: Result) {
+const finding = (fact: Fact, { rule, message }: Result) => {
 	const { file, insert, subject } = fact;
 
 	if (
@@ -110,9 +110,9 @@ function finding(fact: Fact, { rule, message }: Result) {
 			: "";
 
 	return { file, insert, rule, message: `${label}${message}` };
-}
+};
 
-function invoke(input: string) {
+const invoke = (input: string) => {
 	const binary = executable("policies");
 	const args = ["--explain"];
 
@@ -136,9 +136,12 @@ function invoke(input: string) {
 			closeSync(fd);
 		}
 	});
-}
+};
 
-export function evaluate(facts: Fact[], { outputs, review, record }: Context) {
+export const evaluate = (
+	facts: Fact[],
+	{ outputs, review, record }: Context,
+) => {
 	const input = {
 		facts: encode(facts, outputs),
 		review: review ? encodeReview(review) : null,
@@ -185,4 +188,4 @@ export function evaluate(facts: Fact[], { outputs, review, record }: Context) {
 			details: { evidence },
 		})),
 	];
-}
+};
