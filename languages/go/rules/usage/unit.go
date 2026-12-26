@@ -1,4 +1,4 @@
-package rules
+package usage
 
 import (
 	"go/ast"
@@ -13,7 +13,7 @@ func (names declarations) collect(file facts.Source, root bool) facts.SourceUnit
 	unit := facts.SourceUnit{Path: file.Path, Root: root, Exports: []facts.Binding{}, Links: []facts.Link{}}
 
 	register := func(name *ast.Ident) {
-		if file.File.Name.Name == mainName && name.Name == mainName {
+		if file.File.Name.Name == facts.MainName && name.Name == facts.MainName {
 			unit.Root = true
 		}
 

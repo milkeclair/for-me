@@ -1,8 +1,8 @@
 import { normalize } from "node:path";
 import * as is from "typescript/ast/is";
-import type { Fact } from "../../../../../tooling/policies/subject";
-import type { Module } from "../graph/build";
-import type { Graph } from "../graph/inspect";
+import type { Fact } from "../../../../../../tooling/policies/subject";
+import type { Module } from "../../graph/build";
+import type { Graph } from "../../graph/inspect";
 import { lines } from "./lines";
 
 function small(item: Pick<Module, "index">) {

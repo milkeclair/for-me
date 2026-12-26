@@ -5,10 +5,10 @@ import type { Settings } from "../config/load";
 import type { deprecated } from "../rules/deprecated/api";
 import type { checks } from "../rules/registry";
 import { diagnostics } from "./compiler/diagnostics";
-import { collect } from "./compiler/facts/collect";
-import { surface } from "./compiler/facts/surface";
 import { inspect } from "./compiler/graph/inspect";
 import { analyze } from "./compiler/program";
+import { surface } from "./compiler/publicSurface/surface";
+import { collect } from "./compiler/ruleInputs/collect";
 
 export interface Rules {
 	checks: typeof checks;

@@ -64,3 +64,23 @@ func (source Source) LocalStruct(typ types.Type) *types.Struct {
 
 	return shape
 }
+
+func IdentifierOf(expr ast.Expr) *ast.Ident {
+	switch item := ast.Unparen(expr).(type) {
+	case *ast.Ident:
+		return item
+	case *ast.SelectorExpr:
+		return item.Sel
+	}
+
+	return nil
+}
+
+func (file Source) HasConstraints() bool {
+	if file.IsTest() || strings.Contains(file.Text, "//go:build") ||
+		strings.Contains(file.Text, "// +build") {
+		return true
+	}
+
+	return strings.Contains(filepath.Base(file.Path), "_")
+}

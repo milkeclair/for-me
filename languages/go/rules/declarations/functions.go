@@ -1,4 +1,4 @@
-package rules
+package declarations
 
 import (
 	"go/ast"
@@ -117,7 +117,7 @@ func (fixed fixedSignatures) inspectFunction(file facts.Source, item *ast.FuncDe
 
 	privateFunction := item.Recv == nil && !symbol.Exported()
 
-	if privateFunction && item.Type.TypeParams == nil && !hasFileConstraints(file) {
+	if privateFunction && item.Type.TypeParams == nil && !file.HasConstraints() {
 		callable.Wrapper = decl.forwardsUnchanged(file.Package, item)
 	}
 

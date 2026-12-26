@@ -1,6 +1,6 @@
 import type { Node, SignatureDeclaration } from "typescript/ast";
 import * as is from "typescript/ast/is";
-import type { FileIndex } from "../references/indexFile";
+import type { FileIndex } from "../../references/indexFile";
 
 export function signature(
 	fn: SignatureDeclaration,

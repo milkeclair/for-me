@@ -1,8 +1,10 @@
-package rules
+package declarations
 
 import (
 	"go/ast"
 	"go/types"
+
+	"github.com/milkeclair/forme/languages/go/facts"
 
 	"golang.org/x/tools/go/packages"
 )
@@ -10,7 +12,7 @@ import (
 type definition struct{ symbol *types.Func }
 
 func (decl definition) forwardsUnchanged(pkg *packages.Package, item *ast.FuncDecl) bool {
-	entry := item.Name.Name == mainName && pkg.Name == mainName
+	entry := item.Name.Name == facts.MainName && pkg.Name == facts.MainName
 	if item.Name.Name == "init" || entry || len(item.Body.List) != 1 {
 		return false
 	}

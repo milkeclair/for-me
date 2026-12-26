@@ -1,4 +1,4 @@
-package rules
+package usage
 
 import (
 	"fmt"
@@ -7,15 +7,12 @@ import (
 	"go/types"
 	"strings"
 
-	"github.com/milkeclair/forme/languages/go/config"
 	"github.com/milkeclair/forme/languages/go/facts"
 	"golang.org/x/tools/go/callgraph/rta"
 	"golang.org/x/tools/go/packages"
 	"golang.org/x/tools/go/ssa"
 	"golang.org/x/tools/go/ssa/ssautil"
 )
-
-const mainName = "main"
 
 type entryPoints struct {
 	production []*ssa.Function
@@ -27,14 +24,14 @@ func mainEntries(pkgs []*ssa.Package) entryPoints {
 	roots := entryPoints{packages: map[string]bool{}}
 
 	for _, pkg := range pkgs {
-		if pkg == nil || pkg.Pkg.Name() != mainName || pkg.Func(mainName) == nil {
+		if pkg == nil || pkg.Pkg.Name() != facts.MainName || pkg.Func(facts.MainName) == nil {
 			continue
 		}
 
 		if strings.HasSuffix(pkg.Pkg.Path(), ".test") {
-			roots.tests = append(roots.tests, pkg.Func(mainName), pkg.Func("init"))
+			roots.tests = append(roots.tests, pkg.Func(facts.MainName), pkg.Func("init"))
 		} else {
-			roots.production = append(roots.production, pkg.Func(mainName), pkg.Func("init"))
+			roots.production = append(roots.production, pkg.Func(facts.MainName), pkg.Func("init"))
 			roots.packages[pkg.Pkg.Path()] = true
 		}
 	}
@@ -85,12 +82,7 @@ func reachableFunctions(roots []*ssa.Function) map[token.Position]bool {
 	return seen
 }
 
-type Project struct {
-	Loaded []*packages.Package
-	Files  []facts.Source
-}
-
-func (project Project) CollectUsage(settings config.Settings) (facts.Surface, error) {
+func Collect(project facts.Project, scope facts.Scope) (facts.Surface, error) {
 	loaded, files := project.Loaded, project.Files
 	prog, pkgs := ssautil.AllPackages(loaded, ssa.InstantiateGenerics)
 	prog.Build()
@@ -98,7 +90,7 @@ func (project Project) CollectUsage(settings config.Settings) (facts.Surface, er
 	roots := mainEntries(pkgs)
 
 	for _, file := range files {
-		if !file.IsTest() && settings.IsPublic(file.Path) {
+		if !file.IsTest() && scope[file.Path].Entry {
 			roots.addPublicAPI(prog.Package(file.Types), publicFile{file.File, file.TypesInfo})
 		}
 	}
@@ -110,7 +102,7 @@ func (project Project) CollectUsage(settings config.Settings) (facts.Surface, er
 	roots.includeDependencies(loaded)
 	roots.collectUsage(files, testDependencies(files))
 
-	return roots.surface(files, settings), nil
+	return roots.surface(files, scope), nil
 }
 
 func (roots entryPoints) includeDependencies(loaded []*packages.Package) {
