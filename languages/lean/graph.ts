@@ -71,7 +71,7 @@ const links = (
 	const references: SourceUnit["links"] = [];
 
 	for (const item of file.bindings) {
-		for (const key of item.targets) {
+		for (const key of item.refs.targets) {
 			const target = symbols.get(key);
 
 			if (!target || target.location === item.location) {

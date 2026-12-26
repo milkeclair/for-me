@@ -8,7 +8,12 @@ interface Binding {
 	key: string;
 	location: string;
 	visible: boolean;
-	targets: string[];
+	refs: {
+		targets: string[];
+		calls: string[];
+		values: string[];
+		callable: boolean;
+	};
 	selections: string[];
 	statements: number;
 }
