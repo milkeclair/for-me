@@ -46,8 +46,25 @@ private def calculated (field : Expr) (modules : NameSet) : Scan Bool := do
 
     return modules.contains env.header.moduleNames[idx.toNat]! && !(env.find? name).any (·.isCtor)).isSome
 
+-- 複数の可変変数を持つループは、更新状態を組にまとめて返す。
+private def projectState (value : Expr) : Scan (Option (Array Expr)) := do
+  let some name := value.getAppFn.constName? | return none
+
+  if name != ``Prod.fst && name != ``Prod.snd then return ← branches value
+
+  if value.getAppNumArgs != 3 then return none
+
+  let state := value.appArg!.consumeMData.headBeta
+
+  if state.isAppOfArity ``Prod.mk 4 then
+    return some #[if name == ``Prod.fst then state.appFn!.appArg! else state.appArg!]
+
+  let some choices ← branches state | return none
+
+  return some (choices.map fun choice => mkApp value.appFn! choice)
+
 private partial def inspectElements (expr : Expr) (modules : NameSet) : Scan Paths := do
-  let value := expr.consumeMData
+  let value := expr.consumeMData.headBeta
 
   if value.isFVar then return #[{}]
 
@@ -56,7 +73,7 @@ private partial def inspectElements (expr : Expr) (modules : NameSet) : Scan Pat
 
   if [``List.nil, ``Array.empty, ``Option.none].contains name then return #[{}]
 
-  if let some choices ← branches value then
+  if let some choices ← projectState value then
     if choices.isEmpty then return unresolved "分岐の返却先が不明です。"
 
     let paths ← choices.mapM fun choice => inspectElements choice modules
@@ -83,6 +100,16 @@ private partial def inspectElements (expr : Expr) (modules : NameSet) : Scan Pat
 
   return unresolved s!"{name} の返却経路を追跡できません。"
 
+private def completeness (expr : Expr) (element : Name) : Scan Json := do
+  let env ← getEnv
+  let found := expr.getUsedConstants.any fun name =>
+    match env.find? name with
+    | some (.ctorInfo ctor) => ctor.induct == element
+
+    | _ => false
+
+  return json% {"construction":$(!found),"sources":false,"types":true}
+
 def inspectCollections (expr : Expr) (context : Position × NameSet) : Scan Unit := do
   let (pos, modules) := context
   expr.forEach fun node => do
@@ -97,8 +124,11 @@ def inspectCollections (expr : Expr) (context : Position × NameSet) : Scan Unit
   let excluded := element == ``String || !isStructure (← getEnv) element
   let reason := if excluded then some "要素型がレコードではありません。" else none
   let paths ← if excluded then pure #[] else inspectElements (← zetaReduce expr) modules
+  let known ← completeness expr element
   let paths := paths.map fun path =>
-    json% {"reason":$(path.reason),"types":[$(element.toString)],
+    let proof := if path.reason.isSome && path.constructed == 0 then known else Json.null
+
+    json% {"reason":$(path.reason),"known":$proof,"types":[$(element.toString)],
       "sources":$(path.sources),"constructed":$(path.constructed)}
   let item := json% {"location":$file,"paths":$paths,"excluded":$reason}
   modify fun out => {out with aggregates := out.aggregates.push item}

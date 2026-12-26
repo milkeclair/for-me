@@ -53,11 +53,13 @@ def elements : List Item := [makeButton, makeDialog, {color := color 1}]
 def more : Array Item := #[altButton, altDialog].push {color := color 2}
 
 def loop (xs : List Nat) : Array Item := Id.run do
+  let mut total := 0
   let mut out := #[makeButton]
 
   for x in xs do
+    total := total + x
     out := out.push makeDialog
-    out := out.push {color := color x}
+    out := out.push {color := color total}
 
   return out
 
@@ -69,6 +71,11 @@ def choices (n : Nat) : List Item :=
   | 0 => [makeButton, makeDialog, {color := color 1}]
 
   | _ => []
+
+def forwarded (build : Nat → Array Item) : Array Item := build 0
+
+def partialBuild (build : Nat → Array Item) : Array Item :=
+  (build 1).push {color := color 2}
 
 def labels : List String := ["red", "blue"]
 
@@ -83,7 +90,11 @@ def fixed : List Item := [makeButton, makeDialog, {color := "fixed"}]
 				names.filter((rule: string) => rule === "functions/mixedAggregation"),
 			).toHaveLength(mixed.length);
 			expect(coverage[0].excluded).toBeGreaterThan(0);
-			expect(coverage[0].unknown).toEqual([]);
+			expect(coverage[0].unknown).toEqual([
+				expect.objectContaining({
+					location: expect.stringMatching(/^Demo.lean:/),
+				}),
+			]);
 		} finally {
 			rmSync(cwd, { recursive: true, force: true });
 		}
