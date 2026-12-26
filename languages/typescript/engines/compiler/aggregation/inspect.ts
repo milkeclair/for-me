@@ -5,15 +5,15 @@ import type { Aggregation } from "../../../../../tooling/policies/inventory";
 import type { FileIndex } from "../references/indexFile";
 import { location } from "../references/location";
 import { unwrap } from "../references/unwrap";
-import { alternatives } from "./alternatives";
 import { constructed } from "./construction";
 import { elements } from "./elements";
-import { empty } from "./empty";
 import { local } from "./locals";
 import { methodCall } from "./methods";
-import { type Paths, sequence, type Visit } from "./paths";
+import { alternatives } from "./paths/alternatives";
+import { empty } from "./paths/empty";
+import { type Paths, sequence, type Visit } from "./paths/sequence";
+import { unknown } from "./paths/unknown";
 import { source } from "./producer";
-import { unknown } from "./unknown";
 
 type Context = Pick<FileIndex, "checker" | "uses">;
 
@@ -57,9 +57,19 @@ function callPaths(
 	);
 }
 
+function branches(node: Node) {
+	if (is.isConditionalExpression(node)) {
+		return [node.whenTrue, node.whenFalse];
+	}
+
+	if (is.isBinaryExpression(node) && node.operatorToken.getText() === "??") {
+		return [node.left, node.right];
+	}
+}
+
 function trace(expression: Node, { checker, uses }: Context): Paths {
 	const visiting = new Set<Node>();
-	const context = { uses, end: expression.getStart(), visit };
+	const context = { checker, uses, end: expression.getStart(), visit };
 	const visitArray = (node: Node) => visit(node, "array");
 
 	const visitItem = (node: Node) => visit(node, "item");
@@ -79,11 +89,10 @@ function trace(expression: Node, { checker, uses }: Context): Paths {
 	}
 
 	function walk(node: Node, mode: Parameters<Visit>[1]): Paths {
-		if (is.isConditionalExpression(node)) {
-			return alternatives([
-				...visit(node.whenTrue, mode),
-				...visit(node.whenFalse, mode),
-			]);
+		const choices = branches(node);
+
+		if (choices) {
+			return alternatives(choices.flatMap((choice) => visit(choice, mode)));
 		}
 
 		if (is.isSpreadElement(node)) {
@@ -160,7 +169,11 @@ export function aggregations(
 			continue;
 		}
 
-		const element = type.getNumberIndexType();
+		const inferred = type.getNumberIndexType();
+		const element =
+			inferred === checker.getAnyType()
+				? checker.getContextualType(expression)?.getNumberIndexType()
+				: inferred;
 		const file = location(expression);
 
 		if (element && excluded(element, checker)) {

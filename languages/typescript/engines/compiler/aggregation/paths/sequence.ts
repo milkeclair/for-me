@@ -1,11 +1,11 @@
 import type { Node } from "typescript/ast";
-import type { GenerationPath } from "../../../../../tooling/policies/inventory";
-
-export type Paths = GenerationPath[];
-export type Visit = (node: Node, mode: "array" | "item") => Paths;
+import type { GenerationPath } from "../../../../../../tooling/policies/inventory";
 
 import { alternatives } from "./alternatives";
 import { empty } from "./empty";
+
+export type Paths = GenerationPath[];
+export type Visit = (node: Node, mode: "array" | "item") => Paths;
 
 function combine(left: GenerationPath, right: GenerationPath): GenerationPath {
 	return {

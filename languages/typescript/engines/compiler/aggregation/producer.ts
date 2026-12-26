@@ -3,8 +3,8 @@ import * as is from "typescript/ast/is";
 import type { Checker, Type } from "typescript/sync";
 import { original } from "../references/original";
 import { unwrap } from "../references/unwrap";
-import { empty } from "./empty";
-import { unknown } from "./unknown";
+import { empty } from "./paths/empty";
+import { unknown } from "./paths/unknown";
 
 function origin(checker: Checker, expression: Node) {
 	const seen = new Set<Node>();
