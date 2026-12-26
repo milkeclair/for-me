@@ -5,7 +5,7 @@ import { lint } from "./lint";
 test("型と値の同居・座標・3語の名前・早期returnを許可する", () => {
 	const { code, logs } = lint(`
  export interface Point {x:number;y:number}
- export function readUrlPath({x,y}:Point) {
+ export const readUrlPath=({x,y}:Point)=>{
  if (x===y) {return x;}
 
  const offsets = [x, y] as const;
@@ -20,6 +20,14 @@ test("型と値の同居・座標・3語の名前・早期returnを許可する"
 const statementOverflow = 21;
 
 test.each([
+	[
+		"export function add(left:number,right:number){return left+right;}",
+		"useConsistentFunctionStyle",
+	],
+	[
+		"export const add=function(left:number,right:number){return left+right;}",
+		"useArrowFunction",
+	],
 	["const unused = 1;", "noUnusedVariables"],
 	[
 		"export function run(input:string){return 1;}",
@@ -80,7 +88,7 @@ test("文数・宣言・ネストの上限ちょうどを許可する", () => {
 	const limit = 20;
 
 	const { code, logs } = lint(`
- export function run(isReady:boolean, key:string){
+ export const run=(isReady:boolean,key:string)=>{
  const aa=0;const bb=0;const cc=0;const dd=0;const ee=0;
 
  const callback=()=>()=>key;
@@ -88,7 +96,7 @@ test("文数・宣言・ネストの上限ちょうどを許可する", () => {
  if(isReady){go(aa,bb,cc,dd,ee,callback);}
  }
 
- function sequence(){
+ const sequence=()=>{
 
  ${"go();".repeat(limit)}
  }
@@ -134,9 +142,20 @@ test("デフォルトに登録済みの全ルールを含める", () => {
 
 test("通常ファイルは4項目まで許可する", () => {
 	const { code, logs } = lint(
-		"export function read(\n\tthis: unknown,\n\tinput: { a: string; b: string; c: string; d: string },\n\tkey: string,\n) {\n\treturn input.a + key;\n}\n",
+		"export const read = (\n\tinput: { a: string; b: string; c: string; d: string },\n\tkey: string,\n) => {\n\treturn input.a + key;\n};\n",
 		{ command: "check" },
 	);
+
+	expect(code, logs).toBe(0);
+});
+
+test("オーバーロードと動的なthisを必要とする関数式を許可する", () => {
+	const { code, logs } = lint(`
+ function read(value:string):string;
+ function read(value:number):number;
+ function read(value:string|number){return value;}
+ export const current=function(this:{id:number}){return read(this.id);};
+ `);
 
 	expect(code, logs).toBe(0);
 });
