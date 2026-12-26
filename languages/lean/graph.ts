@@ -9,7 +9,7 @@ interface Options {
 	published: Set<string>;
 }
 
-function collect(files: FileReport[], published: Set<string>) {
+const collect = (files: FileReport[], published: Set<string>) => {
 	const symbols = new Map<string, Operation>();
 
 	for (const file of files) {
@@ -24,12 +24,12 @@ function collect(files: FileReport[], published: Set<string>) {
 	}
 
 	return symbols;
-}
+};
 
-function helper(
+const helper = (
 	file: Pick<FileReport, "bindings" | "lines" | "path">,
 	options: { files: FileReport[]; groups: string[] },
-): Fact[] {
+): Fact[] => {
 	const [first] = file.bindings;
 
 	if (file.bindings.length !== 1 || !first.visible) {
@@ -62,12 +62,12 @@ function helper(
 			},
 		},
 	];
-}
+};
 
-function links(
+const links = (
 	file: Pick<FileReport, "bindings">,
 	symbols: Map<string, Operation>,
-) {
+) => {
 	const references: SourceUnit["links"] = [];
 
 	for (const item of file.bindings) {
@@ -89,9 +89,9 @@ function links(
 	}
 
 	return references;
-}
+};
 
-function choices(files: FileReport[], symbols: Map<string, Operation>) {
+const choices = (files: FileReport[], symbols: Map<string, Operation>) => {
 	const groups: string[][] = [];
 
 	for (const item of files.flatMap((file) => file.bindings)) {
@@ -103,9 +103,9 @@ function choices(files: FileReport[], symbols: Map<string, Operation>) {
 	}
 
 	return groups;
-}
+};
 
-export function graph(files: FileReport[], { groups, published }: Options) {
+export const graph = (files: FileReport[], { groups, published }: Options) => {
 	const facts: Fact[] = [];
 	const symbols = collect(files, published);
 	const functions: Operation[] = [];
@@ -161,4 +161,4 @@ export function graph(files: FileReport[], { groups, published }: Options) {
 			selectors: choices(files, symbols),
 		},
 	};
-}
+};

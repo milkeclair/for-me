@@ -6,7 +6,7 @@ import { run } from "./engines/run";
 import { deprecated } from "./rules/deprecated/api";
 import { checks } from "./rules/registry";
 
-function select(options: { write: boolean; engines: Engine[] }) {
+const select = (options: { write: boolean; engines: Engine[] }) => {
 	const settings = load();
 	const enabled =
 		settings.engines ??
@@ -28,14 +28,14 @@ function select(options: { write: boolean; engines: Engine[] }) {
 	}
 
 	return { settings, selected };
-}
+};
 
-export function check(options: {
+export const check = (options: {
 	output: Reporter;
 	write: boolean;
 	engines: Engine[];
-}) {
+}) => {
 	const { settings, selected } = select(options);
 
 	run({ settings, selected, rules: { checks, deprecated } }, options);
-}
+};

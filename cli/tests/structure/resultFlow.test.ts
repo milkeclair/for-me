@@ -42,14 +42,14 @@ const suite = `scenario("suite",()=>{
  });
 });`;
 
-function inspect(cwd: string, flags: string[]) {
+const inspect = (cwd: string, flags: string[]) => {
 	const output = Bun.spawnSync(
 		["node", resolve("dist/forme.js"), "check", "--json", ...flags],
 		{ cwd },
 	);
 
 	return JSON.parse(output.stdout.toString());
-}
+};
 
 test("独自のケース内で結果の加工と出力を分け、別の準備や本番には空行を加えない", () => {
 	const cwd = mkdtempSync(join(tmpdir(), "forme-flow-"));

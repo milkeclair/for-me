@@ -10,7 +10,7 @@ const templates = [
 
 type Options = { targets: string[]; force: boolean; update: boolean };
 
-export function copy({ targets, force, update }: Options) {
+export const copy = ({ targets, force, update }: Options) => {
 	for (const { group, file } of templates) {
 		const target = `.github/${file}`;
 		const exists = existsSync(target);
@@ -36,4 +36,4 @@ export function copy({ targets, force, update }: Options) {
 		writeFileSync(target, content, { flag: force ? "w" : "wx" });
 		console.log("配置", target);
 	}
-}
+};

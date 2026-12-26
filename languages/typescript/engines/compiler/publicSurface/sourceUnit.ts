@@ -7,7 +7,7 @@ import { location } from "../references/location";
 import { original } from "../references/original";
 import { flow } from "./flow";
 
-function valueName(symbol: TsSymbol | undefined) {
+const valueName = (symbol: TsSymbol | undefined) => {
 	const node = symbol?.valueDeclaration?.resolve();
 
 	if (!node) {
@@ -25,9 +25,9 @@ function valueName(symbol: TsSymbol | undefined) {
 	if (is.isExportAssignment(node)) {
 		return node.expression;
 	}
-}
+};
 
-function enclosing(node: Node): Node | undefined {
+const enclosing = (node: Node): Node | undefined => {
 	if (is.isSourceFile(node)) {
 		return;
 	}
@@ -53,21 +53,21 @@ function enclosing(node: Node): Node | undefined {
 	}
 
 	return enclosing(node.parent);
-}
+};
 
-function runtime(node: Node) {
+const runtime = (node: Node) => {
 	return (
 		!is.isInterfaceDeclaration(node) &&
 		!is.isTypeAliasDeclaration(node) &&
 		!is.isExportDeclaration(node) &&
 		!(is.isImportDeclaration(node) && node.importClause)
 	);
-}
+};
 
-export function sourceUnit(
+export const sourceUnit = (
 	index: Pick<FileIndex, "checker" | "source">,
 	settings: { path: string; root: boolean },
-) {
+) => {
 	const { source, checker } = index;
 	const module = checker.getSymbolOfSourceFile(source.fileName);
 	const symbols = module ? checker.getExportsOfModule(module) : [];
@@ -88,7 +88,7 @@ export function sourceUnit(
 		links: [],
 	};
 
-	function connect(node: Node, symbol: TsSymbol | undefined) {
+	const connect = (node: Node, symbol: TsSymbol | undefined) => {
 		const value = valueName(symbol);
 
 		if (!value || value === node) {
@@ -113,7 +113,7 @@ export function sourceUnit(
 			use: location(node),
 			flow: flow(node),
 		});
-	}
+	};
 
 	return { file, connect };
-}
+};

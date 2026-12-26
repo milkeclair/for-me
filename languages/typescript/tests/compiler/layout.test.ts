@@ -65,11 +65,11 @@ const dispatch = {
 	"commands/two/b.ts": "export function b(){}",
 };
 
-function inspect(commands: object) {
+const inspect = (commands: object) => {
 	return project(dispatch, {
 		modules: { boundaries: { commands: { why, ...commands } } },
 	});
-}
+};
 
 test("選択処理だけでは分類せず、設定後も兄弟との比較は続ける", () => {
 	expect(inspect({}).logs).toContain("kind と why");

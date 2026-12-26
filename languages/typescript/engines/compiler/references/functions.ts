@@ -1,7 +1,7 @@
 import * as is from "typescript/ast/is";
 import type { FileIndex } from "./indexFile";
 
-export function functions(index: Pick<FileIndex, "nodes">) {
+export const functions = (index: Pick<FileIndex, "nodes">) => {
 	return index.nodes
 		.filter(
 			(node) =>
@@ -11,4 +11,4 @@ export function functions(index: Pick<FileIndex, "nodes">) {
 				is.isArrowFunction(node),
 		)
 		.filter((node) => node.body);
-}
+};

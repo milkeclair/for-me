@@ -5,7 +5,7 @@ import type { FileIndex } from "../../references/indexFile";
 
 type Callable = ReturnType<typeof functions>[number];
 
-function returned(node: Node) {
+const returned = (node: Node) => {
 	if (!is.isBlock(node)) {
 		return node;
 	}
@@ -15,9 +15,9 @@ function returned(node: Node) {
 	if (node.statements.length === 1 && is.isReturnStatement(only)) {
 		return only.expression;
 	}
-}
+};
 
-function binding(fn: Callable) {
+const binding = (fn: Callable) => {
 	if (is.isFunctionDeclaration(fn)) {
 		return fn.name;
 	}
@@ -25,9 +25,12 @@ function binding(fn: Callable) {
 	if (is.isVariableDeclaration(fn.parent) && is.isIdentifier(fn.parent.name)) {
 		return fn.parent.name;
 	}
-}
+};
 
-function delegates(fn: Callable, index: Pick<FileIndex, "checker" | "uses">) {
+const delegates = (
+	fn: Callable,
+	index: Pick<FileIndex, "checker" | "uses">,
+) => {
 	const call = fn.body && returned(fn.body);
 
 	if (
@@ -59,9 +62,9 @@ function delegates(fn: Callable, index: Pick<FileIndex, "checker" | "uses">) {
 			is.isIdentifier(param.name) &&
 			index.uses(param.name).some((ref) => ref === call.arguments[position]),
 	);
-}
+};
 
-export function wrapper(fn: Callable, index: FileIndex) {
+export const wrapper = (fn: Callable, index: FileIndex) => {
 	const name = binding(fn);
 
 	if (!name || /^(?:[A-Z]|use[A-Z0-9])/.test(name.text) || fn.typeParameters) {
@@ -88,4 +91,4 @@ export function wrapper(fn: Callable, index: FileIndex) {
 		) &&
 		delegates(fn, index)
 	);
-}
+};

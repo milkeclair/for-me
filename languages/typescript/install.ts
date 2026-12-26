@@ -14,7 +14,7 @@ const locks = [
 	["package-lock.json", "npm"],
 ];
 
-function manager() {
+const manager = () => {
 	const matches = new Set(
 		locks.filter(([file]) => existsSync(file)).map(([, tool]) => tool),
 	);
@@ -26,9 +26,9 @@ function manager() {
 	}
 
 	return [...matches][0] ?? "npm";
-}
+};
 
-function dependencies() {
+const dependencies = () => {
 	if (!existsSync("package.json")) {
 		return [];
 	}
@@ -36,9 +36,9 @@ function dependencies() {
 	const manifest = JSON.parse(readFileSync("package.json", "utf8"));
 
 	return Object.keys({ ...manifest.dependencies, ...manifest.devDependencies });
-}
+};
 
-function installTools(tools: string[]) {
+const installTools = (tools: string[]) => {
 	if (!tools.length) {
 		return;
 	}
@@ -48,15 +48,15 @@ function installTools(tools: string[]) {
 	const specs = tools.map((name) => `${name}@latest`);
 
 	execFileSync(tool, [...command, "-D", ...specs], { stdio: "inherit" });
-}
+};
 
-export function install({
+export const install = ({
 	update,
 	engines,
 }: {
 	update: boolean;
 	engines: Engine[];
-}) {
+}) => {
 	const file = "forme.json";
 	checkPath(file);
 	const current = read();
@@ -94,4 +94,4 @@ export function install({
 		writeFileSync(file, `${JSON.stringify(config, null, "\t")}\n`);
 		console.log("設定", file);
 	}
-}
+};

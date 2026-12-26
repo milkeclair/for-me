@@ -2,7 +2,7 @@ import { basename } from "node:path";
 import type { Graph } from "../../engines/compiler/graph/inspect";
 import { typeOnly } from "../../engines/compiler/graph/typeOnly";
 
-export function typeOnlyContract({ modules }: Pick<Graph, "modules">) {
+export const typeOnlyContract = ({ modules }: Pick<Graph, "modules">) => {
 	return [...modules].flatMap(([file, { index, isGenerated }]) => {
 		if (
 			basename(file) !== "contracts.ts" ||
@@ -21,4 +21,4 @@ export function typeOnlyContract({ modules }: Pick<Graph, "modules">) {
 			},
 		];
 	});
-}
+};

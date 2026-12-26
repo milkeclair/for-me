@@ -4,10 +4,10 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { stripVTControlCharacters as plain } from "node:util";
 
-async function interact(
+const interact = async (
 	keys: string,
 	verify: (output: string, cwd: string) => void,
-) {
+) => {
 	const cwd = mkdtempSync(join(tmpdir(), "forme-prompt-"));
 	const session = { output: "", sent: false };
 	const decoder = new TextDecoder();
@@ -37,7 +37,7 @@ async function interact(
 		child.terminal?.close();
 		rmSync(cwd, { recursive: true, force: true });
 	}
-}
+};
 
 test("子項目を外すと親は部分選択になり、残ったテンプレートだけを配置する", async () => {
 	await interact("\x1b[B \r", (output, cwd) => {

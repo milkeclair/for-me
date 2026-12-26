@@ -11,7 +11,7 @@ interface Settings extends Omit<Review, "surface"> {
 	record: (items: ReviewReport) => void;
 }
 
-export function inspect(files: FileReport[], settings: Settings): Finding[] {
+export const inspect = (files: FileReport[], settings: Settings): Finding[] => {
 	const { facts, surface } = graph(files, settings);
 	const { groups, intents, record } = settings;
 	const common = evaluate(facts, {
@@ -32,4 +32,4 @@ export function inspect(files: FileReport[], settings: Settings): Finding[] {
 	);
 
 	return [...common, ...specific];
-}
+};

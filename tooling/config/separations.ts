@@ -8,7 +8,7 @@ export interface Separation {
 	why: string;
 }
 
-function folder(value: unknown) {
+const folder = (value: unknown) => {
 	if (typeof value !== "string" || !value.trim() || /[?*[\]{}:]/.test(value)) {
 		throw Error("modules.separations にはディレクトリ名を指定してください。");
 	}
@@ -28,9 +28,9 @@ function folder(value: unknown) {
 	}
 
 	return name;
-}
+};
 
-function pair(item: unknown) {
+const pair = (item: unknown) => {
 	if (
 		!record(item) ||
 		Object.keys(item).some((key) => key !== "directories" && key !== "why") ||
@@ -53,9 +53,9 @@ function pair(item: unknown) {
 	}
 
 	return { first, second, why: item.why.trim() };
-}
+};
 
-export function separations(projects: string[], input: unknown) {
+export const separations = (projects: string[], input: unknown) => {
 	const result = new Map<string, Separation[]>();
 
 	if (input === undefined) {
@@ -88,4 +88,4 @@ export function separations(projects: string[], input: unknown) {
 	}
 
 	return result;
-}
+};

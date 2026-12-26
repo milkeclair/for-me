@@ -19,16 +19,16 @@ interface Origin {
 	isLinter?: boolean;
 }
 
-function severity(
+const severity = (
 	issue: Pick<Finding, "details" | "rule">,
 	origin: Pick<Origin, "levels">,
-) {
+) => {
 	return (
 		origin.levels?.get(issue.rule) ?? (issue.details?.info ? "info" : "error")
 	);
-}
+};
 
-function printIssue(issue: Finding, origin: Origin) {
+const printIssue = (issue: Finding, origin: Origin) => {
 	const { file, rule, message } = issue;
 
 	if (origin.isLinter) {
@@ -44,28 +44,28 @@ function printIssue(issue: Finding, origin: Origin) {
 	}
 
 	console.error(`${file}  ${severity(issue, origin)}  ${rule}\n  ${message}`);
-}
+};
 
-function explain(rule: string, explained: Set<string>) {
+const explain = (rule: string, explained: Set<string>) => {
 	const why = reasons.get(rule);
 
 	if (why && !explained.has(rule)) {
 		console.error(`  理由  ${why}`);
 		explained.add(rule);
 	}
-}
+};
 
-function reviews(isJson: boolean) {
+const reviews = (isJson: boolean) => {
 	const boundaries: (Boundary & Pick<Origin, "language" | "project">)[] = [];
 
 	const coverage: (ReviewReport["coverage"][number] &
 		Pick<Origin, "language" | "project">)[] = [];
 	const separations: (Separation & Pick<Origin, "language" | "project">)[] = [];
 
-	function record(
+	const record = (
 		origin: Pick<Origin, "language" | "project">,
 		result: ReviewReport,
-	) {
+	) => {
 		if (!isJson) {
 			return;
 		}
@@ -83,18 +83,18 @@ function reviews(isJson: boolean) {
 		for (const pair of result.separations ?? []) {
 			separations.push({ ...pair, language, project });
 		}
-	}
+	};
 
 	return { record, boundaries, separations, coverage };
-}
+};
 
-export function createReport(isJson: boolean) {
+export const createReport = (isJson: boolean) => {
 	const diagnostics: Record<string, unknown>[] = [];
 	const explained = new Set<string>();
 
 	const { record, boundaries, separations, coverage } = reviews(isJson);
 
-	function report(origin: Origin, findings: Finding[]) {
+	const report = (origin: Origin, findings: Finding[]) => {
 		const { language, project } = origin;
 
 		for (const issue of findings) {
@@ -125,9 +125,9 @@ export function createReport(isJson: boolean) {
 				process.exitCode = 1;
 			}
 		}
-	}
+	};
 
-	function flush() {
+	const flush = () => {
 		if (isJson) {
 			console.log(
 				JSON.stringify({
@@ -138,9 +138,9 @@ export function createReport(isJson: boolean) {
 				}),
 			);
 		}
-	}
+	};
 
 	return { report, record, flush };
-}
+};
 
 export type Reporter = ReturnType<typeof createReport>;

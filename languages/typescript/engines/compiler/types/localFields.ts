@@ -3,7 +3,7 @@ import { generated } from "../../../../../tooling/policies/generated";
 
 const cache = new WeakMap<Type, readonly Field[]>();
 
-export function localFields(type: Type, outputs: string[]) {
+export const localFields = (type: Type, outputs: string[]) => {
 	const saved = cache.get(type);
 
 	if (saved) {
@@ -32,4 +32,4 @@ export function localFields(type: Type, outputs: string[]) {
 	cache.set(type, fields);
 
 	return fields;
-}
+};

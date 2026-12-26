@@ -8,13 +8,13 @@ const target = join(cwd, "node_modules/@milkeclair/forme");
 
 afterAll(() => rmSync(cwd, { recursive: true, force: true }));
 
-function run(cmd: string[]) {
+const run = (cmd: string[]) => {
 	const result = Bun.spawnSync(cmd);
 
 	if (result.exitCode !== 0) {
 		throw Error(result.stderr.toString());
 	}
-}
+};
 
 mkdirSync(target, { recursive: true });
 run(["bun", "pm", "pack", "--ignore-scripts", "--destination", cwd]);
@@ -28,10 +28,10 @@ writeFileSync(
 
 type Options = { command?: string; rules?: string[]; generated?: string };
 
-export function lint(
+export const lint = (
 	source: string,
 	{ command = "lint", rules, generated }: Options = {},
-) {
+) => {
 	const base = "@milkeclair/forme/biome";
 	const configs = rules?.map((rule) => `${base}/${rule}`) ?? [base];
 	writeFileSync(join(cwd, "biome.json"), JSON.stringify({ extends: configs }));
@@ -61,4 +61,4 @@ export function lint(
 		code: result.exitCode,
 		logs: result.stderr.toString() + result.stdout.toString(),
 	};
-}
+};

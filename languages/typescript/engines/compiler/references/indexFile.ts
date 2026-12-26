@@ -2,14 +2,14 @@ import type { Identifier, Node, SourceFile } from "typescript/ast";
 import * as is from "typescript/ast/is";
 import type { Checker } from "typescript/sync";
 
-export function indexFile(
+export const indexFile = (
 	source: SourceFile,
 	{ checker, outputs }: { checker: Checker; outputs: string[] },
-) {
+) => {
 	const nodes: Node[] = [];
 	const identifiers = new Map<string, Identifier[]>();
 
-	function visit(node: Node) {
+	const visit = (node: Node) => {
 		nodes.push(node);
 
 		if (is.isIdentifier(node)) {
@@ -19,12 +19,12 @@ export function indexFile(
 		}
 
 		node.forEachChild(visit);
-	}
+	};
 
 	visit(source);
 	const symbols = new Map<Node, number | undefined>();
 
-	function identity(node: Identifier) {
+	const identity = (node: Identifier) => {
 		const parent = node.parent;
 
 		if (is.isShorthandPropertyAssignment(parent)) {
@@ -40,17 +40,17 @@ export function indexFile(
 		}
 
 		return symbols.get(node);
-	}
+	};
 
-	function uses(name: Identifier) {
+	const uses = (name: Identifier) => {
 		const id = identity(name);
 
 		return (identifiers.get(name.text) ?? []).filter(
 			(item) => item !== name && id !== undefined && identity(item) === id,
 		);
-	}
+	};
 
 	return { source, checker, nodes, uses, outputs };
-}
+};
 
 export type FileIndex = ReturnType<typeof indexFile>;

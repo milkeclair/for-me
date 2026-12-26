@@ -9,7 +9,7 @@ interface Manifest {
 	scripts?: Record<string, string>;
 }
 
-export function manifest(file = "package.json") {
+export const manifest = (file = "package.json") => {
 	const pkg: Manifest = existsSync(file)
 		? JSON.parse(readFileSync(file, "utf8"))
 		: {};
@@ -21,4 +21,4 @@ export function manifest(file = "package.json") {
 		scripts: pkg.scripts,
 		dependencies: { ...pkg.dependencies, ...pkg.devDependencies },
 	};
-}
+};

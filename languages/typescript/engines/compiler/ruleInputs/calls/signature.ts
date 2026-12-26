@@ -2,13 +2,13 @@ import type { Node, SignatureDeclaration } from "typescript/ast";
 import * as is from "typescript/ast/is";
 import type { FileIndex } from "../../references/indexFile";
 
-export function signature(
+export const signature = (
 	fn: SignatureDeclaration,
 	index: Pick<FileIndex, "uses">,
-) {
+) => {
 	const names = new Map<Node, string>();
 
-	function bind(node: Node) {
+	const bind = (node: Node) => {
 		if (
 			(is.isParameterDeclaration(node) || is.isVariableDeclaration(node)) &&
 			is.isIdentifier(node.name)
@@ -22,11 +22,11 @@ export function signature(
 		}
 
 		node.forEachChild(bind);
-	}
+	};
 
 	bind(fn);
 
-	function render(node: Node): string {
+	const render = (node: Node): string => {
 		if ("name" in fn && node === fn.name) {
 			return "";
 		}
@@ -44,7 +44,7 @@ export function signature(
 		return parts.length
 			? `${node.kind}:${operator}(${parts.join(",")})`
 			: JSON.stringify(node.getText());
-	}
+	};
 
 	return render(fn);
-}
+};

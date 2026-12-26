@@ -3,7 +3,7 @@ import { record } from "./record";
 
 export type Level = "info" | "off" | "error";
 
-export function levels(rules: unknown, keys: Iterable<string>) {
+export const levels = (rules: unknown, keys: Iterable<string>) => {
 	if (!record(rules)) {
 		throw Error("rules はオブジェクトで指定してください。");
 	}
@@ -31,4 +31,4 @@ export function levels(rules: unknown, keys: Iterable<string>) {
 	}
 
 	return result;
-}
+};

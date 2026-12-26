@@ -35,7 +35,7 @@ export interface Decision {
 	errors: string[];
 }
 
-function describe(fn: Exposure) {
+const describe = (fn: Exposure) => {
 	const callers = new Map<string, Set<string>>();
 
 	for (const user of fn.users) {
@@ -50,9 +50,9 @@ function describe(fn: Exposure) {
 			([basis, files]) => `    ← ${[...files].join(", ")} [${basis}]`,
 		),
 	];
-}
+};
 
-function describeBoundary(boundary: Boundary, errors: string[]) {
+const describeBoundary = (boundary: Boundary, errors: string[]) => {
 	const consumers = new Set(
 		boundary.functions.flatMap((fn) =>
 			fn.users.map((user) =>
@@ -74,12 +74,12 @@ function describeBoundary(boundary: Boundary, errors: string[]) {
 			message: details.join("\n  "),
 		},
 	];
-}
+};
 
-export function explain(
+export const explain = (
 	review: Pick<Review, "intents">,
 	results: { decisions: Decision[]; failed: Set<number> },
-) {
+) => {
 	const boundaries: Boundary[] = [];
 	const findings = [];
 
@@ -100,4 +100,4 @@ export function explain(
 	}
 
 	return { boundaries, findings };
-}
+};

@@ -1,7 +1,7 @@
 import type { AnyJsExportClause, JsModule } from "@biomejs/runtime/plugin";
 import { ast, defineRule, registerDiagnostic } from "@biomejs/runtime/plugin";
 
-function valueCount(clause: AnyJsExportClause | undefined) {
+const valueCount = (clause: AnyJsExportClause | undefined) => {
 	if (
 		!clause ||
 		("typeToken" in clause && clause.typeToken) ||
@@ -43,9 +43,9 @@ function valueCount(clause: AnyJsExportClause | undefined) {
 	}
 
 	return entries?.length ?? 1;
-}
+};
 
-function checkModule(node: JsModule) {
+const checkModule = (node: JsModule) => {
 	const exports = node.items.filter((item) => item.kind === "JS_EXPORT");
 	const count = exports.reduce(
 		(sum, item) => sum + valueCount(item.exportClause),
@@ -59,7 +59,7 @@ function checkModule(node: JsModule) {
 			"[exports/singleExport] 値の export は1ファイル1つまでです。",
 		);
 	}
-}
+};
 
 export const singleExport = defineRule({
 	query: ast("JS_MODULE"),

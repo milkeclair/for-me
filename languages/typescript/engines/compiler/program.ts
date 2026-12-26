@@ -4,10 +4,10 @@ import type { Program } from "typescript/sync";
 import type { Finding } from "../../../../tooling/diagnostics/report";
 import { diagnostics } from "./diagnostics";
 
-export function analyze(
+export const analyze = (
 	project: string,
 	inspect: (program: Program) => Finding[],
-) {
+) => {
 	const local = createRequire(resolve("package.json"));
 	const { API }: typeof import("typescript/sync") = local("typescript/sync");
 	const api = new API();
@@ -25,4 +25,4 @@ export function analyze(
 	} finally {
 		api.close();
 	}
-}
+};

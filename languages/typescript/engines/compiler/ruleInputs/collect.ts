@@ -12,7 +12,7 @@ import { spacing } from "./spacing";
 import { phases } from "./testPhases/phases";
 import { usage } from "./usage";
 
-export function collect(graph: Graph) {
+export const collect = (graph: Graph) => {
 	const files = authored(graph);
 
 	return [
@@ -29,4 +29,4 @@ export function collect(graph: Graph) {
 		...shapes(graph),
 		...usage(graph),
 	];
-}
+};

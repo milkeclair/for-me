@@ -26,11 +26,11 @@ const platform = `${process.platform}-${architecture}`;
 const stable = /^\d+\.\d+\.\d+$/;
 const maxBuffer = 268_435_456;
 
-function checksum(bytes: Buffer) {
+const checksum = (bytes: Buffer) => {
 	return createHash("sha256").update(bytes).digest("hex");
-}
+};
 
-function download(url: string) {
+const download = (url: string) => {
 	return execFileSync(
 		"curl",
 		[
@@ -47,9 +47,9 @@ function download(url: string) {
 		],
 		{ maxBuffer },
 	);
-}
+};
 
-function lookup(key: string, pattern = /^[a-f0-9]{64}$/) {
+const lookup = (key: string, pattern = /^[a-f0-9]{64}$/) => {
 	const manifest: unknown = JSON.parse(
 		readFileSync(join(directory, "native.json"), "utf8"),
 	);
@@ -63,9 +63,9 @@ function lookup(key: string, pattern = /^[a-f0-9]{64}$/) {
 	}
 
 	throw Error(`実行ファイルの検証情報がありません: ${key}`);
-}
+};
 
-function extract(folder: string) {
+const extract = (folder: string) => {
 	const version = lookup("linterVersion", stable);
 	const system = windows ? "windows" : process.platform;
 	const cpu = architecture === "x64" ? "amd64" : architecture;
@@ -89,9 +89,9 @@ function extract(folder: string) {
 		["-xOf", archive, `${base}/golangci-lint${suffix}`],
 		{ maxBuffer },
 	);
-}
+};
 
-function fetchAsset(asset: string) {
+const fetchAsset = (asset: string) => {
 	const manifest: unknown = JSON.parse(
 		readFileSync(join(directory, "../package.json"), "utf8"),
 	);
@@ -107,9 +107,9 @@ function fetchAsset(asset: string) {
 	return download(
 		`https://github.com/milkeclair/forme/releases/download/v${version}/${asset}`,
 	);
-}
+};
 
-export function executable(name: Tool): string {
+export const executable = (name: Tool): string => {
 	if (existsSync(join(directory, "../policies/lakefile.toml"))) {
 		return name === "golangci-lint" ? name : join(directory, name + suffix);
 	}
@@ -143,4 +143,4 @@ export function executable(name: Tool): string {
 	} finally {
 		rmSync(folder, { recursive: true, force: true });
 	}
-}
+};

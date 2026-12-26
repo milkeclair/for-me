@@ -1,6 +1,6 @@
 import { posix } from "node:path";
 
-export function projectPath(projects: string[], directory: string) {
+export const projectPath = (projects: string[], directory: string) => {
 	if (projects.length === 1) {
 		return { project: projects[0], local: directory };
 	}
@@ -25,4 +25,4 @@ export function projectPath(projects: string[], directory: string) {
 		project: owner.project,
 		local: posix.relative(owner.root, directory) || ".",
 	};
-}
+};

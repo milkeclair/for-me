@@ -1,7 +1,7 @@
 import type { Statement } from "typescript/ast";
 import * as is from "typescript/ast/is";
 
-export function cases(node: Statement) {
+export const cases = (node: Statement) => {
 	if (!is.isExpressionStatement(node)) {
 		return;
 	}
@@ -27,4 +27,4 @@ export function cases(node: Statement) {
 	if (is.isArrowFunction(callback) || is.isFunctionExpression(callback)) {
 		return callback.body;
 	}
-}
+};

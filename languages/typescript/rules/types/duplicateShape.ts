@@ -4,7 +4,7 @@ import { authored } from "../../engines/compiler/references/authored";
 import { location } from "../../engines/compiler/references/location";
 import { shapes } from "../../engines/compiler/types/shapes";
 
-export function duplicateShape(graph: Pick<Graph, "modules">) {
+export const duplicateShape = (graph: Pick<Graph, "modules">) => {
 	const findings: Finding[] = [];
 
 	for (const index of authored(graph)) {
@@ -22,4 +22,4 @@ export function duplicateShape(graph: Pick<Graph, "modules">) {
 	}
 
 	return findings;
-}
+};

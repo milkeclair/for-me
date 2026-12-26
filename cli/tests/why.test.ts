@@ -3,9 +3,9 @@ import { mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
-function run(cwd: string, ...args: string[]) {
+const run = (cwd: string, ...args: string[]) => {
 	return Bun.spawnSync(["node", resolve("dist/forme.js"), ...args], { cwd });
-}
+};
 
 test("設定のない場所から正式名と短縮名で同じ採用理由を取得できる", () => {
 	const full = run(tmpdir(), "why", "naming/wordCount");

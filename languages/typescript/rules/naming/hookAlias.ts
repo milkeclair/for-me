@@ -7,7 +7,7 @@ import { location } from "../../engines/compiler/references/location";
 
 const hook = /^use(?:[A-Z0-9]|$)/;
 
-function original(node: Node, checker: Checker) {
+const original = (node: Node, checker: Checker) => {
 	if (is.isImportSpecifier(node) && !is.isTypeOnlyImportDeclaration(node)) {
 		return node.propertyName?.text;
 	}
@@ -41,9 +41,9 @@ function original(node: Node, checker: Checker) {
 			return value.text;
 		}
 	}
-}
+};
 
-export function hookAlias(graph: Pick<Graph, "modules">) {
+export const hookAlias = (graph: Pick<Graph, "modules">) => {
 	return authored(graph).flatMap(({ nodes, checker }) =>
 		nodes.flatMap((node) => {
 			const name = original(node, checker);
@@ -72,4 +72,4 @@ export function hookAlias(graph: Pick<Graph, "modules">) {
 			];
 		}),
 	);
-}
+};

@@ -8,7 +8,7 @@ import {
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 
-export function run(files: Record<string, string>, modules: object = {}) {
+export const run = (files: Record<string, string>, modules: object = {}) => {
 	const cwd = mkdtempSync(join(tmpdir(), "forme-structure-"));
 	try {
 		symlinkSync(resolve("node_modules"), join(cwd, "node_modules"), "dir");
@@ -39,4 +39,4 @@ export function run(files: Record<string, string>, modules: object = {}) {
 	} finally {
 		rmSync(cwd, { recursive: true, force: true });
 	}
-}
+};

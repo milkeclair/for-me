@@ -16,7 +16,7 @@ interface Output {
 	summary: { errors: number; diagnosticsNotPrinted: number };
 }
 
-function finding(diagnostic: Diagnostic): Finding {
+const finding = (diagnostic: Diagnostic): Finding => {
 	const { category, message, severity, location } = diagnostic;
 	// Biome はすべてのプラグイン診断に同じカテゴリを返す。
 	const match =
@@ -35,9 +35,9 @@ function finding(diagnostic: Diagnostic): Finding {
 				severity === "hint",
 		},
 	};
-}
+};
 
-export function biome(options: { write: boolean }, outputs: string[]) {
+export const biome = (options: { write: boolean }, outputs: string[]) => {
 	const local = createRequire(resolve("package.json"));
 	const executable = local.resolve("@biomejs/biome/bin/biome");
 	const args = ["check", "--reporter=json", "--max-diagnostics=none", "."];
@@ -72,4 +72,4 @@ export function biome(options: { write: boolean }, outputs: string[]) {
 	}
 
 	return diagnostics.map(finding);
-}
+};

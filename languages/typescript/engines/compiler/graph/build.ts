@@ -18,10 +18,10 @@ export interface Module {
 	packages: Set<string>;
 }
 
-function inspect(
+const inspect = (
 	program: Program,
 	input: { file: string; outputs: string[] },
-): Module {
+): Module => {
 	const { file, outputs } = input;
 	const source = program.getSourceFile(file);
 
@@ -67,9 +67,9 @@ function inspect(
 	}
 
 	return { index, isGenerated, exports: exported, edges, packages };
-}
+};
 
-export function build(program: Program, outputs: string[]) {
+export const build = (program: Program, outputs: string[]) => {
 	const modules = new Map<string, Module>();
 
 	for (const file of program.getSourceFileNames()) {
@@ -88,4 +88,4 @@ export function build(program: Program, outputs: string[]) {
 	}
 
 	return modules;
-}
+};

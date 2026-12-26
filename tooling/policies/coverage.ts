@@ -8,11 +8,11 @@ export interface Outcome {
 	reason?: string;
 }
 
-function measured(rule: string, sample: { unit: string; total: number }) {
+const measured = (rule: string, sample: { unit: string; total: number }) => {
 	return { rule, ...sample, checked: sample.total, unknown: [] };
-}
+};
 
-function returns(outcomes: Outcome[]) {
+const returns = (outcomes: Outcome[]) => {
 	const unknown = outcomes
 		.filter((item) => item.status === "unknown")
 		.map(({ location, reason }) => ({ location, reason }));
@@ -25,9 +25,9 @@ function returns(outcomes: Outcome[]) {
 		excluded,
 		outcomes,
 	};
-}
+};
 
-function boundaries(facts: Fact[], kind: "cases" | "phases") {
+const boundaries = (facts: Fact[], kind: "cases" | "phases") => {
 	const results = facts.flatMap(({ file, subject }) => {
 		if (
 			subject.kind !== "testGap" ||
@@ -56,13 +56,13 @@ function boundaries(facts: Fact[], kind: "cases" | "phases") {
 		unknown,
 		outcomes: results,
 	};
-}
+};
 
 // 件数は各解析器が共通判定に渡した入力の単位で示す。
-export function coverage(
+export const coverage = (
 	{ inventory, files }: Pick<Surface, "inventory" | "files">,
 	{ outcomes, facts }: { outcomes: Outcome[]; facts: Fact[] },
-) {
+) => {
 	if (!inventory) {
 		return [];
 	}
@@ -106,4 +106,4 @@ export function coverage(
 			total: links,
 		}),
 	];
-}
+};

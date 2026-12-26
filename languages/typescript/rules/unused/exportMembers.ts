@@ -2,7 +2,10 @@ import type { Finding } from "../../../../tooling/diagnostics/report";
 import type { Graph } from "../../engines/compiler/graph/inspect";
 import { objects } from "../../engines/compiler/references/objects";
 
-function missing(used: Set<string>, item: ReturnType<typeof objects>[number]) {
+const missing = (
+	used: Set<string>,
+	item: ReturnType<typeof objects>[number],
+) => {
 	const prefix = `${item.key}.`;
 
 	if (
@@ -15,9 +18,9 @@ function missing(used: Set<string>, item: ReturnType<typeof objects>[number]) {
 	return item.fields
 		.map((field) => prefix + field.name)
 		.filter((name) => !used.has(name));
-}
+};
 
-export function exportMembers(graph: Graph) {
+export const exportMembers = (graph: Graph) => {
 	const findings: Finding[] = [];
 
 	for (const [file, item] of graph.modules) {
@@ -45,4 +48,4 @@ export function exportMembers(graph: Graph) {
 	}
 
 	return findings;
-}
+};

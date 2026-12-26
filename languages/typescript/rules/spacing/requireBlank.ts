@@ -8,10 +8,10 @@ import { blank } from "./blank.ts";
 
 type Gap = { previous: AnyJsModuleItem; current: AnyJsModuleItem };
 
-export function requireBlank(options: {
+export const requireBlank = (options: {
 	when: (gap: Gap) => boolean;
 	message: string;
-}) {
+}) => {
 	return defineRule({
 		query: ast("JS_MODULE", "JS_FUNCTION_BODY", "JS_BLOCK_STATEMENT"),
 		run(node) {
@@ -31,4 +31,4 @@ export function requireBlank(options: {
 			});
 		},
 	});
-}
+};

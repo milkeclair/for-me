@@ -6,7 +6,10 @@ import type { FileIndex } from "../../engines/compiler/references/indexFile";
 import { location } from "../../engines/compiler/references/location";
 import { shapes } from "../../engines/compiler/types/shapes";
 
-function transfers({ nodes, checker }: Pick<FileIndex, "nodes" | "checker">) {
+const transfers = ({
+	nodes,
+	checker,
+}: Pick<FileIndex, "nodes" | "checker">) => {
 	const pairs = new Set<string>();
 
 	for (const node of nodes) {
@@ -29,9 +32,9 @@ function transfers({ nodes, checker }: Pick<FileIndex, "nodes" | "checker">) {
 	}
 
 	return pairs;
-}
+};
 
-export function overlappingShape(graph: Pick<Graph, "modules">) {
+export const overlappingShape = (graph: Pick<Graph, "modules">) => {
 	const findings: Finding[] = [];
 
 	for (const index of authored(graph)) {
@@ -71,4 +74,4 @@ export function overlappingShape(graph: Pick<Graph, "modules">) {
 	}
 
 	return findings;
-}
+};

@@ -1,6 +1,6 @@
 import { relative } from "node:path";
 
-export function generated(file: string, outputs: string[]) {
+export const generated = (file: string, outputs: string[]) => {
 	const path = relative(
 		process.cwd(),
 		file.replace(/:\d+:\d+$/, ""),
@@ -9,4 +9,4 @@ export function generated(file: string, outputs: string[]) {
 	return outputs.some((entry) =>
 		entry.endsWith("/") ? path.startsWith(entry) : path === entry,
 	);
-}
+};

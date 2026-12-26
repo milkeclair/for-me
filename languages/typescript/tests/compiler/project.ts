@@ -9,10 +9,10 @@ import {
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 
-export function project(
+export const project = (
 	files: Record<string, string>,
 	settings: Record<string, unknown> = {},
-) {
+) => {
 	const cwd = mkdtempSync(join(tmpdir(), "forme-project-"));
 
 	try {
@@ -58,4 +58,4 @@ export function project(
 	} finally {
 		rmSync(cwd, { force: true, recursive: true });
 	}
-}
+};

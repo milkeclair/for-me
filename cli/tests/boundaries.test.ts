@@ -112,7 +112,7 @@ test("不要な説明、存在しないAPI、空の理由は設定の修正を�
 	expect(empty.diagnostics[0].message).toContain("why");
 });
 
-function goFiles(folder: string) {
+const goFiles = (folder: string) => {
 	return {
 		[`${folder}/go.mod`]: "module example.com/sample\n\ngo 1.27.0\n",
 		[`${folder}/main.go`]:
@@ -121,7 +121,7 @@ function goFiles(folder: string) {
 			'package app\nimport "example.com/sample/tools"\nfunc Run(){tools.Render()}',
 		[`${folder}/tools/render.go`]: "package tools\nfunc Render(){}",
 	};
-}
+};
 
 const projectTimeout = 60_000;
 

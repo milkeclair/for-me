@@ -7,7 +7,7 @@ import { invoke } from "./invoke";
 
 const maxBuffer = 134_217_728;
 
-function diagnostic(issue: unknown) {
+const diagnostic = (issue: unknown) => {
 	if (!record(issue) || !record(issue.Pos)) {
 		throw Error("golangci-lint の診断位置を取得できません。");
 	}
@@ -26,15 +26,15 @@ function diagnostic(issue: unknown) {
 	}
 
 	return { rule, message, file, line, column };
-}
+};
 
 type Issue = ReturnType<typeof diagnostic>;
 
-function position(issue: Issue) {
+const position = (issue: Issue) => {
 	return `${issue.file}:${issue.line}:${issue.column}`;
-}
+};
 
-function verified(cwd: string, issues: Issue[]) {
+const verified = (cwd: string, issues: Issue[]) => {
 	const input = issues
 		.filter((issue) => issue.rule === "bodyclose")
 		.map(position);
@@ -51,9 +51,9 @@ function verified(cwd: string, issues: Issue[]) {
 		// 解放を確認できない場合は元の診断を残す。
 		return new Set<string>();
 	}
-}
+};
 
-function findings(issues: Issue[], cwd: string) {
+const findings = (issues: Issue[], cwd: string) => {
 	const closed = verified(cwd, issues);
 
 	return issues
@@ -65,21 +65,21 @@ function findings(issues: Issue[], cwd: string) {
 			message: issue.message,
 			rule: issue.rule,
 		}));
-}
+};
 
-export function lint(
+export const lint = (
 	cwd: string,
 	options: { mode: "check" | "fix"; outputs: string[] },
-) {
+) => {
 	return configure(options.outputs, (config) =>
 		run(cwd, { mode: options.mode, config }),
 	);
-}
+};
 
-function run(
+const run = (
 	cwd: string,
 	{ mode, config }: { mode: "check" | "fix"; config: string },
-) {
+) => {
 	const tool = executable("golangci-lint");
 	// 同じビルドタグで解析し、モジュールの書き換えだけは常に禁止する。
 	const flags = [process.env.GOFLAGS, "-mod=readonly"]
@@ -130,4 +130,4 @@ function run(
 	}
 
 	return findings(issues.map(diagnostic), cwd);
-}
+};

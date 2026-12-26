@@ -1,7 +1,7 @@
 import { type Intent, intents } from "./intent";
 import { projectPath } from "./projectPath";
 
-export function projectIntents(projects: string[], value: unknown) {
+export const projectIntents = (projects: string[], value: unknown) => {
 	const perProject = new Map(
 		projects.map((project) => [project, new Map<string, Intent>()]),
 	);
@@ -12,4 +12,4 @@ export function projectIntents(projects: string[], value: unknown) {
 	}
 
 	return perProject;
-}
+};

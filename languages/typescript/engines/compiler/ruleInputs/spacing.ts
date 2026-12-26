@@ -4,7 +4,7 @@ import type { Fact } from "../../../../../tooling/policies/subject";
 import type { FileIndex } from "../references/indexFile";
 import { location } from "../references/location";
 
-function callable(node: Node) {
+const callable = (node: Node) => {
 	if (is.isFunctionDeclaration(node)) {
 		return !!node.body;
 	}
@@ -18,9 +18,9 @@ function callable(node: Node) {
 					is.isFunctionExpression(initializer)),
 		)
 	);
-}
+};
 
-function gaps(node: Block | SourceFile) {
+const gaps = (node: Block | SourceFile) => {
 	const source = node.getSourceFile();
 	const facts: Fact[] = [];
 	const run = { length: 0 };
@@ -51,10 +51,10 @@ function gaps(node: Block | SourceFile) {
 	}
 
 	return facts;
-}
+};
 
-export function spacing({ nodes }: Pick<FileIndex, "nodes">) {
+export const spacing = ({ nodes }: Pick<FileIndex, "nodes">) => {
 	return nodes.flatMap((node) =>
 		is.isBlock(node) || is.isSourceFile(node) ? gaps(node) : [],
 	);
-}
+};

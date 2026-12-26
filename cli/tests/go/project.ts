@@ -3,16 +3,16 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
-export function goProject() {
+export const goProject = () => {
 	const cwd = mkdtempSync(join(tmpdir(), "forme-go-"));
 	const project = join(cwd, "go.mod");
 	const config = join(cwd, "forme.json");
 	const source = join(cwd, "main.go");
 	afterAll(() => rmSync(cwd, { recursive: true, force: true }));
 
-	function run(...args: string[]) {
+	const run = (...args: string[]) => {
 		return Bun.spawnSync(["node", resolve("dist/forme.js"), ...args], { cwd });
-	}
+	};
 
 	return { cwd, project, config, source, run };
-}
+};

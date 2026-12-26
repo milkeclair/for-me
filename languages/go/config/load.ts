@@ -9,7 +9,7 @@ import { goRules } from "./rules";
 
 export type Engine = "analyzer" | "golangci-lint";
 
-function selected(value: unknown): Engine[] {
+const selected = (value: unknown): Engine[] => {
 	if (
 		!Array.isArray(value) ||
 		!value.length ||
@@ -21,9 +21,9 @@ function selected(value: unknown): Engine[] {
 	}
 
 	return [...new Set(value)];
-}
+};
 
-export function load() {
+export const load = () => {
 	const { section, config } = sectionFor("go");
 	const {
 		modules = {},
@@ -53,4 +53,4 @@ export function load() {
 			moduleExports: paths(modules.public),
 		},
 	};
-}
+};

@@ -4,7 +4,7 @@ type Selection = {
 	custom?: string;
 };
 
-function parse(version: string) {
+const parse = (version: string) => {
 	const stable = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
 	const parts = version.split(".").map(Number);
 
@@ -13,9 +13,9 @@ function parse(version: string) {
 	}
 
 	return parts;
-}
+};
 
-export function version({ latest, bump, custom = "" }: Selection) {
+export const version = ({ latest, bump, custom = "" }: Selection) => {
 	const [major, minor, patch] = parse(latest);
 
 	if (bump !== "custom" && custom) {
@@ -42,4 +42,4 @@ export function version({ latest, bump, custom = "" }: Selection) {
 		default:
 			throw Error("未対応の更新種別です。");
 	}
-}
+};

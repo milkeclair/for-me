@@ -3,7 +3,7 @@ import { join } from "node:path";
 import type { Graph } from "../../engines/compiler/graph/inspect";
 import { manifest } from "../../engines/compiler/graph/manifest";
 
-function usesTool(name: string, commands: Set<string>) {
+const usesTool = (name: string, commands: Set<string>) => {
 	const { bin } = manifest(join("node_modules", name, "package.json"));
 
 	if (typeof bin === "string") {
@@ -11,19 +11,19 @@ function usesTool(name: string, commands: Set<string>) {
 	}
 
 	return Object.keys(bin ?? {}).some((command) => commands.has(command));
-}
+};
 
-function biomeConfig() {
+const biomeConfig = () => {
 	const file = ["biome.json", "biome.jsonc"].find((file) => existsSync(file));
 
 	return file ? readFileSync(file, "utf8") : "";
-}
+};
 
-export function unusedDependencies({
+export const unusedDependencies = ({
 	production,
 	tests,
 	project: { types },
-}: Pick<Graph, "production" | "tests" | "project">) {
+}: Pick<Graph, "production" | "tests" | "project">) => {
 	const pkg = manifest();
 	const names = Object.keys(pkg.dependencies);
 	const commands = new Set(
@@ -41,7 +41,7 @@ export function unusedDependencies({
 	];
 	const config = biomeConfig();
 
-	function unused(name: string) {
+	const unused = (name: string) => {
 		if (used.some((path) => path === name || path.startsWith(`${name}/`))) {
 			return false;
 		}
@@ -56,11 +56,11 @@ export function unusedDependencies({
 		}
 
 		return !config.includes(`"${name}/`) && !usesTool(name, commands);
-	}
+	};
 
 	return names.filter(unused).map((name) => ({
 		file: "package.json",
 		rule: "unused/dependencies",
 		message: `${name} の利用が見つかりません。`,
 	}));
-}
+};

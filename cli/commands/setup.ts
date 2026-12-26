@@ -22,7 +22,7 @@ const usage = [
 	"forme why <規約名>  例: forme why naming/wordCount",
 ].join("\n");
 
-export async function setup(command: string | undefined, args: string[]) {
+export const setup = async (command: string | undefined, args: string[]) => {
 	if (command === "--help" || command === "-h") {
 		console.log(usage);
 
@@ -62,4 +62,4 @@ export async function setup(command: string | undefined, args: string[]) {
 	}
 
 	copy({ targets: templates, force, update });
-}
+};

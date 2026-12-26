@@ -5,7 +5,7 @@ import { authored } from "../../engines/compiler/references/authored";
 import type { FileIndex } from "../../engines/compiler/references/indexFile";
 import { location } from "../../engines/compiler/references/location";
 
-function factory(index: FileIndex, node: Node): boolean {
+const factory = (index: FileIndex, node: Node): boolean => {
 	if (
 		is.isElementAccessExpression(node) &&
 		is.isStringLiteral(node.argumentExpression)
@@ -27,9 +27,9 @@ function factory(index: FileIndex, node: Node): boolean {
 	}
 
 	return alias(index, node);
-}
+};
 
-function alias(index: FileIndex, node: Node): boolean {
+const alias = (index: FileIndex, node: Node): boolean => {
 	const decl = index.checker
 		.getSymbolAtLocation(node)
 		?.declarations[0]?.resolve();
@@ -65,15 +65,15 @@ function alias(index: FileIndex, node: Node): boolean {
 	}
 
 	return false;
-}
+};
 
-function react({ checker }: Pick<FileIndex, "checker">, node: Node) {
+const react = ({ checker }: Pick<FileIndex, "checker">, node: Node) => {
 	const decl = checker.getSymbolAtLocation(node)?.declarations[0]?.resolve();
 
 	return !!decl && fromReact(decl);
-}
+};
 
-function fromReact(node: Node): boolean {
+const fromReact = (node: Node): boolean => {
 	if (is.isImportDeclaration(node)) {
 		return (
 			is.isStringLiteral(node.moduleSpecifier) &&
@@ -82,9 +82,9 @@ function fromReact(node: Node): boolean {
 	}
 
 	return !is.isSourceFile(node) && fromReact(node.parent);
-}
+};
 
-export function noContext(graph: Pick<Graph, "modules">) {
+export const noContext = (graph: Pick<Graph, "modules">) => {
 	return authored(graph).flatMap((index) =>
 		index.nodes
 			.filter(
@@ -97,4 +97,4 @@ export function noContext(graph: Pick<Graph, "modules">) {
 					"自作の Context を作成せず、必要な値を Props で渡してください。",
 			})),
 	);
-}
+};

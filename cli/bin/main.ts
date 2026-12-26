@@ -3,7 +3,7 @@ import { runChecks } from "../commands/check";
 import { setup } from "../commands/setup";
 import { why } from "../commands/why";
 
-async function main() {
+const main = async () => {
 	const [command, ...args] = process.argv.slice(2);
 
 	if (command === "check") {
@@ -19,7 +19,7 @@ async function main() {
 	}
 
 	await setup(command, args);
-}
+};
 
 main().catch((error: unknown) => {
 	console.error(error instanceof Error ? error.message : String(error));

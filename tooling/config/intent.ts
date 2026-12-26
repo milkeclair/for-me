@@ -8,7 +8,7 @@ export interface Intent {
 	entry?: string[];
 }
 
-function names(value: unknown): value is string[] {
+const names = (value: unknown): value is string[] => {
 	return (
 		Array.isArray(value) &&
 		value.every(
@@ -17,9 +17,9 @@ function names(value: unknown): value is string[] {
 		) &&
 		new Set(value).size === value.length
 	);
-}
+};
 
-function parseIntent(value: unknown): Intent | undefined {
+const parseIntent = (value: unknown): Intent | undefined => {
 	if (
 		!record(value) ||
 		Object.keys(value).some(
@@ -48,9 +48,9 @@ function parseIntent(value: unknown): Intent | undefined {
 	}
 
 	return { why: why.trim(), api, kind, entry };
-}
+};
 
-export function intents(value: unknown) {
+export const intents = (value: unknown) => {
 	const result = new Map<string, Intent>();
 
 	if (value === undefined) {
@@ -90,4 +90,4 @@ export function intents(value: unknown) {
 	}
 
 	return result;
-}
+};

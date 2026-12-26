@@ -4,14 +4,14 @@ import type { Settings } from "../config/load";
 import { biome } from "./biome/check";
 import { compiler, type Rules } from "./compiler";
 
-export function run(
+export const run = (
 	{
 		settings,
 		selected,
 		rules,
 	}: { rules: Rules; settings: Settings; selected: string[] },
 	options: { output: Reporter; write: boolean },
-) {
+) => {
 	const { report } = options.output;
 	const origin = { project: settings.project, levels: settings.levels };
 	const hasBiome = selected.includes("biome");
@@ -25,7 +25,7 @@ export function run(
 		return;
 	}
 
-	function inspect(shouldWrite: boolean) {
+	const inspect = (shouldWrite: boolean) => {
 		const lint = hasBiome
 			? biome({ write: shouldWrite }, settings.roots.generated)
 			: [];
@@ -41,7 +41,7 @@ export function run(
 							items,
 						),
 		}).filter((issue) => settings.levels.get(issue.rule) !== "off");
-	}
+	};
 
 	if (options.write) {
 		applyFixes({
@@ -52,4 +52,4 @@ export function run(
 	}
 
 	report({ ...origin, language: "typescript" }, inspect(false));
-}
+};

@@ -6,10 +6,10 @@ import { unwrap } from "../references/unwrap";
 import { empty } from "./paths/empty";
 import { unresolved } from "./unresolved";
 
-function origin(checker: Checker, expression: Node) {
+const origin = (checker: Checker, expression: Node) => {
 	const seen = new Set<Node>();
 
-	function follow(node: Node): ReturnType<typeof original> {
+	const follow = (node: Node): ReturnType<typeof original> => {
 		if (seen.has(node)) {
 			return;
 		}
@@ -32,15 +32,15 @@ function origin(checker: Checker, expression: Node) {
 		}
 
 		return symbol;
-	}
+	};
 
 	return follow(unwrap(expression));
-}
+};
 
-export function source(
+export const source = (
 	node: Node,
 	{ checker, value }: { checker: Checker; value: Type | undefined },
-) {
+) => {
 	const symbol = origin(checker, node);
 
 	if (
@@ -58,4 +58,4 @@ export function source(
 	return [
 		{ ...empty(), sources: [String(symbol.id)], types: [String(value.id)] },
 	];
-}
+};

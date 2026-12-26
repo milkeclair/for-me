@@ -4,10 +4,13 @@ import type { Checker } from "typescript/sync";
 import { original } from "../references/original";
 import { local } from "./locals";
 
-export function constructed(item: ObjectLiteralExpression, checker: Checker) {
+export const constructed = (
+	item: ObjectLiteralExpression,
+	checker: Checker,
+) => {
 	const seen = new Set<Node>();
 
-	function computes(node: Node | undefined): boolean {
+	const computes = (node: Node | undefined): boolean => {
 		if (!node || seen.has(node) || is.isFunctionLike(node)) {
 			return false;
 		}
@@ -32,7 +35,7 @@ export function constructed(item: ObjectLiteralExpression, checker: Checker) {
 		}
 
 		return node.forEachChild((child) => computes(child) || undefined) ?? false;
-	}
+	};
 
 	return item.properties.some((prop) => {
 		if (is.isPropertyAssignment(prop)) {
@@ -54,4 +57,4 @@ export function constructed(item: ObjectLiteralExpression, checker: Checker) {
 			computes(decl.initializer)
 		);
 	});
-}
+};

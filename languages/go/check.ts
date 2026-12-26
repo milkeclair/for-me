@@ -10,7 +10,7 @@ import { lint } from "./engines/lint";
 // hostport の修正で生じる文字列変換は、次の巡回で perfsprint が簡略化する。
 const lintPasses = 2;
 
-function tidy(cwd: string) {
+const tidy = (cwd: string) => {
 	const result = spawnSync("go", ["mod", "tidy", "-diff"], {
 		cwd,
 		encoding: "utf8",
@@ -23,9 +23,9 @@ function tidy(cwd: string) {
 	return result.status
 		? [{ file: "go.mod", rule: "dependencies/tidy", message: result.stdout }]
 		: [];
-}
+};
 
-function checkProject(
+const checkProject = (
 	project: string,
 	options: {
 		settings: ReturnType<typeof load>;
@@ -33,12 +33,12 @@ function checkProject(
 		selected: Engine[];
 		output: Reporter;
 	},
-) {
+) => {
 	const { settings, write, selected, output } = options;
 	const hasLint = selected.includes("golangci-lint");
 	const hasAnalyzer = selected.includes("analyzer");
 
-	function run(mode: "fix" | "check") {
+	const run = (mode: "fix" | "check") => {
 		if (hasLint) {
 			const findings = lint(project, {
 				mode,
@@ -69,7 +69,7 @@ function checkProject(
 			review,
 			record: (items) => output.record({ language: "go", project }, items),
 		});
-	}
+	};
 
 	if (write) {
 		applyFixes({
@@ -93,13 +93,13 @@ function checkProject(
 		{ language: "go", project, levels: settings.levels },
 		issues.map((issue) => ({ ...issue, file: join(project, issue.file) })),
 	);
-}
+};
 
-export function checkGo(options: {
+export const checkGo = (options: {
 	output: Reporter;
 	write: boolean;
 	engines: Engine[];
-}) {
+}) => {
 	const settings = load();
 	const selected = options.engines.length ? options.engines : settings.engines;
 
@@ -121,4 +121,4 @@ export function checkGo(options: {
 			output: options.output,
 		});
 	}
-}
+};

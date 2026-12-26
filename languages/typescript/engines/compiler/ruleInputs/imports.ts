@@ -2,13 +2,13 @@ import { normalize, sep } from "node:path";
 import type { Fact } from "../../../../../tooling/policies/subject";
 import type { Graph } from "../graph/inspect";
 
-function path(input: string) {
+const path = (input: string) => {
 	const value = normalize(input).split(sep).join("/").replace(/\/$/, "");
 
 	return value === "." ? "" : value;
-}
+};
 
-export function imports({ modules, project, roots }: Graph) {
+export const imports = ({ modules, project, roots }: Graph) => {
 	const groups = project.groups.map(path);
 
 	const facts: Fact[] = [];
@@ -41,4 +41,4 @@ export function imports({ modules, project, roots }: Graph) {
 	}
 
 	return facts;
-}
+};

@@ -18,9 +18,9 @@ const separate = {
 	why: "配色の単位で管理するため",
 };
 
-function matching(issues: { rule: string }[], rule: string) {
+const matching = (issues: { rule: string }[], rule: string) => {
 	return issues.filter((item) => item.rule === rule);
-}
+};
 
 test("独立した2組の分散と意図的な分離を区別する", () => {
 	const result = run(themes);

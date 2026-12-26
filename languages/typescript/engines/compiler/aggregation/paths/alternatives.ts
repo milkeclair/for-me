@@ -4,7 +4,7 @@ import { unknown } from "./unknown";
 
 const maxPaths = 64;
 
-export function alternatives(paths: Paths): Paths {
+export const alternatives = (paths: Paths): Paths => {
 	const unique = new Map<string, GenerationPath>();
 
 	for (const path of paths) {
@@ -16,4 +16,4 @@ export function alternatives(paths: Paths): Paths {
 	}
 
 	return [...unique.values()];
-}
+};

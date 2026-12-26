@@ -3,7 +3,7 @@ import { checkPath } from "../../tooling/installation/checkPath";
 
 const preset = "@milkeclair/forme/biome";
 
-function readConfig(file: string) {
+const readConfig = (file: string) => {
 	const source = readFileSync(file, "utf8");
 
 	try {
@@ -25,9 +25,9 @@ function readConfig(file: string) {
 
 		return;
 	}
-}
+};
 
-export function merge() {
+export const merge = () => {
 	const files = ["biome.json", "biome.jsonc"].filter((file) =>
 		existsSync(file),
 	);
@@ -61,4 +61,4 @@ export function merge() {
 	const merged = { ...config, extends: [...presets, preset] };
 
 	return { file, content: `${JSON.stringify(merged, null, "\t")}\n` };
-}
+};

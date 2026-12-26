@@ -4,10 +4,10 @@ import type { Graph } from "../graph/inspect";
 import type { runtimeFiles } from "./runtimeFiles";
 import { slots } from "./slots";
 
-export function inventory(
+export const inventory = (
 	{ sources, reachable, tests }: ReturnType<typeof runtimeFiles>,
 	roots: Pick<Graph["roots"], "production" | "visible" | "tests" | "helpers">,
-): Inventory {
+): Inventory => {
 	const all = [...sources, ...tests];
 	const files = all.map(([file]) => file);
 	const entries = new Set([...roots.production, ...roots.visible]);
@@ -36,4 +36,4 @@ export function inventory(
 	}
 
 	return result;
-}
+};

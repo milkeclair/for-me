@@ -19,21 +19,21 @@ afterEach(() => {
 	}
 });
 
-function project() {
+const project = () => {
 	const cwd = mkdtempSync(join(tmpdir(), "forme-test-"));
 	roots.push(cwd);
 
-	function run(...args: string[]) {
+	const run = (...args: string[]) => {
 		return Bun.spawnSync(["node", resolve("dist/forme.js"), ...args], {
 			cwd,
 			env: { ...process.env, npm_config_offline: "true" },
 		});
-	}
+	};
 
 	return { run, file: (path: string) => join(cwd, path) };
-}
+};
 
-function configured(extra: Record<string, string> = {}) {
+const configured = (extra: Record<string, string> = {}) => {
 	const repo = project();
 	const devDependencies = {
 		...extra,
@@ -43,7 +43,7 @@ function configured(extra: Record<string, string> = {}) {
 	writeFileSync(repo.file("package.json"), JSON.stringify({ devDependencies }));
 
 	return repo;
-}
+};
 
 test("GitHubをまとめて導入し、変更済みファイルは明示した場合だけ置き換える", () => {
 	const { run, file } = project();

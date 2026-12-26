@@ -12,7 +12,7 @@ func unresolved(input Item) []Item{
 }
 `;
 
-function verify(result: string) {
+const verify = (result: string) => {
 	const { diagnostics, coverage } = JSON.parse(result);
 	const names = diagnostics.map(({ rule }: { rule: string }) => rule);
 	expect(
@@ -30,7 +30,7 @@ function verify(result: string) {
 		"valid",
 		"unknown",
 	]);
-}
+};
 
 test("Go の別名と append を解決し、独立した組の構造体フィールドを照合する", () => {
 	const cwd = mkdtempSync(join(tmpdir(), "forme-go-structure-"));

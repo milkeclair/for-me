@@ -16,7 +16,7 @@ const rows = [
 	{ title: "Lean", items: ["lean"] },
 ];
 
-function toggle(items: string[], selected: Set<string>) {
+const toggle = (items: string[], selected: Set<string>) => {
 	const remove = items.every((item) => selected.has(item));
 
 	for (const item of items) {
@@ -26,9 +26,9 @@ function toggle(items: string[], selected: Set<string>) {
 			selected.add(item);
 		}
 	}
-}
+};
 
-function checkbox(items: string[], selected: Set<string>) {
+const checkbox = (items: string[], selected: Set<string>) => {
 	if (items.every((item) => selected.has(item))) {
 		return styleText("green", "[x]");
 	}
@@ -36,7 +36,7 @@ function checkbox(items: string[], selected: Set<string>) {
 	return items.some((item) => selected.has(item))
 		? styleText("green", "[-]")
 		: "[ ]";
-}
+};
 
 // 全角で表示される端末では、上下の矢印がそれぞれ2桁を使う。
 const helpWidth = 46;
@@ -44,7 +44,7 @@ const hideCursor = "\x1b[?25l";
 const showCursor = "\x1b[?25h";
 const eraseToEnd = "\x1b[K";
 
-function draw(cursor: number, selected: Set<string>) {
+const draw = (cursor: number, selected: Set<string>) => {
 	const lines: string[] = [];
 
 	for (const [index, { title, items }] of rows.entries()) {
@@ -69,13 +69,13 @@ function draw(cursor: number, selected: Set<string>) {
 	stdout.write(lines.join(`${eraseToEnd}\n`) + eraseToEnd);
 
 	return lines.length;
-}
+};
 
-function waitForSelection(selected: Set<string>) {
+const waitForSelection = (selected: Set<string>) => {
 	const pointer = { index: 0, height: draw(0, selected) };
 
 	return new Promise<string[]>((resolve) => {
-		function press(_input: string, key: Key) {
+		const press = (_input: string, key: Key) => {
 			const items = rows[pointer.index].items;
 
 			if (
@@ -98,13 +98,13 @@ function waitForSelection(selected: Set<string>) {
 			stdout.moveCursor(0, 1 - pointer.height);
 			stdout.cursorTo(0);
 			pointer.height = draw(pointer.index, selected);
-		}
+		};
 
 		stdin.on("keypress", press);
 	});
-}
+};
 
-export async function select() {
+export const select = async () => {
 	if (!stdin.isTTY || !stdout.isTTY) {
 		throw Error(
 			"対話端末で forme を実行するか、forme add で対象を指定してください。",
@@ -124,4 +124,4 @@ export async function select() {
 		stdin.pause();
 		stdout.write(`${showCursor}\n`);
 	}
-}
+};

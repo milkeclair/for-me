@@ -14,7 +14,7 @@ type Use = NonNullable<ReturnType<typeof consumer>>;
 
 // 単独の呼び出しは、結果を受け取る末尾の列だけを対象にする。
 // 先行するファイル書き込みなどを後の独立した検証に結びつけない。
-function terminal(use: Use, rest: (Use | undefined)[]) {
+const terminal = (use: Use, rest: (Use | undefined)[]) => {
 	if (use.chained) {
 		return (
 			use.inline ||
@@ -35,9 +35,9 @@ function terminal(use: Use, rest: (Use | undefined)[]) {
 				(!next.inline &&
 					next.choices.some((stmt) => use.choices.includes(stmt)))),
 	);
-}
+};
 
-function mark(markers: Map<Statement, Marker>, use: Use) {
+const mark = (markers: Map<Statement, Marker>, use: Use) => {
 	const [first] = use.choices;
 
 	if (!first || use.inline || markers.get(first)?.confirmed) {
@@ -49,13 +49,13 @@ function mark(markers: Map<Statement, Marker>, use: Use) {
 		? "結果の生成元を1文に特定しました。"
 		: "複数の生成元があり実行位置を特定できません。";
 	markers.set(first, { phase: "act", confirmed, reason });
-}
+};
 
 // 結果を後の入力に使う場合、途中の呼び出しだけで処理の終端とは決められない。
-function reused(
+const reused = (
 	use: Use,
 	context: { block: Block; checker: Checker; index: number },
-) {
+) => {
 	if (!use.chained || use.inline || !use.choices.length) {
 		return false;
 	}
@@ -74,9 +74,9 @@ function reused(
 
 		return inputs.choices.some((choice) => use.choices.includes(choice));
 	});
-}
+};
 
-function classify(block: Block, checker: Checker) {
+const classify = (block: Block, checker: Checker) => {
 	const markers = new Map<Statement, Marker>();
 	const uses = block.statements.map((stmt) =>
 		consumer(stmt, { block, checker }),
@@ -109,12 +109,12 @@ function classify(block: Block, checker: Checker) {
 	}
 
 	return markers;
-}
+};
 
-function collectGap(
+const collectGap = (
 	markers: Map<Statement, Marker>,
 	pair: { previous?: Statement; stmt: Statement },
-) {
+) => {
 	const { stmt, previous } = pair;
 
 	if (previous && cases(stmt) && cases(previous)) {
@@ -136,9 +136,9 @@ function collectGap(
 	if (marker && marker.phase !== before) {
 		return boundary(stmt, { previous, before, marker });
 	}
-}
+};
 
-function inspect(container: Block | SourceFile, checker: Checker): Fact[] {
+const inspect = (container: Block | SourceFile, checker: Checker): Fact[] => {
 	const markers = is.isBlock(container)
 		? classify(container, checker)
 		: new Map<Statement, Marker>();
@@ -168,15 +168,15 @@ function inspect(container: Block | SourceFile, checker: Checker): Fact[] {
 	}
 
 	return results;
-}
+};
 
-export function phases(
+export const phases = (
 	{ source, checker }: Pick<FileIndex, "source" | "checker">,
 	roots: Pick<Graph["roots"], "tests" | "helpers">,
-) {
+) => {
 	const file = relative(process.cwd(), source.fileName);
 
 	return roots.tests.has(file) || roots.helpers.has(file)
 		? inspect(source, checker)
 		: [];
-}
+};

@@ -8,7 +8,7 @@ import { shapes } from "../../engines/compiler/types/shapes";
 
 const limit = 4;
 
-function simple(field: TypeElement) {
+const simple = (field: TypeElement) => {
 	if (!is.isPropertySignatureDeclaration(field) || !field.type) {
 		return false;
 	}
@@ -28,9 +28,9 @@ function simple(field: TypeElement) {
 		!is.isIntersectionTypeNode(type) &&
 		!is.isTypeLiteralNode(type)
 	);
-}
+};
 
-function render(node: Node): boolean {
+const render = (node: Node): boolean => {
 	if (
 		is.isJsxElement(node) ||
 		is.isJsxSelfClosingElement(node) ||
@@ -44,9 +44,9 @@ function render(node: Node): boolean {
 	}
 
 	return !!node.forEachChild((child) => render(child) || undefined);
-}
+};
 
-function componentTypes(index: Pick<FileIndex, "nodes">) {
+const componentTypes = (index: Pick<FileIndex, "nodes">) => {
 	const result = new Set<Node>();
 
 	for (const fn of functions(index)) {
@@ -62,9 +62,9 @@ function componentTypes(index: Pick<FileIndex, "nodes">) {
 	}
 
 	return result;
-}
+};
 
-function fields(node: Node) {
+const fields = (node: Node) => {
 	if (is.isInterfaceDeclaration(node) && !node.heritageClauses) {
 		return node.members;
 	}
@@ -72,9 +72,9 @@ function fields(node: Node) {
 	if (is.isTypeAliasDeclaration(node) && is.isTypeLiteralNode(node.type)) {
 		return node.type.members;
 	}
-}
+};
 
-function inspect(index: FileIndex, used: Set<string>) {
+const inspect = (index: FileIndex, used: Set<string>) => {
 	const props = componentTypes(index);
 	const repeated = new Set(
 		shapes(index)
@@ -112,9 +112,9 @@ function inspect(index: FileIndex, used: Set<string>) {
 			},
 		];
 	});
-}
+};
 
-export function inlineProps(graph: Omit<Graph, "project">) {
+export const inlineProps = (graph: Omit<Graph, "project">) => {
 	return [...graph.modules].flatMap(([file, { index, isGenerated }]) => {
 		if (!file.endsWith("tsx") || isGenerated) {
 			return [];
@@ -136,4 +136,4 @@ export function inlineProps(graph: Omit<Graph, "project">) {
 
 		return used.has("*") ? [] : inspect(index, used);
 	});
-}
+};

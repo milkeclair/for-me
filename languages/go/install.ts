@@ -3,7 +3,7 @@ import { checkPath } from "../../tooling/installation/checkPath";
 import { executable } from "../../tooling/runtime/executable";
 import { type Engine, load } from "./config/load";
 
-export function install(engines: Engine[], shouldUpdate: boolean) {
+export const install = (engines: Engine[], shouldUpdate: boolean) => {
 	checkPath("forme.json");
 	const { current, engines: installed } = load();
 	const enabled = current.config.go === undefined ? [] : installed;
@@ -31,4 +31,4 @@ export function install(engines: Engine[], shouldUpdate: boolean) {
 	const config = { ...current.config, go };
 	writeFileSync("forme.json", `${JSON.stringify(config, null, "\t")}\n`);
 	console.log("設定", "forme.json");
-}
+};

@@ -3,7 +3,7 @@ import * as is from "typescript/ast/is";
 import type { Checker } from "typescript/sync";
 import { action } from "./action";
 
-function receiver(node: Node): Node {
+const receiver = (node: Node): Node => {
 	if (
 		is.isPropertyAccessExpression(node) ||
 		is.isElementAccessExpression(node)
@@ -12,12 +12,12 @@ function receiver(node: Node): Node {
 	}
 
 	return node;
-}
+};
 
-export function consumer(
+export const consumer = (
 	statement: Statement,
 	context: { block: Block; checker: Checker },
-) {
+) => {
 	if (!is.isExpressionStatement(statement)) {
 		return;
 	}
@@ -44,4 +44,4 @@ export function consumer(
 	const { choices, inline } = action(inputs, context);
 
 	return { chained, choices, inline, hasInput: inputs.length > 0 };
-}
+};

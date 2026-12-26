@@ -6,7 +6,7 @@ import type { FileIndex } from "../references/indexFile";
 import { location } from "../references/location";
 import { original } from "../references/original";
 
-function slot(node: Node) {
+const slot = (node: Node) => {
 	const parent = node.parent;
 
 	if (is.isShorthandPropertyAssignment(parent) && parent.name === node) {
@@ -32,18 +32,18 @@ function slot(node: Node) {
 			return `jsx:${tag.text}`;
 		}
 	}
-}
+};
 
-function shape(checker: Checker, symbol: TsSymbol) {
+const shape = (checker: Checker, symbol: TsSymbol) => {
 	const type = checker.getBaseTypeOfLiteralType(
 		checker.getTypeOfSymbol(symbol),
 	);
 	const signatures = type.getCallSignatures();
 	const [signature] = signatures;
 
-	function unknown(item: Type) {
+	const unknown = (item: Type) => {
 		return ["any", "never", "unknown"].includes(checker.typeToString(item));
-	}
+	};
 
 	if (!signature) {
 		return unknown(type) ? undefined : `value:${type.id}`;
@@ -63,12 +63,12 @@ function shape(checker: Checker, symbol: TsSymbol) {
 	}
 
 	return `fn(${inputs.map((item) => item.id).join(",")}):${result.id}`;
-}
+};
 
-export function slots(
+export const slots = (
 	index: Pick<FileIndex, "nodes" | "checker">,
 	file: string,
-) {
+) => {
 	const output: Slot[] = [];
 	const { checker } = index;
 
@@ -107,4 +107,4 @@ export function slots(
 	}
 
 	return output;
-}
+};

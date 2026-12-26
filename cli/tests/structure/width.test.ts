@@ -1,9 +1,9 @@
 import { expect, test } from "bun:test";
 import { run } from "./project";
 
-function matching(issues: { rule: string }[], rule: string) {
+const matching = (issues: { rule: string }[], rule: string) => {
 	return issues.filter((item) => item.rule === rule);
-}
+};
 
 test("幅はテストを含めて直下10件を許容する", () => {
 	const files = Object.fromEntries(

@@ -3,7 +3,7 @@ import * as is from "typescript/ast/is";
 import type { FileIndex } from "./indexFile";
 import { unwrap } from "./unwrap";
 
-function literal({
+const literal = ({
 	index,
 	node,
 	seen = new Set<Node>(),
@@ -11,7 +11,7 @@ function literal({
 	index: FileIndex;
 	node: Node;
 	seen?: Set<Node>;
-}): Node | undefined {
+}): Node | undefined => {
 	if (seen.has(node)) {
 		return;
 	}
@@ -39,9 +39,9 @@ function literal({
 	}
 
 	return node;
-}
+};
 
-export function objects(index: FileIndex) {
+export const objects = (index: FileIndex) => {
 	const { checker, source } = index;
 	const module = checker.getSymbolOfSourceFile(source.fileName);
 	const exports = module ? checker.getExportsOfModule(module) : [];
@@ -71,4 +71,4 @@ export function objects(index: FileIndex) {
 
 		return [{ key: symbol.name, node, fields }];
 	});
-}
+};

@@ -30,7 +30,7 @@ const lines = [
 	"});",
 ];
 
-function execute(cwd: string, mode: "check" | "write") {
+const execute = (cwd: string, mode: "check" | "write") => {
 	const flags = mode === "write" ? ["--write"] : [];
 	const result = Bun.spawnSync(
 		["node", resolve("dist/forme.js"), "check", "--json", ...flags],
@@ -43,7 +43,7 @@ function execute(cwd: string, mode: "check" | "write") {
 			item.rule === "spacing/testPhases" ||
 			item.rule === "spacing/betweenTestCases",
 	);
-}
+};
 
 test("別名の検証APIを解決し、境界の空行だけを一度挿入する", () => {
 	const cwd = mkdtempSync(join(tmpdir(), "forme-phases-"));
