@@ -15,7 +15,15 @@ structure Slot where
   slot : String
   deriving FromJson
 
+-- 経路が途中で途切れても、独立に調べ終えた条件は利用できる。
+structure Completeness where
+  construction : Bool
+  sources : Bool
+  types : Bool
+  deriving FromJson
+
 structure GenerationPath where
+  known : Option Completeness
   reason : Option String
   types : List String
   sources : List String
