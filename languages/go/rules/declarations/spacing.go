@@ -48,7 +48,7 @@ func collectFunctionGaps(file facts.Source) {
 
 	for _, decl := range file.File.Decls {
 		callable, _ := decl.(*ast.FuncDecl)
-		if previous != nil && callable != nil {
+		if previous != nil && callable != nil && (!file.IsTest() || !facts.IsTestCase(previous) || !facts.IsTestCase(callable)) {
 			start := callable.Pos()
 			if callable.Doc != nil {
 				start = callable.Doc.Pos()
