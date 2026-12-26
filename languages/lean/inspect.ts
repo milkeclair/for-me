@@ -20,7 +20,7 @@ export function inspect(files: FileReport[], settings: Settings): Finding[] {
 		review: { groups, intents, surface, separations: settings.separations },
 	});
 	const specific = files.flatMap((report) =>
-		report.findings.map(({ file, rule, line }) => {
+		report.output.findings.map(({ file, rule, line }) => {
 			const message = leanRules.get(rule);
 
 			if (!message) {

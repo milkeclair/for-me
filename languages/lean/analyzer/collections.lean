@@ -1,0 +1,102 @@
+import model
+
+open Lean Meta
+
+namespace Inspect
+
+private def modulePath (name : Name) (modules : NameSet) : Scan (Option String) := do
+  let env ← getEnv
+  let some idx := env.getModuleIdxFor? name | return none
+  let origin := env.header.moduleNames[idx.toNat]!
+
+  if !modules.contains origin then return none
+
+  return some (origin.toString.replace "." "/" ++ ".lean")
+
+private def recordSlots (expr : Expr) (modules : NameSet) : Scan Unit := do
+  let some name := expr.getAppFn.constName? | return
+  let env ← getEnv
+  let some (.ctorInfo ctor) := env.find? name | return
+  if !isStructure env ctor.induct then return
+
+  if expr.getAppNumArgs != ctor.numParams + ctor.numFields then return
+
+  let keys := getStructureFields env ctor.induct
+  let args := expr.getAppArgs.extract ctor.numParams
+  let file := (← read).path
+
+  for key in keys, arg in args do
+    let some symbol := arg.consumeMData.constName? | continue
+    let some target ← modulePath symbol modules | continue
+    if target == file then continue
+
+    let info ← getConstInfo symbol
+    let shape := toString (← ppExpr info.type)
+    let slot := json% {"file":$file, "target":$target,"shape":$shape,"slot":$(key.toString)}
+    modify fun out => {out with slots := out.slots.push slot}
+
+private structure Elements where
+  closed : Bool := true
+  sources : Array String := #[]
+  constructed : Nat := 0
+
+private def calculated (field : Expr) (modules : NameSet) : Scan Bool := do
+  let env ← getEnv
+
+  return (field.find? fun expr => Id.run do
+    if !expr.isApp then return false
+
+    let some name := expr.getAppFn.constName? | return false
+    let some idx := env.getModuleIdxFor? name | return false
+
+    return modules.contains env.header.moduleNames[idx.toNat]! && !(env.find? name).any (·.isCtor)).isSome
+
+private partial def inspectElements (expr : Expr) (modules : NameSet) : Scan Elements := do
+  let value := expr.consumeMData
+  let some name := value.getAppFn.constName? | return {closed := false}
+  let args := value.getAppArgs
+
+  if name == ``List.nil || name == ``Array.empty then return {}
+
+  if name == ``List.toArray || name == ``Array.mk then
+    return ← inspectElements args.back! modules
+
+  if [``List.cons, ``Array.push, ``HAppend.hAppend, ``List.append, ``Array.append].contains name then
+    let left ← inspectElements args[args.size - 2]! modules
+    let right ← inspectElements args.back! modules
+
+    return ⟨left.closed && right.closed, left.sources ++ right.sources, left.constructed + right.constructed⟩
+
+  let env ← getEnv
+
+  if let some (.ctorInfo ctor) := env.find? name then
+    if !isStructure env ctor.induct then return {closed := false}
+
+    for arg in args.extract ctor.numParams do
+      if ← calculated arg modules then return {constructed := 1}
+
+    return {}
+
+  if (← modulePath name modules).isSome then return {sources := #[name.toString]}
+
+  return {closed := false}
+
+def inspectCollections (expr : Expr) (context : Position × NameSet) : Scan Unit := do
+  let (pos, modules) := context
+  expr.forEach fun node => do
+    if node.isApp then recordSlots node modules
+
+  let result ← inferType expr
+
+  if !result.isAppOf ``List && !result.isAppOf ``Array then return
+
+  let some element := result.appArg!.getAppFn.constName? | return
+  if !isStructure (← getEnv) element then return
+
+  let parts ← inspectElements (← zetaReduce expr) modules
+  let file ← location pos
+  let item := json% {"location":$file,"closed":$(parts.closed),"types":[$(element.toString)],
+    "sources":$(parts.sources),"constructed":$(parts.constructed)}
+  modify fun out => {out with aggregates := out.aggregates.push item}
+
+end Inspect

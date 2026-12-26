@@ -15,6 +15,9 @@ structure Source where
 structure Output where
   facts : Array Json := #[]
   findings : Array Json := #[]
+  slots : Array Json := #[]
+  aggregates : Array Json := #[]
+  deriving ToJson
 
 abbrev Scan := ReaderT Source (StateT Output MetaM)
 
