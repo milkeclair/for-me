@@ -3,6 +3,7 @@ package rules
 import (
 	"github.com/milkeclair/forme/languages/go/config"
 	"github.com/milkeclair/forme/languages/go/facts"
+	"github.com/milkeclair/forme/languages/go/rules/aggregation"
 	"github.com/milkeclair/forme/languages/go/rules/declarations"
 	"github.com/milkeclair/forme/languages/go/rules/dependencies"
 	"github.com/milkeclair/forme/languages/go/rules/usage"
@@ -23,6 +24,9 @@ func Analyze(project facts.Project, settings config.Settings) (facts.Surface, er
 	if err != nil {
 		return facts.Surface{}, err
 	}
+
+	surface.Inventory = dependencies.Inventory(project.Files, scope)
+	surface.Inventory.Aggregates = aggregation.Collect(project.Files, scope)
 
 	dependencies.CollectImports(project.Files, dependencies.Options{Groups: settings.Groups, Scope: scope})
 	dependencies.CollectHelpers(project.Files)
