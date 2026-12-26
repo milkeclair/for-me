@@ -13,13 +13,13 @@ interface Analysis {
 	findings: Finding[];
 }
 
-export function analyze(
+export const analyze = (
 	cwd: string,
 	settings: Pick<ReturnType<typeof load>, "options" | "levels"> & {
 		review?: Omit<Review, "surface">;
 		record?: (items: ReviewReport) => void;
 	},
-) {
+) => {
 	const output = invoke(cwd, { input: settings.options });
 	const { facts, findings, surface }: Analysis = JSON.parse(output);
 
@@ -42,4 +42,4 @@ export function analyze(
 			record: settings.record,
 		}),
 	].filter(({ rule }) => settings.levels.get(rule) !== "off");
-}
+};

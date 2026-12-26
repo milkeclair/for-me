@@ -8,7 +8,7 @@ const root =
 		: import.meta.dirname;
 const config = resolve(root, "golangci/config.yml");
 
-export function configure<T>(outputs: string[], run: (path: string) => T) {
+export const configure = <T>(outputs: string[], run: (path: string) => T) => {
 	if (!outputs.length) {
 		return run(config);
 	}
@@ -26,4 +26,4 @@ export function configure<T>(outputs: string[], run: (path: string) => T) {
 	);
 
 	return temporary({ file: "golangci.yml", content }, run);
-}
+};

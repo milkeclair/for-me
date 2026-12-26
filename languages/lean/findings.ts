@@ -1,12 +1,12 @@
 import { join } from "node:path";
 
-function rule(message: string) {
+const rule = (message: string) => {
 	return message.includes("declaration uses `sorry`")
 		? "lean/sorry"
 		: "lean/lint";
-}
+};
 
-export function findings(project: string, log: string) {
+export const findings = (project: string, log: string) => {
 	const results = [];
 	const lines = log.split(/\r?\n/);
 
@@ -34,4 +34,4 @@ export function findings(project: string, log: string) {
 		"Lake の検査に失敗しました。";
 
 	return [{ file: project, rule: "lean/build", message: reason }];
-}
+};

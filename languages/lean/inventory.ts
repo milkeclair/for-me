@@ -1,7 +1,10 @@
 import type { Inventory, SourceUnit } from "../../tooling/policies/inventory";
 import type { FileReport } from "./analyze";
 
-export function inventory(files: FileReport[], units: SourceUnit[]): Inventory {
+export const inventory = (
+	files: FileReport[],
+	units: SourceUnit[],
+): Inventory => {
 	const edges: Inventory["edges"] = [];
 
 	for (const unit of units) {
@@ -32,4 +35,4 @@ export function inventory(files: FileReport[], units: SourceUnit[]): Inventory {
 		slots: files.flatMap((file) => file.output.slots),
 		aggregates: files.flatMap((file) => file.output.aggregates),
 	};
-}
+};

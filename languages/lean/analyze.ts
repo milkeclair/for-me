@@ -29,7 +29,7 @@ export interface FileReport {
 
 const maxBuffer = 67_108_864;
 
-export function analyze(project: string, names: string[]): FileReport[] {
+export const analyze = (project: string, names: string[]): FileReport[] => {
 	const script = join(import.meta.dirname, "inspect.lean");
 	const result = spawnSync("lake", ["env", "lean", "--run", script, ...names], {
 		cwd: project,
@@ -56,4 +56,4 @@ export function analyze(project: string, names: string[]): FileReport[] {
 	}
 
 	return JSON.parse(line);
-}
+};

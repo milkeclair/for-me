@@ -15,14 +15,14 @@ import { inspect as custom } from "./inspect";
 import { leanRules } from "./rules";
 import { writeSpacing } from "./write";
 
-function packageRoot(path: string) {
+const packageRoot = (path: string) => {
 	return ["lakefile.toml", "lakefile.lean"].some((file) =>
 		existsSync(join(path, file)),
 	);
-}
+};
 
 // Lake の既定の検査対象には、実行ファイルから import されないモジュールが含まれない。
-function modules(path: string, parents: string[] = []): string[] {
+const modules = (path: string, parents: string[] = []): string[] => {
 	return readdirSync(path, { withFileTypes: true }).flatMap((item) => {
 		const name = item.name;
 
@@ -44,11 +44,11 @@ function modules(path: string, parents: string[] = []): string[] {
 			? [[...parents, name.replace(/\.lean$/, "")].join(".")]
 			: [];
 	});
-}
+};
 
 const maxBuffer = 16_777_216;
 
-function sources(project: string) {
+const sources = (project: string) => {
 	if (!packageRoot(project)) {
 		throw Error(
 			`${project} に lakefile.toml または lakefile.lean がありません。`,
@@ -66,9 +66,9 @@ function sources(project: string) {
 	}
 
 	return names;
-}
+};
 
-function lint(project: string, names: string[]) {
+const lint = (project: string, names: string[]) => {
 	// Lake は各モジュールの環境を読み込むため、プロセスを分けて使用メモリを抑える。
 	const issues = new Map<string, Finding>();
 
@@ -79,9 +79,9 @@ function lint(project: string, names: string[]) {
 	}
 
 	return [...issues.values()];
-}
+};
 
-function inspect(project: string, name: string) {
+const inspect = (project: string, name: string) => {
 	const args = [
 		"--wfail",
 		"lint",
@@ -104,9 +104,9 @@ function inspect(project: string, name: string) {
 	}
 
 	return findings(project, `${result.stderr}\n${result.stdout}`);
-}
+};
 
-function settings() {
+const settings = () => {
 	const { config, section } = sectionFor("lean");
 
 	if (config.lean === undefined) {
@@ -135,9 +135,9 @@ function settings() {
 		groups: paths(options.groups),
 		published: new Set(paths(options.public)),
 	};
-}
+};
 
-export function checkLean(output: Reporter, shouldWrite: boolean) {
+export const checkLean = (output: Reporter, shouldWrite: boolean) => {
 	const { projects, levels, boundaries, groups, published } = settings();
 
 	for (const project of projects) {
@@ -146,7 +146,7 @@ export function checkLean(output: Reporter, shouldWrite: boolean) {
 			{ language: "lean", project, levels };
 		const records: ReviewReport[] = [];
 
-		function run() {
+		const run = () => {
 			records.length = 0;
 			const errors = lint(project, names);
 
@@ -161,7 +161,7 @@ export function checkLean(output: Reporter, shouldWrite: boolean) {
 				separations: boundaries.separations.get(project) ?? [],
 				record: (items) => records.push(items),
 			});
-		}
+		};
 
 		const initial = run();
 		const edits = shouldWrite
@@ -194,4 +194,4 @@ export function checkLean(output: Reporter, shouldWrite: boolean) {
 			throw error;
 		}
 	}
-}
+};

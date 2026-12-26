@@ -2,7 +2,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Finding } from "../../tooling/diagnostics/report";
 
-function format(text: string, changes: Map<number, boolean>) {
+const format = (text: string, changes: Map<number, boolean>) => {
 	const newline = text.includes("\r\n") ? "\r\n" : "\n";
 	const lines = text.split(newline);
 
@@ -19,12 +19,12 @@ function format(text: string, changes: Map<number, boolean>) {
 	}
 
 	return lines.join(newline);
-}
+};
 
-export function writeSpacing(
+export const writeSpacing = (
 	{ project, names }: { project: string; names: string[] },
 	issues: Finding[],
-) {
+) => {
 	const allowed = new Set(
 		names.map((name) => `${name.replaceAll(".", "/")}.lean`),
 	);
@@ -56,4 +56,4 @@ export function writeSpacing(
 	}
 
 	return originals;
-}
+};

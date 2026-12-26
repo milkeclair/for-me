@@ -4,10 +4,10 @@ import { executable } from "../../../tooling/runtime/executable";
 
 const maxBuffer = 134_217_728;
 
-export function invoke(
+export const invoke = (
 	cwd: string,
 	request: { input: unknown; args?: string[] },
-) {
+) => {
 	// go/packages は標準ライブラリの言語版を調べるときだけモジュールの自動選択を無効にする。
 	const root = execFileSync("go", ["env", "GOROOT"], {
 		cwd,
@@ -22,4 +22,4 @@ export function invoke(
 		encoding: "utf8",
 		maxBuffer,
 	});
-}
+};
